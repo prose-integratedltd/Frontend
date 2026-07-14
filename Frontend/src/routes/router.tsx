@@ -7,10 +7,10 @@ import JobDetailsPage from "@/modules/Jobs/pages/JobDetailPage";
 import DashboardPage from "@/pages/DashboardPage";
 import AuthLayout from "@/layouts/AuthLayout";
 import Login from "@/pages/auth/Login";
-import ForgotPassword from "@/pages/auth/ForgotPassword";
-import PasswordReset from "@/pages/auth/PasswordReset";
 import GuestRoute from "./GuestRoute";
 import ProtectedRoute from "./ProtectedRoutes";
+import ForgotPasswordPage from "@/pages/auth/ForgotPasswordPage";
+import ResetPasswordPage from "@/pages/auth/ResetPasswordPage";
 
 export const router = createBrowserRouter([
   {
@@ -20,8 +20,8 @@ export const router = createBrowserRouter([
         element: <AuthLayout />,
         children: [
           { path: "/login", element: <Login /> },
-          { path: "/forgot-password", element: <ForgotPassword /> },
-          { path: "/password-reset", element: <PasswordReset /> },
+          { path: "/forgot-password", element: <ForgotPasswordPage /> },
+          { path: "/password-reset", element: <ResetPasswordPage /> },
         ],
       },
     ],
