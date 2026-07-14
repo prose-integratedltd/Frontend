@@ -1,12 +1,12 @@
-import { AppSidebar } from "@/components/Layouts/AppSidebar"
-import RouterBreadCrumb from "@/components/Layouts/RouterBreadcrumb"
-import { Separator } from "@/components/ui/separator"
+import { AppSidebar } from "@/components/Layouts/AppSidebar";
+import RouterBreadCrumb from "@/components/Layouts/RouterBreadcrumb";
+import { Separator } from "@/components/ui/separator";
 import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
-} from "@/components/ui/sidebar"
-import { Outlet } from "react-router-dom"
+} from "@/components/ui/sidebar";
+import { Outlet } from "react-router-dom";
 
 export default function AppLayout() {
   return (
@@ -23,9 +23,10 @@ export default function AppLayout() {
             <RouterBreadCrumb />
           </div>
         </header>
-        {/* This is where the main page contents render in the outlet using react router */}
-        <Outlet />
+        <main style={{ marginLeft: "1rem", marginRight: "1rem" }}>
+          <Outlet />
+        </main>
       </SidebarInset>
     </SidebarProvider>
-  )
+  );
 }

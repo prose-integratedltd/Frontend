@@ -7,6 +7,7 @@ export interface User {
   permissions: string[];
   roles: string[];
   avatar?: string
+  is_staff?:boolean
 }
 export interface LoginCredentials {
   email: string;

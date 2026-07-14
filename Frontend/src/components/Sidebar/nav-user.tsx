@@ -26,7 +26,7 @@ import { logout } from "@/features/auth/authThunks";
 import { toast } from "sonner";
 import { useEffect } from "react";
 
-export function NavUser(user: User) {
+export function NavUser({ user }: { user: User }) {
   const { isMobile } = useSidebar();
   const dispatch = useAppDispatch();
   const error = useAppSelector((state) => state.auth.error);
