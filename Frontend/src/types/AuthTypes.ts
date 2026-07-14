@@ -6,6 +6,7 @@ export interface User {
   department: string;
   permissions: string[];
   roles: string[];
+  avatar?: string
 }
 export interface LoginCredentials {
   email: string;

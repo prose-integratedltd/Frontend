@@ -11,6 +11,7 @@ export function parseApiError(error: unknown): ApiError {
         status: error.response.status,
         message:
           error.response.data?.message ??
+          error.response.data?.detail ??
           "An unexpected server error occurred.",
         errors: error.response.data?.errors,
       };

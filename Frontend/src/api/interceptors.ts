@@ -11,6 +11,17 @@ export const setupAuthInterceptor = (api: AxiosInstance) => {
       return Promise.reject(error);
     },
   );
+  api.interceptors.request.use((config) => {
+    const csrfToken = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith("csrftoken"))
+      ?.split("=")[1];
+
+    if (csrfToken) {
+      config.headers["X-CSRFToken"] = csrfToken;
+    }
+    return config;
+  });
 };
 
 export const setupRetryInterceptor = (api: AxiosInstance) => {

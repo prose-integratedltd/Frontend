@@ -21,7 +21,7 @@ export const router = createBrowserRouter([
         children: [
           { path: "/login", element: <Login /> },
           { path: "/forgot-password", element: <ForgotPasswordPage /> },
-          { path: "/password-reset", element: <ResetPasswordPage /> },
+          { path: "/reset-password", element: <ResetPasswordPage /> },
         ],
       },
     ],
