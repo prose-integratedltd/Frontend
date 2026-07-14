@@ -1,14 +1,11 @@
 import { type ColumnDef } from "@tanstack/react-table";
-import { Badge } from "@/components/ui/badge"; // Note: Ensure you import your actual Badge from your UI library
-// If using standard Shadcn Badge:
 // import { Badge } from "@/components/ui/badge";
 import {
   MoreHorizontal,
   Eye,
   Edit,
   Trash2,
-  Play,
-  CheckCircle2,
+
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
