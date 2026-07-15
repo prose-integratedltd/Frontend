@@ -1,4 +1,4 @@
-import { Loader2, Sparkles, Loader2Icon } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import logo from "@/assets/logo.png"
 
 interface SplashProps {
