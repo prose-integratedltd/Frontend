@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { TableFilters } from "@/components/data-table/types";
+import { DateRangeFilter } from "@/components/data-table/DateRangeFilter";
 
 interface JobsToolbarProps {
   filters: TableFilters;
@@ -22,7 +23,11 @@ export function JobsToolbar({
   setFilters,
   clearFilters,
 }: JobsToolbarProps) {
-  const [searchTerm, setSearchTerm] = useState((filters.search as string) || "");
+  const [searchTerm, setSearchTerm] = useState(
+    (filters.search as string) || "",
+  );
+  const fromDate = filters.created_after as string | undefined;
+  const toDate = filters.created_before as string | undefined;
 
   useEffect(() => {
     setSearchTerm((filters.search as string) || "");
@@ -94,6 +99,17 @@ export function JobsToolbar({
           <SelectItem value="LETTER_DELIVERY">Letter Delivery</SelectItem>
         </SelectContent>
       </Select>
+
+      <DateRangeFilter
+        fromDate={fromDate}
+        toDate={toDate}
+        onChange={(range) => {
+          setFilters({
+            created_after: range?.from || undefined,
+            created_before: range?.to || undefined,
+          });
+        }}
+      />
 
       {hasActiveFilters && (
         <Button

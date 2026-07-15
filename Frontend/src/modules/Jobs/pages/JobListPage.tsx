@@ -98,7 +98,7 @@ export default function JobsList() {
     <div className="container mx-auto py-6 space-y-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl font-bold tracking-tight text-foreground">
-          Operations Jobs Directory
+          Jobs Directory
         </h1>
         <p className="text-muted-foreground text-sm">
           Monitor, coordinate, and audit micro-architectural logistics workflows
