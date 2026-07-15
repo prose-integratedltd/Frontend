@@ -29,9 +29,9 @@ export function DataTablePagination<TData>({
   return (
     <div className="flex felx-col gap-4 sm:flex-row sm:items-center sm:justify-between px-2 py-4">
       <div className="text-sm text-muted-foreground">
-        Showing<span className="font-medium">{fromRecord}</span>to{" "}
-        <span className="font-medium">{toRecord}</span>of{" "}
-        <span className="font-medium">{totalCount}</span>entries
+        Showing<span className="font-medium"> {fromRecord}</span> to{" "}
+        <span className="font-medium">{toRecord}</span> of{" "}
+        <span className="font-medium">{totalCount}</span> entries
       </div>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6 lg:gap-8">
@@ -58,7 +58,7 @@ export function DataTablePagination<TData>({
         </div>
 
         <div className="flex items-center justify-center text-sm front-medium">
-          Page{pageCount === 0 ? 0 : pageIndex + 1} of {pageCount}
+          Page {pageCount === 0 ? 0 : pageIndex + 1} of {pageCount}
         </div>
         <div className="flex items-center gap-2">
           <Button

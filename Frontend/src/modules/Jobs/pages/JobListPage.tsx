@@ -10,9 +10,9 @@ import {
 } from "@/modules/Jobs/features/jobs.columns";
 import { JobsToolbar } from "../features/jobsToolbar";
 import { JobAPI } from "@/api/jobs";
+import { useNavigate } from "react-router-dom";
 
 export default function JobsList() {
-  // 1. Initialize our generic server-side table hook with default query states
   const {
     data,
     totalCount,
@@ -35,32 +35,29 @@ export default function JobsList() {
     initialPageSize: 10,
     initialFilters: {
       status: undefined,
-      priority: undefined,
+      job_type: undefined, // Aligned with modified toolbar filters
       search: "",
     },
   });
 
-  // 2. Define our actions using memoization to avoid redundant column recalculations
+  const navigate = useNavigate();
+
   const columns = useMemo(
     () =>
       createJobsColumns({
         onView: (job) => {
-          console.log("Viewing job: ", job.id);
-          // Insert view modal trigger or router navigation here (e.g. navigate(`/jobs/${job.id}`))
+          navigate(`/jobs/${job.id}`);
         },
         onEdit: (job) => {
-          console.log("Editing job: ", job.id);
-          // Insert edit sheets or slideover workflows here
+          console.log(job);
         },
         onDelete: (job) => {
-          console.log("Deleting job: ", job.id);
-          // Insert confirm action dialog configurations here
+          console.log(job);
         },
       }),
-    [],
+    [navigate],
   );
 
-  // 3. Define the Action toolbar buttons (Right Side)
   const renderActions = () => (
     <div className="flex items-center gap-2">
       <Button
@@ -78,7 +75,7 @@ export default function JobsList() {
         variant="outline"
         size="sm"
         onClick={() =>
-          console.log("Export CSV trigger using dynamic filters:", filters)
+          console.log("Exporting dataset with current query filters:", filters)
         }
         className="h-9 gap-1.5"
       >
@@ -88,7 +85,7 @@ export default function JobsList() {
 
       <Button
         size="sm"
-        onClick={() => console.log("Open Create Job Slideout")}
+        onClick={() => console.log("Launch creation pipeline panel")}
         className="h-9 gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90"
       >
         <Plus className="h-4 w-4" />
@@ -99,18 +96,16 @@ export default function JobsList() {
 
   return (
     <div className="container mx-auto py-6 space-y-6">
-      {/* Page Title Header */}
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl font-bold tracking-tight text-foreground">
-          Jobs Directory
+          Operations Jobs Directory
         </h1>
         <p className="text-muted-foreground text-sm">
-          Monitor, coordinate, and assign operations jobs throughout the
-          enterprise system.
+          Monitor, coordinate, and audit micro-architectural logistics workflows
+          throughout the system.
         </p>
       </div>
 
-      {/* Presentation Table Layer */}
       <DataTable
         data={data}
         columns={columns}
@@ -123,8 +118,8 @@ export default function JobsList() {
         onPaginationChange={setPagination}
         onSortingChange={setSorting}
         onRetry={refetch}
-        emptyTitle="No jobs on record"
-        emptyDescription="Get started by creating a brand new operations job or adjusting your active filter constraints."
+        emptyTitle="No operational tasks found"
+        emptyDescription="Get started by scheduling a polymorphic logistics route or adjusting your filters."
         toolbar={
           <JobsToolbar
             filters={filters}

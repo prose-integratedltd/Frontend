@@ -1,11 +1,12 @@
-import { useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
-import * as THREE from 'three';
+import { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { useTexture } from "@react-three/drei";
+import * as THREE from "three";
+import earth_atmos from "@/assets/earth_atmos_2048.jpg";
 
 // Official three.js example texture — swap for a self-hosted asset if you
 // need to avoid the external request in production.
-const EARTH_TEXTURE_URL = 'https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg';
+const EARTH_TEXTURE = earth_atmos;
 
 interface EarthProps {
   spinning: boolean;
@@ -19,7 +20,7 @@ interface EarthProps {
 function Earth({ spinning }: EarthProps) {
   const earthRef = useRef<THREE.Mesh>(null);
   const atmosphereRef = useRef<THREE.Mesh>(null);
-  const earthMap = useTexture(EARTH_TEXTURE_URL);
+  const earthMap = useTexture(EARTH_TEXTURE);
 
   useFrame((_, delta) => {
     if (!spinning) return;
@@ -35,7 +36,11 @@ function Earth({ spinning }: EarthProps) {
     <group>
       <mesh ref={earthRef}>
         <sphereGeometry args={[2, 64, 64]} />
-        <meshStandardMaterial map={earthMap} roughness={0.85} metalness={0.05} />
+        <meshStandardMaterial
+          map={earthMap}
+          roughness={0.85}
+          metalness={0.05}
+        />
       </mesh>
 
       {/* Inner atmosphere glow */}
