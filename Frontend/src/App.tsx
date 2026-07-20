@@ -1,5 +1,6 @@
 import { RouterProvider } from "react-router-dom";
 import { router } from "@/routes/router";
+import "react-phone-number-input/style.css";
 import "./App.css";
 import { useAppDispatch, useAppSelector } from "./store/hooks";
 import { useEffect, useState } from "react";

@@ -1,5 +1,8 @@
 import { OperationsCenter } from "@/components/oci/OperationsCenter";
-
-export default function DashboardPage(){
-    return <OperationsCenter />
+import React from "react";
+function DashboardPage(){
+    // return <OperationsCenter />
+    return <div>Dashboard</div>
 }
+
+export default React.memo(DashboardPage)

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Plus, Download, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -11,6 +11,8 @@ import {
 import { JobsToolbar } from "../features/jobsToolbar";
 import { JobAPI } from "@/api/jobs";
 import { useNavigate } from "react-router-dom";
+import { NewJobDialog } from "../forms/NewJobDialog";
+import JobPopOver from "./JobPopOver";
 
 export default function JobsList() {
   const {
@@ -57,6 +59,7 @@ export default function JobsList() {
       }),
     [navigate],
   );
+  const [open, setJobCreationFormOpen] = useState(false);
 
   const renderActions = () => (
     <div className="flex items-center gap-2">
@@ -83,14 +86,7 @@ export default function JobsList() {
         <span className="hidden sm:inline">Export</span>
       </Button>
 
-      <Button
-        size="sm"
-        onClick={() => console.log("Launch creation pipeline panel")}
-        className="h-9 gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90"
-      >
-        <Plus className="h-4 w-4" />
-        New Job
-      </Button>
+      <JobPopOver />
     </div>
   );
 
@@ -105,7 +101,7 @@ export default function JobsList() {
           throughout the system.
         </p>
       </div>
-
+      <NewJobDialog open={open} onOpenChange={setJobCreationFormOpen} />
       <DataTable
         data={data}
         columns={columns}

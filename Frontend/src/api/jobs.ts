@@ -1,4 +1,4 @@
-import api from "./client";
+import api from "./main";
 import type { Job } from "@/modules/Jobs/features/jobs.columns";
 import type { FullJobDetail, JobNote, JobDocument } from "@/modules/Jobs/types";
 import { type PaginatedResponse } from "@/components/data-table/types";

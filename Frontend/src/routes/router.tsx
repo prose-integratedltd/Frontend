@@ -11,6 +11,7 @@ import GuestRoute from "./GuestRoute";
 import ProtectedRoute from "./ProtectedRoutes";
 import ForgotPasswordPage from "@/pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/auth/ResetPasswordPage";
+import CreateJobPage from "@/modules/Jobs/pages/CreateJobPage";
 
 export const router = createBrowserRouter([
   {
@@ -60,6 +61,14 @@ export const router = createBrowserRouter([
 
             handle: {
               breadcrumb: (match: any) => `Job ${match.params.jobId}`,
+            },
+          },
+
+          {
+            path: "jobs/new/:jobType",
+            element: <CreateJobPage />,
+            handle: {
+              breadcrumb: "New Job",
             },
           },
 

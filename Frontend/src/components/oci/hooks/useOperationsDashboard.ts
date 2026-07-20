@@ -4,7 +4,7 @@ import {
   type UseQueryResult,
 } from "@tanstack/react-query";
 import { useEffect, useCallback } from "react";
-import api from "@/api/client"; // Import your custom configured API instance
+import api from "@/api/main"; // Import your custom configured API instance
 import type {
   GlobalDashboardFilters,
   ExecutiveSummaryData,
