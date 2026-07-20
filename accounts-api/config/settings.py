@@ -40,6 +40,8 @@ INSTALLED_APPS = [
     "django_filters",
     # local
     "accounts",
+    "jobs",
+    "operations",
 ]
 
 MIDDLEWARE = [
@@ -135,7 +137,9 @@ REST_FRAMEWORK = {
         "anon": "100/min",
         "user": "1000/min",
     },
-    "EXCEPTION_HANDLER": "rest_framework.views.exception_handler",
+    # "EXCEPTION_HANDLER": "rest_framework.views.exception_handler",
+    "EXCEPTION_HANDLER": "accounts.exceptions.custom_exception_handler",
+
 }
 
 # --------------------------------------------------------------------------

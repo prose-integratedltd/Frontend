@@ -6,13 +6,9 @@ User = get_user_model()
 
 
 class UserSerializer(serializers.ModelSerializer):
-    """
-    Read/update serializer for a user account.
-    Staff-only fields are exposed but locked down at the view/permission layer,
-    not here — keeps the serializer reusable for both /me/ and the admin viewset.
-    """
-
     full_name = serializers.CharField(read_only=True)
+    permissions = serializers.SerializerMethodField()
+    roles = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -28,16 +24,25 @@ class UserSerializer(serializers.ModelSerializer):
             "is_verified",
             "date_joined",
             "updated_at",
+            "permissions",
+            "roles",
         ]
         read_only_fields = [
             "id",
-            "email",  # changing email should go through a dedicated verified-change flow
+            "email",
             "is_staff",
             "is_verified",
             "date_joined",
             "updated_at",
+            "permissions",
+            "roles",
         ]
 
+    def get_permissions(self, obj):
+        return sorted(obj.get_all_permissions())
+
+    def get_roles(self, obj):
+        return list(obj.groups.values_list("name", flat=True))
 
 class AdminUserSerializer(UserSerializer):
     """Used only by the admin-facing UserViewSet — allows staff to toggle flags."""
