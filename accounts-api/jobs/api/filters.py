@@ -20,5 +20,5 @@ class JobFilter(django_filters.FilterSet):
         fields = [
             "job_type",
             "status",
-            "assigned_to",
+            "created_by",
         ]

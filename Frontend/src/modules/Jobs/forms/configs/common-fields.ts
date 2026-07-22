@@ -20,11 +20,8 @@ export const clientField: FormFieldConfig = {
       staleTime: 1000 * 60 * 10,
     });
     return data;
-    // return data.results.map((client: any) => ({
-    //   label: client.name,
-    //   value: client.id,
-    // }));
   },
+  dependencies:["client"]
 };
 
 export const poNumberField: FormFieldConfig = {

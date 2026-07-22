@@ -1,65 +1,30 @@
 from django.db import models
-from django.utils.translation import gettext_lazy as _
 from jobs.models.job import Job
 
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+
 class Item(models.Model):
-    """
-    Represents cargo lines, inventory pieces, packages, or specific assets 
-    associated with a Job (e.g., containers, boxes, or equipment pieces).
-    """
-    id = models.BigAutoField(primary_key=True)
-    
-    job = models.ForeignKey(
-        Job,
-        on_delete=models.CASCADE,
-        related_name="items",
-        help_text=_("The parent Aggregate Root Job this cargo item belongs to.")
+    """Cargo / inventory item lines on a job."""
+
+    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name="items")
+    description = models.CharField(max_length=255)
+    qty = models.DecimalField(max_digits=10, decimal_places=3, default=1)
+    unit = models.CharField(max_length=50, blank=True)
+    weight_kg = models.DecimalField(
+        max_digits=10, decimal_places=3, null=True, blank=True
     )
-    
-    name = models.CharField(max_length=255, db_index=True)
-    sku = models.CharField(
-        max_length=100, 
-        blank=True, 
-        default="", 
-        db_index=True,
-        help_text=_("Stock Keeping Unit if the cargo maps to an inventory catalog.")
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, related_name="items_created"
     )
-    
-    quantity = models.PositiveIntegerField(default=1)
-    
-    unit_of_measure = models.CharField(
-        max_length=20, 
-        default="PCS",
-        help_text=_("Unit of measurement (e.g., PCS, BOXES, PALLETS, KG).")
-    )
-    
-    weight = models.DecimalField(
-        max_digits=12, 
-        decimal_places=2, 
-        default=0.00,
-        help_text=_("Weight of a single unit of this item.")
-    )
-    
-    volume = models.DecimalField(
-        max_digits=12, 
-        decimal_places=4, 
-        default=0.00,
-        help_text=_("Cubic volume (CBM) of a single unit of this item.")
-    )
-    
-    description = models.TextField(blank=True, default="")
-    serial_numbers = models.TextField(
-        blank=True, 
-        default="", 
-        help_text=_("Newline-separated list of serial numbers for high-value asset tracking.")
-    )
+    created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        db_table = 'erp_job_items'
-        ordering = ['id']
-        indexes = [
-            models.Index(fields=['job', 'sku']),
-        ]
+        db_table = "job_items"
+        ordering = ["created_at"]
 
-    def __str__(self) -> str:
-        return f"{self.quantity} x {self.name} ({self.unit_of_measure}) - Job: {self.job.job_id}"
+    def __str__(self):
+        return f"{self.description} x {self.qty} — {self.job.job_id}"

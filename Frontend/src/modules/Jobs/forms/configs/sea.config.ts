@@ -81,14 +81,13 @@ export const seaJobConfig: FormConfig = {
       name: "pre_alert",
       label: "Pre-Alert Received",
       type: "switch",
-      defaultValue: false,
+      dependencies: ["pre_alert"],
     },
 
     {
       name: "pre_alert_date",
       label: "Pre-Alert Date",
       type: "date",
-      showWhen: (values) => values.pre_alert === true,
     },
 
     {

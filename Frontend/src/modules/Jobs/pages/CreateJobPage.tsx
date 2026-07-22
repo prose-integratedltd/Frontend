@@ -62,7 +62,7 @@ export default function CreateJobPage() {
   }
 
   return (
-    <div className="container mx-auto max-w-6xl py-6 space-y-6">
+    <div className="">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

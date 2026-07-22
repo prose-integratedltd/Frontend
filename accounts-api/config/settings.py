@@ -41,7 +41,9 @@ INSTALLED_APPS = [
     # local
     "accounts",
     "jobs",
-    "operations",
+    "clients",
+    "invoices",
+    "core",
 ]
 
 MIDDLEWARE = [
@@ -139,7 +141,6 @@ REST_FRAMEWORK = {
     },
     # "EXCEPTION_HANDLER": "rest_framework.views.exception_handler",
     "EXCEPTION_HANDLER": "accounts.exceptions.custom_exception_handler",
-
 }
 
 # --------------------------------------------------------------------------

@@ -1,0 +1,81 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Skeleton } from "@/components/ui/skeleton";
+import { DynamicForm } from "@/components/forms/DynamicForm";
+import { noteApi, type Note, type NoteCreatePayload } from "@/api/note.api";
+import { noteConfig } from "@/modules/Jobs/forms/configs/note.config";
+import { DeleteButton } from "@/components/DeleteButton";
+
+interface Props {
+  jobId: number | string;
+}
+
+export function NotesTab({ jobId }: Props) {
+  const queryClient = useQueryClient();
+
+  const { data: notes, isLoading } = useQuery({
+    queryKey: ["jobs", jobId, "notes"],
+    queryFn: () => noteApi.list(jobId),
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (payload: NoteCreatePayload) => noteApi.create(jobId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["jobs", jobId, "notes"] });
+    },
+    onError: () => toast.error("Failed to post note"),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (noteId: number) => noteApi.delete(jobId, noteId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["jobs", jobId, "notes"] });
+    },
+    onError: () => toast.error("Failed to delete note"),
+  });
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h3 className="text-lg font-medium mb-3">Add Note</h3>
+        <DynamicForm
+          config={noteConfig}
+          onSubmit={(data) =>
+            createMutation.mutateAsync(data as NoteCreatePayload)
+          }
+        />
+      </div>
+
+      <div className="space-y-3">
+        {isLoading ? (
+          <>
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
+          </>
+        ) : !notes?.length ? (
+          <p className="text-center text-muted-foreground py-6">
+            No notes yet.
+          </p>
+        ) : (
+          notes.map((note: Note) => (
+            <div
+              key={note.id}
+              className="flex items-start justify-between rounded-md border p-3"
+            >
+              <div>
+                <p className="text-sm">{note.comment}</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {new Date(note.created_at).toLocaleString()}
+                </p>
+              </div>
+              <DeleteButton
+                onDelete={() => deleteMutation.mutateAsync(note.id)}
+                itemLabel="this note"
+              />
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}

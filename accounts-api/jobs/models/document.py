@@ -1,60 +1,27 @@
 from django.db import models
-from django.conf import settings
-from django.utils.translation import gettext_lazy as _
+from jobs.models.constants import DOCUMENT_TYPES
+from django.contrib.auth import get_user_model
 from jobs.models.job import Job
 
+User = get_user_model()
 
-class Document(models.Model):
-    """
-    Manages physical file uploads, permits, compliance certificates, and legal
-    documentation strictly tied to a concrete Job. Fully replaces GenericForeignKeys.
-    """
 
-    id = models.BigAutoField(primary_key=True)
-
-    job = models.ForeignKey(
-        Job,
-        on_delete=models.CASCADE,
-        related_name="documents",
-        help_text=_("The parent Aggregate Root Job this document is attached to."),
-    )
-
+class JobDocument(models.Model):
+    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name="documents")
+    file = models.FileField(upload_to="job_documents/%Y/%m/")
+    title = models.CharField(max_length=255, blank=True)
+    description = models.TextField(blank=True)
     document_type = models.CharField(
-        max_length=50,
-        db_index=True,
-        help_text=_(
-            "Category of document (e.g., Customs Clearance, Bill of Lading, Gate Pass)."
-        ),
+        max_length=50, choices=DOCUMENT_TYPES, default="other"
     )
-
-    title = models.CharField(max_length=255, db_index=True)
-
-    # Secure storage file reference path mapping
-    file_path = models.FileField(
-        upload_to="jobs/documents/%Y/%m/%d/",
-        max_length=500,
-        help_text=_("Secure cloud/on-premise system file pointer location."),
-    )
-
-    file_size = models.PositiveIntegerField(
-        help_text=_("The recorded size of the uploaded document asset in bytes.")
-    )
-
     uploaded_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.PROTECT,
-        related_name="uploaded_job_documents",
+        User, on_delete=models.SET_NULL, null=True, related_name="documents_uploaded"
     )
-
-    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        db_table = "erp_job_documents"
-        ordering = ["-created_at"]
-        indexes = [
-            models.Index(fields=["job", "document_type"]),
-        ]
+        db_table = "job_documents"
+        ordering = ["-uploaded_at"]
 
-    def __str__(self) -> str:
-        return f"{self.title} ({self.document_type}) - Job: {self.job.job_id}"
+    def __str__(self):
+        return f"{self.title or self.file.name} — {self.job.job_id}"

@@ -9,3 +9,4 @@ export * from "./DateTimeField";
 export * from "./FileField";
 export * from "./PhoneField";
 export * from "./HiddenField";
+export * from "./PlacesAutocompleteField";

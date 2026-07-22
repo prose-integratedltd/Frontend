@@ -76,3 +76,22 @@ class Reminder(models.Model):
     def __str__(self) -> str:
         status_flag = "[X]" if self.is_completed else "[ ]"
         return f"{status_flag} {self.title} - Job: {self.job.job_id} (Due: {self.remind_at})"
+    
+
+class JobInvoiceReminderState(models.Model):
+    """Tracks invoice reminder cadence per job."""
+
+    job_id = models.CharField(max_length=100, unique=True, db_index=True)
+    job_type = models.CharField(max_length=50)
+
+    last_reminder_sent = models.DateTimeField(null=True, blank=True)
+    next_reminder_due = models.DateTimeField(null=True, blank=True)
+    reminder_count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = "job_invoice_reminder_states"
+        verbose_name = "Job Invoice Reminder State"
+
+    def __str__(self):
+        return f"ReminderState({self.job_id})"
+    

@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Loader2 } from "lucide-react";
 import {
@@ -20,11 +18,6 @@ interface ActionModalProps {
   actionText?: string;
   cancelText?: string;
   variant?: "default" | "destructive";
-  /**
-   * The async operation to perform.
-   * Resolving true or void closes the modal. Returning false keeps it open.
-   * Throwing an error keeps it open.
-   */
   onConfirm: () => Promise<boolean | void> | void;
   children?: React.ReactNode;
 }

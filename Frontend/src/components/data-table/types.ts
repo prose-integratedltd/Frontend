@@ -1,37 +1,39 @@
+import type { PaginatedResponse } from "@/api/types";
 import type {
   ColumnDef,
   OnChangeFn,
   PaginationState,
   SortingState,
 } from "@tanstack/react-table";
-import type { ReactNode } from "react";
 
 export interface DataTableProps<TData> {
   data: TData[];
-  columns: ColumnDef<TData, any>[];
+  columns: ColumnDef<TData>[];
+
   loading?: boolean;
   error?: Error | null;
-  pageCount: number;
+
+  manual?: boolean;
+
+  pageCount?: number;
   totalCount?: number;
-  pagination: PaginationState;
-  sorting: SortingState;
-  onSortingChange: OnChangeFn<SortingState>;
-  onPaginationChange: OnChangeFn<PaginationState>;
-  toolbar?: ReactNode;
-  actions?: ReactNode;
+
+  pagination?: PaginationState;
+  sorting?: SortingState;
+
+  onPaginationChange?: OnChangeFn<PaginationState>;
+  onSortingChange?: OnChangeFn<SortingState>;
+
+  toolbar?: React.ReactNode;
+  actions?: React.ReactNode;
+
   emptyTitle?: string;
   emptyDescription?: string;
-  emptyIcon?: ReactNode;
+  emptyIcon?: React.ReactNode;
 
   onRetry?: () => void;
 }
 
-export interface PaginatedResponse<TData> {
-  count: number;
-  next: string | null;
-  previous: string | null;
-  results: TData[];
-}
 
 export type TableFilters = Record<
   string,
@@ -39,5 +41,5 @@ export type TableFilters = Record<
 >;
 
 export type TableQueryFn<TData> = (
-  params: Record<string, string>
+  params: Record<string, string>,
 ) => Promise<PaginatedResponse<TData>>;

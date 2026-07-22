@@ -3,11 +3,11 @@ import { useState, useMemo } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import type { PaginationState, SortingState } from "@tanstack/react-table";
 import type {
-  PaginatedResponse,
   TableFilters,
   TableQueryFn,
 } from "@/components/data-table/types";
 import { buildQueryParams } from "../utils/buildQueryParams";
+import type { PaginatedResponse } from "@/api/types";
 
 interface UseServerTableProps<TData> {
   queryKey: string[];

@@ -1,6 +1,5 @@
-import api from "./main";
-
-import type { Client } from "./types";
+import { API } from ".";
+import type { Client, PaginatedResponse } from "./types";
 
 export interface ClientFilters {
   search?: string;
@@ -8,16 +7,9 @@ export interface ClientFilters {
   page_size?: number;
 }
 
-export interface PaginatedResponse<T> {
-  count: number;
-  next: string | null;
-  previous: string | null;
-  results: T[];
-}
-
 export const clientApi = {
   list: async (params?: ClientFilters) => {
-    const { data } = await api.get<PaginatedResponse<Client>>("/clients/", {
+    const { data } = await API.get<PaginatedResponse<Client>>("/clients/", {
       params,
     });
 
@@ -25,7 +17,7 @@ export const clientApi = {
   },
 
   options: async () => {
-    const { data } = await api.get<PaginatedResponse<Client>>("/clients/");
+    const { data } = await API.get<PaginatedResponse<Client>>("/clients/");
 
     return data.results.map((client) => ({
       label: client.client_name,
@@ -34,30 +26,30 @@ export const clientApi = {
   },
 
   retrieve: async (id: number | string) => {
-    const { data } = await api.get<Client>(`/clients/${id}/`);
+    const { data } = await API.get<Client>(`/clients/${id}/`);
 
     return data;
   },
 
   create: async (payload: Partial<Client>) => {
-    const { data } = await api.post<Client>("/clients/", payload);
+    const { data } = await API.post<Client>("/clients/", payload);
 
     return data;
   },
 
   update: async (id: number | string, payload: Partial<Client>) => {
-    const { data } = await api.put<Client>(`/clients/${id}/`, payload);
+    const { data } = await API.put<Client>(`/clients/${id}/`, payload);
 
     return data;
   },
 
   partialUpdate: async (id: number | string, payload: Partial<Client>) => {
-    const { data } = await api.patch<Client>(`/clients/${id}/`, payload);
+    const { data } = await API.patch<Client>(`/clients/${id}/`, payload);
 
     return data;
   },
 
   delete: async (id: number | string) => {
-    await api.delete(`/clients/${id}/`);
+    await API.delete(`/clients/${id}/`);
   },
 };

@@ -1,9 +1,8 @@
-// src/components/forms/FormFieldRenderer.tsx
-
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useFormContext, useWatch } from "react-hook-form";
 
+import { Label } from "@/components/ui/label";
 import type { FieldOption, FormFieldConfig } from "./types";
 
 import {
@@ -14,6 +13,7 @@ import {
   HiddenField,
   MultiSelectField,
   PhoneField,
+  PlacesAutocompleteField,
   SelectField,
   SwitchField,
   TextAreaField,
@@ -25,6 +25,9 @@ interface Props {
   layout?: "vertical" | "horizontal" | "inline";
 }
 
+const EMPTY_DEPS: readonly string[] = [];
+const EMPTY_VALUES: Record<string, unknown> = {};
+
 const FIELD_COMPONENTS = {
   text: TextField,
   email: TextField,
@@ -32,127 +35,119 @@ const FIELD_COMPONENTS = {
   number: TextField,
   url: TextField,
   currency: TextField,
-
   phone: PhoneField,
-
   textarea: TextAreaField,
-
   select: SelectField,
   multiselect: MultiSelectField,
-
   checkbox: CheckboxField,
   switch: SwitchField,
-
   date: DateField,
   datetime: DateTimeField,
-
   file: FileField,
   image: FileField,
-
   hidden: HiddenField,
+  places: PlacesAutocompleteField,
 } as const;
 
-export function FormFieldRenderer({ field }: Props) {
+const SELF_LABELED = new Set(["checkbox", "switch"]);
+
+export function FormFieldRenderer({ field, layout = "vertical" }: Props) {
   const queryClient = useQueryClient();
-
-  const { control, register } = useFormContext();
-
-  /**
-   * Watches the entire form.
-   * Used for:
-   *  - conditional visibility
-   *  - async option loaders
-   */
-  const values = useWatch({
+  const {
     control,
+    register,
+    formState: { errors },
+  } = useFormContext();
+
+  const depNames = field.dependencies ?? EMPTY_DEPS;
+
+  const depValues = useWatch({
+    control,
+    name: depNames,
   });
 
-  const [options, setOptions] = useState<FieldOption[]>(field.options ?? []);
+  const values = useMemo(() => {
+    if (!depNames.length) return EMPTY_VALUES;
+    return depNames.reduce<Record<string, unknown>>((acc, name, i) => {
+      acc[name] = depValues[i];
+      return acc;
+    }, {});
+  }, [depNames, depValues]);
 
+  const [options, setOptions] = useState<FieldOption[]>(field.options ?? []);
   const [loadingOptions, setLoadingOptions] = useState(false);
 
-  /**
-   * Hidden fields don't render at all except
-   * the hidden input itself.
-   */
   const Component =
     FIELD_COMPONENTS[field.type as keyof typeof FIELD_COMPONENTS] ?? TextField;
 
-  /**
-   * Conditional visibility
-   */
   const visible = useMemo(() => {
     if (field.type === "hidden") return true;
-
     if (field.hidden) return false;
-
-    if (field.showWhen) {
-      return field.showWhen(values);
-    }
-
-    return true;
+    return field.showWhen ? field.showWhen(values as never) : true;
   }, [field, values]);
 
-  /**
-   * Async option loading
-   */
   useEffect(() => {
     if (!field.optionsLoader) return;
-
     let cancelled = false;
-
-    async function loadOptions() {
+    (async () => {
+      setLoadingOptions(true);
       try {
-        setLoadingOptions(true);
-
-        const opts = await field.optionsLoader!(values, queryClient);
-
-        if (!cancelled) {
-          setOptions(opts);
-        }
+        const opts = await field.optionsLoader!(values as never, queryClient);
+        if (!cancelled) setOptions(opts);
       } finally {
-        if (!cancelled) {
-          setLoadingOptions(false);
-        }
+        if (!cancelled) setLoadingOptions(false);
       }
-    }
-
-    loadOptions();
-
+    })();
     return () => {
       cancelled = true;
     };
   }, [field.optionsLoader, values, queryClient]);
 
-  if (!visible) {
-    return null;
-  }
+  if (!visible) return null;
 
-  /**
-   * Hidden fields shouldn't be wrapped
-   * in FormItem/FormLabel.
-   */
-  if (field.type === "hidden") {
+  const input = (
+    <Component
+      field={field}
+      control={control}
+      register={register}
+      options={options}
+      loadingOptions={loadingOptions}
+    />
+  );
+
+  if (field.type === "hidden") return input;
+
+  const error = errors[field.name]?.message as string | undefined;
+
+  if (SELF_LABELED.has(field.type)) {
     return (
-      <Component
-        field={field}
-        control={control}
-        register={register}
-        options={options}
-        loadingOptions={loadingOptions}
-      />
+      <div className={field.className}>
+        {input}
+        {error ? (
+          <p className="text-xs text-destructive mt-1">{error}</p>
+        ) : field.helperText ? (
+          <p className="text-xs text-muted-foreground mt-1">
+            {field.helperText}
+          </p>
+        ) : null}
+      </div>
     );
   }
 
-//   const isBoolean = field.type === "checkbox" || field.type === "switch";
-
-return (
-  <Component
-    field={field}
-    control={control}
-    register={register}
-    options={options}
-    loadingOptions={loadingOptions}
-  />
-);
+  return (
+    <div className={`space-y-1.5 ${field.className ?? ""}`}>
+      <Label htmlFor={field.name}>
+        {field.label}
+        {field.validation?.required && (
+          <span className="text-destructive ml-0.5">*</span>
+        )}
+      </Label>
+      {input}
+      {error ? (
+        <p className="text-xs text-destructive mt-1">{error}</p>
+      ) : field.helperText ? (
+        <p className="text-xs text-muted-foreground mt-1">{field.helperText}</p>
+      ) : null}
+    </div>
+  );
 }

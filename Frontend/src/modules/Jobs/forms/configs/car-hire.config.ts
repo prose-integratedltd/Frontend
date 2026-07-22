@@ -12,6 +12,7 @@ const jobTypeField: FormFieldConfig = {
 
 export const carHireJobConfig: FormConfig = {
   title: "New Car Hire Job",
+  columns: 2,
 
   description: "Create a car hire request and capture trip information.",
 
@@ -96,7 +97,8 @@ export const carHireJobConfig: FormConfig = {
       name: "round_trip",
       label: "Round Trip",
       type: "switch",
-      defaultValue: false,
+      dependencies: ["round_trp"],
+      showWhen: (values) => values.round_trip === true,
     },
 
     {

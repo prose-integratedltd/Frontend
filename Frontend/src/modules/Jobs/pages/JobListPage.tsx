@@ -1,20 +1,26 @@
 import { useMemo, useState } from "react";
-import { Plus, Download, RefreshCw } from "lucide-react";
-import { Button } from "@/components/ui/button";
-
-import { DataTable } from "@/components/data-table/DataTable";
-import { useServerTable } from "@/hooks/useServerTable";
-import {
-  createJobsColumns,
-  type Job,
-} from "@/modules/Jobs/features/jobs.columns";
-import { JobsToolbar } from "../features/jobsToolbar";
-import { JobAPI } from "@/api/jobs";
+import { Download, RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/data-table/DataTable";
+import { ActionModal } from "@/components/ActionModal";
+import { useServerTable } from "@/hooks/useServerTable";
+import { createJobsColumns } from "@/modules/Jobs/features/jobs.columns";
+import { JobsToolbar } from "../features/jobsToolbar";
 import { NewJobDialog } from "../forms/NewJobDialog";
 import JobPopOver from "./JobPopOver";
+import { jobApi } from "@/api";
+import type { JobListItem } from "@/api/types";
 
 export default function JobsList() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  const [open, setJobCreationFormOpen] = useState(false);
+  const [jobToDelete, setJobToDelete] = useState<JobListItem | null>(null);
+
   const {
     data,
     totalCount,
@@ -30,19 +36,37 @@ export default function JobsList() {
     setSorting,
     setFilters,
     clearFilters,
-  } = useServerTable<Job>({
+  } = useServerTable<JobListItem>({
     queryKey: ["jobs-list"],
-    fetchFn: JobAPI.list,
+    fetchFn: jobApi.list,
     initialSorting: [{ id: "created_at", desc: true }],
     initialPageSize: 10,
     initialFilters: {
       status: undefined,
-      job_type: undefined, // Aligned with modified toolbar filters
+      job_type: undefined,
       search: "",
     },
   });
 
-  const navigate = useNavigate();
+  // Delete mutation handling
+  const deleteMutation = useMutation({
+    mutationFn: (jobId: number) => jobApi.delete(jobId),
+    onSuccess: () => {
+      toast.success("Job deleted successfully.");
+      queryClient.invalidateQueries({ queryKey: ["jobs-list"] });
+    },
+    onError: () => {
+      toast.error("Failed to delete job", {
+        description: "Please try again later.",
+      });
+    },
+  });
+
+  const handleConfirmDelete = async () => {
+    if (!jobToDelete) return;
+    await deleteMutation.mutateAsync(jobToDelete.id);
+    setJobToDelete(null);
+  };
 
   const columns = useMemo(
     () =>
@@ -51,15 +75,14 @@ export default function JobsList() {
           navigate(`/jobs/${job.id}`);
         },
         onEdit: (job) => {
-          console.log(job);
+          console.log("Edit job:", job);
         },
         onDelete: (job) => {
-          console.log(job);
+          setJobToDelete(job);
         },
       }),
     [navigate],
   );
-  const [open, setJobCreationFormOpen] = useState(false);
 
   const renderActions = () => (
     <div className="flex items-center gap-2">
@@ -101,8 +124,11 @@ export default function JobsList() {
           throughout the system.
         </p>
       </div>
+
       <NewJobDialog open={open} onOpenChange={setJobCreationFormOpen} />
+
       <DataTable
+        manual
         data={data}
         columns={columns}
         loading={isLoading || isFetching}
@@ -124,6 +150,17 @@ export default function JobsList() {
           />
         }
         actions={renderActions()}
+      />
+
+      {/* Confirmation Modal for Job Deletion */}
+      <ActionModal
+        open={jobToDelete !== null}
+        onOpenChange={(openState) => !openState && setJobToDelete(null)}
+        title="Delete Job"
+        description={`Are you sure you want to delete job "${jobToDelete?.job_type ?? jobToDelete?.id}"? with ID ${jobToDelete?.job_id} This action cannot be undone.`}
+        actionText="Delete"
+        variant="destructive"
+        onConfirm={handleConfirmDelete}
       />
     </div>
   );

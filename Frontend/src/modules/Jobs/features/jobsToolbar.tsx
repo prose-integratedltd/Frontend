@@ -72,16 +72,17 @@ export function JobsToolbar({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">All Statuses</SelectItem>
-          <SelectItem value="PENDING">Pending</SelectItem>
-          <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-          <SelectItem value="COMPLETED">Completed</SelectItem>
-          <SelectItem value="CANCELLED">Cancelled</SelectItem>
+          <SelectItem value="pending">Pending</SelectItem>
+          <SelectItem value="in_progress">In Progress</SelectItem>
+          <SelectItem value="on_hold">On Hold</SelectItem>
+          <SelectItem value="completed">Completed</SelectItem>
+          <SelectItem value="cancelled">Cancelled</SelectItem>
         </SelectContent>
       </Select>
 
       {/* Job Type Filter (Replaces Priority dropdown) */}
       <Select
-        value={(filters.job_type as string) || "ALL"}
+        value={(filters.job_type as string) || ""}
         onValueChange={(value) =>
           setFilters({ job_type: value === "ALL" ? undefined : value })
         }
@@ -91,12 +92,13 @@ export function JobsToolbar({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">All Types</SelectItem>
-          <SelectItem value="SEA_CLEARING">Sea Clearing</SelectItem>
-          <SelectItem value="AIR_CLEARING">Air Clearing</SelectItem>
-          <SelectItem value="TRANSPORT">Transport</SelectItem>
-          <SelectItem value="PACKING_MOVING">Packing / Moving</SelectItem>
-          <SelectItem value="CAR_HIRE">Car Hire</SelectItem>
-          <SelectItem value="LETTER_DELIVERY">Letter Delivery</SelectItem>
+          <SelectItem value="sea">Sea Clearing</SelectItem>
+          <SelectItem value="air">Air Clearing</SelectItem>
+          <SelectItem value="transport">Transport</SelectItem>
+          <SelectItem value="packing">Packing / Moving</SelectItem>
+          <SelectItem value="car_hire">Car Hire</SelectItem>
+          <SelectItem value="letter_delivery">Letter Delivery</SelectItem>
+          <SelectItem value="others">Others</SelectItem>
         </SelectContent>
       </Select>
 

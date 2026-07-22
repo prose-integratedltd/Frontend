@@ -9,56 +9,52 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { JobListItem } from "@/api/types";
 
-export interface Job {
-  id: number;
-  job_id: string;
-  job_type: "SEA_CLEARING" | "AIR_CLEARING" | "TRANSPORT" | "PACKING_MOVING" | "CAR_HIRE" | "LETTER_DELIVERY";
-  status: "PENDING" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
-  reference_number: string | null;
-  created_by_username: string;
-  assigned_to_username: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-function getStatusBadge(status: Job["status"]) {
+function getStatusBadge(status: JobListItem["status"]) {
   switch (status) {
-    case "COMPLETED":
+    case "completed":
       return (
         <span className="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
           Completed
         </span>
       );
-    case "IN_PROGRESS":
+    case "in_progress":
       return (
         <span className="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
           In Progress
         </span>
       );
-    case "PENDING":
+      case "on_hold":
+      return (
+        <span className="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-gray-700 ring-1 ring-inset ring-gray-700/10">
+          On Hold
+        </span>
+      );
+    case "pending":
       return (
         <span className="inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/15">
           Pending
         </span>
       );
-    case "CANCELLED":
+    case "cancelled":
       return (
-        <span className="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10">
+        <span className="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-red-600 ring-1 ring-inset ring-red-500/10">
           Cancelled
         </span>
       );
   }
 }
 
-function getJobTypeBadge(jobType: Job["job_type"]) {
-  const labels: Record<Job["job_type"], string> = {
-    SEA_CLEARING: "Sea Clearing",
-    AIR_CLEARING: "Air Clearing",
-    TRANSPORT: "Transport",
-    PACKING_MOVING: "Packing/Moving",
-    CAR_HIRE: "Car Hire",
-    LETTER_DELIVERY: "Letter Delivery",
+function getJobTypeBadge(jobType: JobListItem["job_type"]) {
+  const labels: Record<JobListItem["job_type"], string> = {
+    sea: "Sea Clearing",
+    air: "Air Clearing",
+    transport: "Transport",
+    packing: "Packing/Moving",
+    car_hire: "Car Hire",
+    letter_delivery: "Letter Delivery",
+    others: "Other",
   };
 
   return (
@@ -69,15 +65,15 @@ function getJobTypeBadge(jobType: Job["job_type"]) {
 }
 
 export const createJobsColumns = (callbacks: {
-  onView: (job: Job) => void;
-  onEdit: (job: Job) => void;
-  onDelete: (job: Job) => void;
-}): ColumnDef<Job, any>[] => [
+  onView: (job: JobListItem) => void;
+  onEdit: (job: JobListItem) => void;
+  onDelete: (job: JobListItem) => void;
+}): ColumnDef<JobListItem, any>[] => [
   {
     accessorKey: "job_id",
     header: "Job ID",
     cell: ({ row }) => (
-      <span className="font-mono text-xs font-semibold tracking-wider text-foreground">
+      <span className="text-xs font-semibold tracking-wider text-foreground">
         {row.getValue("job_id")}
       </span>
     ),
@@ -90,11 +86,11 @@ export const createJobsColumns = (callbacks: {
     enableSorting: true,
   },
   {
-    accessorKey: "reference_number",
-    header: "Ref Number",
+    accessorKey: "invoice_status",
+    header: "Invoice Status",
     cell: ({ row }) => (
       <span className="text-muted-foreground font-mono text-xs">
-        {row.getValue("reference_number") || "—"}
+        {row.getValue("invoice_status") || "—"}
       </span>
     ),
     enableSorting: true,
@@ -106,12 +102,14 @@ export const createJobsColumns = (callbacks: {
     enableSorting: true,
   },
   {
-    accessorKey: "assigned_to_username",
-    header: "Assigned To",
+    accessorKey: "client_name",
+    header: "Client",
     cell: ({ row }) => (
       <span className="text-sm font-medium">
-        {row.getValue("assigned_to_username") || (
-          <span className="text-muted-foreground italic text-xs">Unassigned</span>
+        {row.getValue("client_name") || (
+          <span className="text-muted-foreground italic text-xs">
+            Unassigned
+          </span>
         )}
       </span>
     ),
@@ -125,9 +123,9 @@ export const createJobsColumns = (callbacks: {
       return (
         <span className="text-muted-foreground text-xs">
           {dateVal.toLocaleDateString(undefined, {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
+            year: "numeric",
+            month: "short",
+            day: "numeric",
           })}
         </span>
       );

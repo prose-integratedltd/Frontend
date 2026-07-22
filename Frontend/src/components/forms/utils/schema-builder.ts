@@ -1,9 +1,7 @@
 import { z } from "zod";
-import type { FormFieldConfig, InferFormSchema } from "../types";
+import type { FormFieldConfig } from "../types";
 
-export function buildZodSchema<T extends FormFieldConfig[]>(
-  fields: T,
-): InferFormSchema<T> {
+export function buildZodSchema(fields: FormFieldConfig[]) {
   const schemaShape: Record<string, z.ZodTypeAny> = {};
 
   fields.forEach((field) => {
@@ -20,26 +18,20 @@ export function buildZodSchema<T extends FormFieldConfig[]>(
         if (field.validation?.min !== undefined) {
           validator = (validator as z.ZodNumber).min(
             Number(field.validation.min),
-            field.validation.message ||
-              `${field.label} must be at least ${field.validation.min}`,
+            field.validation.message ?? `${field.label} must be at least ${field.validation.min}`,
           );
         }
         if (field.validation?.max !== undefined) {
           validator = (validator as z.ZodNumber).max(
             Number(field.validation.max),
-            field.validation.message ||
-              `${field.label} must be at most ${field.validation.max}`,
+            field.validation.message ?? `${field.label} must be at most ${field.validation.max}`,
           );
         }
         break;
 
       case "checkbox":
       case "switch":
-        validator = z.boolean({
-          error: field.validation?.required
-            ? `${field.label} is required`
-            : undefined,
-        });
+        validator = z.boolean();
         break;
 
       case "date":
@@ -52,11 +44,13 @@ export function buildZodSchema<T extends FormFieldConfig[]>(
         break;
 
       case "select":
-        if (field.multiple) {
-          validator = z.array(z.union([z.string(), z.number()]));
-        } else {
-          validator = z.union([z.string(), z.number()]);
-        }
+        validator = z.union([z.string(), z.number()]);
+        break;
+
+      case "multiselect":
+        validator = field.validation?.required
+          ? z.array(z.union([z.string(), z.number()])).min(1, field.validation.message ?? `${field.label} is required`)
+          : z.array(z.union([z.string(), z.number()]));
         break;
 
       default:
@@ -68,36 +62,32 @@ export function buildZodSchema<T extends FormFieldConfig[]>(
         if (field.validation?.minLength !== undefined) {
           validator = (validator as z.ZodString).min(
             field.validation.minLength,
-            field.validation.message ||
-              `${field.label} must be at least ${field.validation.minLength} characters`,
+            field.validation.message ?? `${field.label} must be at least ${field.validation.minLength} characters`,
           );
         }
         if (field.validation?.maxLength !== undefined) {
           validator = (validator as z.ZodString).max(
             field.validation.maxLength,
-            field.validation.message ||
-              `${field.label} must be at most ${field.validation.maxLength} characters`,
+            field.validation.message ?? `${field.label} must be at most ${field.validation.maxLength} characters`,
           );
         }
         if (field.validation?.pattern) {
           validator = (validator as z.ZodString).regex(
             field.validation.pattern,
-            field.validation.message || `${field.label} has invalid format`,
+            field.validation.message ?? `${field.label} has invalid format`,
           );
         }
         if (field.type === "email") {
-          validator = (validator as z.ZodString).email(
-            field.validation?.message || `${field.label} must be a valid email`,
-          );
+          validator = (validator as z.ZodString).email(field.validation?.message ?? `${field.label} must be a valid email`);
         }
     }
 
-    if (!field.validation?.required) {
+    if (field.type !== "multiselect" && !field.validation?.required) {
       validator = validator.optional();
     }
 
     schemaShape[field.name] = validator;
   });
 
-  return z.object(schemaShape) as InferFormSchema<T>;
+  return z.object(schemaShape);
 }

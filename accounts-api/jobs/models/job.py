@@ -1,105 +1,129 @@
-import uuid
 from django.db import models
-from django.conf import settings
-from django.utils.translation import gettext_lazy as _
-from jobs.utils.generators import JobNumberGenerator
-from jobs.models.constants import JobStatus, JobType
 from django.contrib.auth import get_user_model
+from django.utils import timezone
+
+# from apps.invoices.models import Invoice
+from .constants import (
+    DEPARTMENT_CHOICES,
+    JOB_STATUS_CHOICES,
+    JOB_TYPE_CHOICES,
+    CATEGORY_INITIALS,
+)
 
 User = get_user_model()
 
+
 class Job(models.Model):
-    """
-    The Aggregate Root model for the entire ERP Jobs system. All specialized job types
-    link to this table via a OneToOne relationship. All auxiliary resources (Notes,
-    Documents, etc.) maintain a concrete ForeignKey constraint directly to this table.
-    """
+    "Job model"
 
-    id = models.BigAutoField(primary_key=True)
-
-    # Unique business identifier generated explicitly by the JobNumberGenerator service layer
-    job_id = models.CharField(
-        max_length=30,
-        unique=True,
-        db_index=True,
-        help_text=_(
-            "Unique system-generated alphanumeric invoice/job identification string."
-        ),
+    job_id = models.CharField(max_length=100, unique=True, db_index=True)
+    job_type = models.CharField(max_length=20, choices=JOB_TYPE_CHOICES, db_index=True)
+    po_number = models.CharField(max_length=100, blank=True, null=True)
+    client = models.ForeignKey(
+        "clients.Client", on_delete=models.PROTECT, related_name="jobs"
     )
-
-    job_type = models.CharField(max_length=20, choices=JobType.choices, db_index=True)
+    invoice_id = models.CharField(max_length=100, null=True, blank=True, db_index=True)
+    # invoice = models.ForeignKey(Invoice, on_delete=models.SET_NULL, null=True)
 
     status = models.CharField(
-        max_length=20,
-        choices=JobStatus.choices,
-        default=JobStatus.PENDING,
-        db_index=True,
+        max_length=20, choices=JOB_STATUS_CHOICES, default="pending", db_index=True
     )
-
-    # Stand-in representations for core ERP cross-module entities (ForeignKeys mapped to structural placeholders)
-    client_id = models.PositiveIntegerField(
-        db_index=True, help_text=_("ID reference to the core Accounts/Client module.")
+    description = models.TextField(blank=True)
+    department = models.CharField(
+        max_length=10, choices=DEPARTMENT_CHOICES, blank=True, null=True
     )
-    invoice_id = models.PositiveIntegerField(
-        null=True,
-        blank=True,
-        db_index=True,
-        help_text=_("ID reference to the core Finance/Invoice module."),
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, related_name="jobs_created"
     )
-    department_id = models.PositiveIntegerField(
-        db_index=True, help_text=_("ID reference to the core HR/Department module."), null=True
+    updated_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, related_name="jobs_updated"
     )
-    rfq_id = models.PositiveIntegerField(
-        null=True,
-        blank=True,
-        db_index=True,
-        help_text=_("ID reference to the Procurement/RFQ module."),
-    )
-
-    category = models.CharField(max_length=50, blank=True, default="")
-    po_number = models.CharField(max_length=50, blank=True, default="", db_index=True)
-    description = models.TextField(blank=True, default="")
-
-    # Audit Metrics
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
-    completed_at = models.DateTimeField(null=True, blank=True, db_index=True)
-    assigned_to = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
-
-    created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="created_jobs"
-    )
+    completed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        db_table = "erp_jobs"
-        ordering = ["-created_at"]
+        db_table = "jobs"
+        ordering = ["created_at"]
         indexes = [
-            models.Index(fields=["status", "job_type"]),
-            models.Index(fields=["client_id", "status"]),
+            models.Index(fields=["job_type", "status"]),
+            models.Index(fields=["client", "status"]),
         ]
-        constraints = [
-            models.CheckConstraint(
-                condition=models.Q(status__in=JobStatus.values), name="valid_job_status"
-            ),
-            models.CheckConstraint(
-                condition=models.Q(job_type__in=JobType.values), name="valid_job_type"
-            ),
-        ]
+
+    def __str__(self):
+        return f"{self.job_id} [{self.get_job_type_display()}]"
 
     def save(self, *args, **kwargs):
-        """
-        Overrides the standard save lifecycle to guarantee a unique,
-        prefixed tracking number is assigned to the aggregate root
-        before persistence.
-        """
+        # Auto-generate job_id if not set
         if not self.job_id:
-            # Pass self.__class__ dynamically to avoid circular import issues
-            # with the generator utility.
-            self.job_id = JobNumberGenerator.generate_unique_number(
-                job_type=self.job_type, model_class=self.__class__
-            )
-
+            self.job_id = self._generate_job_id()
+        # set the job department from created by department
+        self.department = self.created_by.department
         super().save(*args, **kwargs)
 
-    def __str__(self) -> str:
-        return f"{self.job_id} ({self.get_job_type_display()}) - {self.status}"
+    def delete(self, using=None, keep_parents=False):
+        if (
+            hasattr(self, "invoice")
+            and self.invoice
+            and self.invoice.status in ("submiited", "paid")
+        ):
+            raise ValueError(
+                f"Cannot delete job because its invoice has been {self.invoice.status}."
+            )
+        if hasattr(self, "rfq") and self.rfq.status in ("awarded", "submitted"):
+            raise ValueError(f"Cannot delete job with RFQ status '{self.rfq.status}'.")
+        return super().delete(using=using, keep_parents=keep_parents)
+
+    def mark_completed(self):
+        self.status = "completed"
+        self.completed_at = timezone.now()
+        self.save(update_fields=["status", "completed", "updated_at"])
+
+    def _generate_job_id(self):
+        category_initials = CATEGORY_INITIALS.get(self.job_type, "XX")
+        current_year = timezone.now().year
+        prefix = f"PIL{category_initials}{current_year}"
+
+        last_job = (
+            Job.objects.filter(job_id__startswith=prefix).order_by("-job_id").first()
+        )
+
+        if last_job:
+            last_sequence = int(last_job.job_id.split(prefix)[1])
+            new_sequence = last_sequence + 1
+        else:
+            new_sequence = 1
+
+        return f"{prefix}{new_sequence:06d}"
+
+    @property
+    def details(self):
+        """Returns the type-specific details object"""
+        detail_map = {
+            "sea": "sea_details",
+            "air": "air_details",
+            "transport": "transport_details",
+            "packing": "packing_details",
+            "car_hire": "car_hire_details",
+            "letter_delivery": "letter_delivery_details",
+        }
+        attr = detail_map.get(self.job_type)
+        return getattr(self, attr, None) if attr else None
+
+
+class OtherJobDetails(models.Model):
+    job = models.OneToOneField(
+        Job,
+        on_delete=models.CASCADE,
+        related_name="other_details",
+    )
+
+    service_name = models.CharField(max_length=200)
+    service_date = models.DateTimeField(null=True, blank=True)
+    location = models.TextField(blank=True)
+    contact_person = models.CharField(max_length=100, blank=True)
+    contact_phone = models.CharField(max_length=20, blank=True)
+    special_requirements = models.TextField(blank=True)
+
+    class Meta:
+        db_table = "other_job_details"

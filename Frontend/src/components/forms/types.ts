@@ -31,6 +31,7 @@ export type FieldType =
   | "url"
   | "password"
   | "hidden"
+  | "places"
   | "array";
 
 export interface FieldOption<T = string | number> {
@@ -108,7 +109,6 @@ export interface FormFieldConfig<TValues extends FieldValues = FieldValues> {
   minItems?: number;
   searchable?: boolean;
   maxSelected?: number;
-  
 }
 
 export interface FormConfig<TValues extends FieldValues = FieldValues> {

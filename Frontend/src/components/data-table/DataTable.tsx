@@ -1,6 +1,8 @@
 import {
   useReactTable,
   getCoreRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
   flexRender,
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
@@ -26,49 +28,68 @@ export function DataTable<TData>({
   columns,
   loading = false,
   error = null,
-  pageCount,
-  totalCount = 0,
+
+  manual = false,
+
+  pageCount = -1,
+  totalCount,
+
   pagination,
   sorting,
   onPaginationChange,
   onSortingChange,
+
   toolbar,
   actions,
+
   emptyTitle,
   emptyDescription,
   emptyIcon,
+
   onRetry,
-}: DataTableProps<TData>) {
-  // 1. Initialize TanStack Table instance with controlled state mapping
+}: DataTableProps<TData> & {
+  manual?: boolean;
+}) {
   const table = useReactTable({
     data,
     columns,
+
+    state: manual
+      ? {
+          pagination,
+          sorting,
+        }
+      : undefined,
+
     pageCount,
-    state: {
-      pagination,
-      sorting,
-    },
-    onPaginationChange,
-    onSortingChange,
-    manualPagination: true,
-    manualSorting: true,
+
+    manualPagination: manual,
+    manualSorting: manual,
+
+    onPaginationChange: manual ? onPaginationChange : undefined,
+    onSortingChange: manual ? onSortingChange : undefined,
+
     getCoreRowModel: getCoreRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getSortedRowModel: getSortedRowModel(),
   });
 
-  // 2. Performance optimization: determine overall table state flags
   const hasData = data.length > 0;
   const showSkeleton = loading && !hasData;
   const showError = !!error;
   const showEmpty = !loading && !showError && !hasData;
 
+  const resolvedTotal =
+    totalCount ?? (manual ? 0 : table.getFilteredRowModel().rows.length);
+
   return (
     <div className="space-y-4">
-      {/* 3. Toolbar Section (Filters & Global Actions) */}
       {(toolbar || actions) && (
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex-1 max-w-full overflow-x-auto scrollbar-none">
             {toolbar}
           </div>
+
           {actions && (
             <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
               {actions}
@@ -77,13 +98,16 @@ export function DataTable<TData>({
         </div>
       )}
 
-      {/* 4. Core Table States (Error, Loading, Empty, or Data Layout) */}
       {showError ? (
         <DataTableError error={error} onRetry={onRetry} />
       ) : showSkeleton ? (
         <DataTableSkeleton
           columnCount={columns.length}
-          rowCount={pagination.pageSize}
+          rowCount={
+            manual
+              ? (pagination?.pageSize ?? 10)
+              : table.getState().pagination.pageSize
+          }
         />
       ) : showEmpty ? (
         <DataTableEmpty
@@ -111,12 +135,13 @@ export function DataTable<TData>({
                             <Button
                               variant="ghost"
                               onClick={header.column.getToggleSortingHandler()}
-                              className="-ml-3 h-8 text-xs hover:bg-muted font-semibold gap-1 text-muted-foreground"
+                              className="-ml-3 h-8 gap-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
                             >
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),
                               )}
+
                               {isSorted === "desc" ? (
                                 <ArrowDown className="h-3 w-3" />
                               ) : isSorted === "asc" ? (
@@ -139,6 +164,7 @@ export function DataTable<TData>({
                   </TableRow>
                 ))}
               </TableHeader>
+
               <TableBody>
                 {table.getRowModel().rows.map((row) => (
                   <TableRow
@@ -160,19 +186,17 @@ export function DataTable<TData>({
               </TableBody>
             </Table>
 
-            {/* Loading overlay for subsequent queries (prevents screen jumps during fetch backgrounding) */}
             {loading && hasData && (
-              <div className="absolute inset-0 bg-background/50 flex items-center justify-center backdrop-blur-[1px] transition-opacity duration-150" />
+              <div className="absolute inset-0 flex items-center justify-center bg-background/50 backdrop-blur-[1px]" />
             )}
           </div>
         </div>
       )}
 
-      {/* 5. Pagination controls */}
       {!showError && !showSkeleton && !showEmpty && (
         <DataTablePagination
           table={table}
-          totalCount={totalCount}
+          totalCount={resolvedTotal}
           disabled={loading}
         />
       )}

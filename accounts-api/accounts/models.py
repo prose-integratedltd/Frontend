@@ -6,6 +6,8 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from accounts.contants import DEPARTMENT_CHOICES
+
 from .managers import UserManager
 
 
@@ -26,6 +28,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     last_name = models.CharField(_("last name"), max_length=150, blank=True)
     phone_number = models.CharField(
         validators=[phone_regex], max_length=17, blank=True, default=""
+    )
+    department = models.CharField(
+        max_length=10, choices=DEPARTMENT_CHOICES, null=True, blank=True, default=None
     )
 
     is_active = models.BooleanField(

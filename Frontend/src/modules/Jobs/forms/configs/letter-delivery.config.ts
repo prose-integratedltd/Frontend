@@ -1,4 +1,3 @@
-// src/features/jobs/forms/configs/letter-delivery.config.ts
 
 import type { FormConfig, FormFieldConfig } from "@/components/forms/types";
 import { commonJobFields } from "./common-fields";
@@ -84,7 +83,7 @@ export const letterDeliveryJobConfig: FormConfig = {
       name: "is_delivered",
       label: "Already Delivered",
       type: "switch",
-      defaultValue: false,
+      dependencies:["is_delivered"]
     },
   ],
 };

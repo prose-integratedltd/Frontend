@@ -3,7 +3,7 @@
 import { createBrowserRouter } from "react-router-dom";
 import AppLayout from "@/layouts/AppLayout";
 import JobListPage from "@/modules/Jobs/pages/JobListPage";
-import JobDetailsPage from "@/modules/Jobs/pages/JobDetailPage";
+import JobDetailsPage from "@/modules/Jobs/pages/detail/JobDetailPage";
 import DashboardPage from "@/pages/DashboardPage";
 import AuthLayout from "@/layouts/AuthLayout";
 import Login from "@/pages/auth/Login";

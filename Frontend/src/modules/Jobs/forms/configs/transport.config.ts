@@ -12,6 +12,7 @@ const jobTypeField: FormFieldConfig = {
 
 export const transportJobConfig: FormConfig = {
   title: "New Transportation Job",
+  columns:3,
 
   description: "Create a transportation job and capture delivery details.",
 
