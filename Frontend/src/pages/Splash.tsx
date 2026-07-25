@@ -18,9 +18,9 @@ export default function Splash({ isExiting }: SplashProps) {
       <div className="flex flex-col items-center gap-4 text-center">
         <div className="relative flex items-center justify-center text-primary-foreground animate-bounce-in">
 
-          <img src={logo} className="rounded-xl" />
+          <img src={logo} className="rounded-lg" />
           
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-xl bg-primary opacity-15"></span>
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-lg bg-primary opacity-15"></span>
         </div>
 
         <div className="space-y-1.5 mt-2">

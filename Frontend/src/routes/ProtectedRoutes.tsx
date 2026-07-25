@@ -1,12 +1,22 @@
 import { selectIsAuthenticated } from "@/features/auth/authSelectors";
 import { useAppSelector } from "@/store/hooks";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 
 export default function ProtectedRoute() {
   const authenticated = useAppSelector(selectIsAuthenticated);
+  const initialized = useAppSelector((state) => state.auth.initialized);
+  const location = useLocation();
+
+  if (!initialized) {
+    return null;
+  }
 
   if (!authenticated) {
-    return <Navigate to="/login" replace />;
+    const redirectTo = encodeURIComponent(
+      `${location.pathname}${location.search}`,
+    );
+
+    return <Navigate to={`/login?redirect=${redirectTo}`} replace />;
   }
 
   return <Outlet />;

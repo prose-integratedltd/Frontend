@@ -1,3 +1,5 @@
+import type { RoleType } from "@/features/dashboard/types/dashboardContract";
+
 export interface User {
   id: string;
   email: string;
@@ -5,7 +7,7 @@ export interface User {
   lastName: string;
   department: string;
   permissions: string[];
-  roles: string[];
+  roles: RoleType[];
   avatar?: string
   is_staff?:boolean
 }

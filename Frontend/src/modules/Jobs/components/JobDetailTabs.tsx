@@ -45,7 +45,7 @@ export function JobDetailTabs({ job, onAddNote }: TabsProps) {
             {job.items.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-6">No inventory cargo units mapped.</p>
             ) : (
-              <div className="border rounded-md overflow-x-auto">
+              <div className="border rounded-lg overflow-x-auto">
                 <table className="w-full text-sm text-left">
                   <thead className="bg-muted/50 text-xs uppercase text-muted-foreground border-b">
                     <tr>
@@ -59,7 +59,7 @@ export function JobDetailTabs({ job, onAddNote }: TabsProps) {
                       {job.items.map((item) => (
                         <tr key={item.id} className="hover:bg-muted/30">
                           <td className="p-3 font-medium">{item.name}</td>
-                          <td className="p-3 font-mono text-xs text-muted-foreground">{item.sku || "—"}</td>
+                          <td className="p-3 text-xs text-muted-foreground">{item.sku || "—"}</td>
                           <td className="p-3 text-right">{item.quantity} <span className="text-muted-foreground text-xs">{item.unit_of_measure}</span></td>
                           <td className="p-3 text-right text-xs text-muted-foreground">{item.weight || "—"} | {item.volume || "—"}</td>
                         </tr>
@@ -125,7 +125,7 @@ export function JobDetailTabs({ job, onAddNote }: TabsProps) {
                       <p className="text-xs text-muted-foreground">{doc.document_type} • {doc.uploaded_by_username}</p>
                     </div>
                   </div>
-                  <span className="text-xs text-muted-foreground font-mono">{(doc.file_size / 1024).toFixed(1)} KB</span>
+                  <span className="text-xs text-muted-foreground">{(doc.file_size / 1024).toFixed(1)} KB</span>
                 </div>
               ))
             )}

@@ -285,7 +285,7 @@ export function DynamicForm({
             </div>
 
             {mutation.isError && !mutation.error?.response?.data && (
-              <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive-foreground">
+              <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive-foreground">
                 {mutation.error?.message ?? "An error occurred"}
               </div>
             )}

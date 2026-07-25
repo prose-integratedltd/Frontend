@@ -15,31 +15,31 @@ function getStatusBadge(status: JobListItem["status"]) {
   switch (status) {
     case "completed":
       return (
-        <span className="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
+        <span className="inline-flex items-center rounded-lg bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
           Completed
         </span>
       );
     case "in_progress":
       return (
-        <span className="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
+        <span className="inline-flex items-center rounded-lg bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
           In Progress
         </span>
       );
       case "on_hold":
       return (
-        <span className="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-gray-700 ring-1 ring-inset ring-gray-700/10">
+        <span className="inline-flex items-center rounded-lg bg-blue-50 px-2 py-1 text-xs font-medium text-gray-700 ring-1 ring-inset ring-gray-700/10">
           On Hold
         </span>
       );
     case "pending":
       return (
-        <span className="inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/15">
+        <span className="inline-flex items-center rounded-lg bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/15">
           Pending
         </span>
       );
     case "cancelled":
       return (
-        <span className="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-red-600 ring-1 ring-inset ring-red-500/10">
+        <span className="inline-flex items-center rounded-lg bg-gray-50 px-2 py-1 text-xs font-medium text-red-600 ring-1 ring-inset ring-red-500/10">
           Cancelled
         </span>
       );
@@ -58,7 +58,7 @@ function getJobTypeBadge(jobType: JobListItem["job_type"]) {
   };
 
   return (
-    <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-800 ring-1 ring-inset ring-slate-600/20">
+    <span className="inline-flex items-center rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-800 ring-1 ring-inset ring-slate-600/20">
       {labels[jobType] || jobType}
     </span>
   );
@@ -89,7 +89,7 @@ export const createJobsColumns = (callbacks: {
     accessorKey: "invoice_status",
     header: "Invoice Status",
     cell: ({ row }) => (
-      <span className="text-muted-foreground font-mono text-xs">
+      <span className="text-muted-foreground text-xs">
         {row.getValue("invoice_status") || "—"}
       </span>
     ),

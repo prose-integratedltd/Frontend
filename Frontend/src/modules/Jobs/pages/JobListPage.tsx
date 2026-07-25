@@ -75,7 +75,7 @@ export default function JobsList() {
           navigate(`/jobs/${job.id}`);
         },
         onEdit: (job) => {
-          console.log("Edit job:", job);
+           navigate(`/jobs/${job.id}`);
         },
         onDelete: (job) => {
           setJobToDelete(job);

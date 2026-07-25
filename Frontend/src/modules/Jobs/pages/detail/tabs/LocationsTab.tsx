@@ -42,7 +42,7 @@ export function LocationsTab({ jobId }: Props) {
       ) : (
         <div className="space-y-2">
           {locations.map((loc: DeliveryLocation) => (
-            <div key={loc.id} className="flex items-start justify-between rounded-md border p-3">
+            <div key={loc.id} className="flex items-start justify-between rounded-lg border p-3">
               <div className="flex gap-3">
                 <MapPin className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
                 <div>

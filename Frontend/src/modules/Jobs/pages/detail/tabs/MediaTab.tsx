@@ -100,7 +100,7 @@ export function MediaTab({ jobId }: Props) {
         {({ getRootProps, getInputProps, isDragActive }) => (
           <div
             {...getRootProps()}
-            className={`flex min-h-32 cursor-pointer items-center justify-center rounded-md border-2 border-dashed p-6 text-center transition-colors ${
+            className={`flex min-h-32 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
               isDragActive
                 ? "border-primary bg-primary/5"
                 : "border-muted-foreground/25"
@@ -132,7 +132,7 @@ export function MediaTab({ jobId }: Props) {
           {media?.map((item: JobMedia) => (
             <div
               key={item.id}
-              className="group relative overflow-hidden rounded-md border"
+              className="group relative overflow-hidden rounded-lg border"
             >
               {item.media_type === "image" ? (
                 <img

@@ -5,6 +5,8 @@ import { Plus, Flag, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -60,6 +62,50 @@ export function TimeTab({ jobId }: Props) {
     onError: () => toast.error("Failed to delete this update"),
   });
 
+  const updateCompletionMutation = useMutation({
+    mutationFn: ({
+      logId,
+      is_completed,
+    }: {
+      logId: number;
+      is_completed: boolean;
+    }) => updateLogApi.update(jobId, logId, { is_completed }),
+    onMutate: async ({ logId, is_completed }) => {
+      await queryClient.cancelQueries({
+        queryKey: ["jobs", jobId, "update-logs"],
+      });
+
+      const previousLogs = queryClient.getQueryData<UpdateLog[]>([
+        "jobs",
+        jobId,
+        "update-logs",
+      ]);
+
+      queryClient.setQueryData<UpdateLog[]>(["jobs", jobId, "update-logs"], (current) =>
+        current?.map((log) =>
+          log.id === logId ? { ...log, is_completed } : log,
+        ) ?? [],
+      );
+
+      return { previousLogs };
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previousLogs) {
+        queryClient.setQueryData<UpdateLog[]>(["jobs", jobId, "update-logs"], context.previousLogs);
+      }
+      toast.error("Failed to update completion status");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["jobs", jobId, "update-logs"],
+      });
+    },
+  });
+
+  const completedCount = logs?.filter((log: UpdateLog) => log.is_completed).length ?? 0;
+  const totalCount = logs?.length ?? 0;
+  const progressValue = totalCount ? (completedCount / totalCount) * 100 : 0;
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -96,45 +142,76 @@ export function TimeTab({ jobId }: Props) {
           No updates yet.
         </p>
       ) : (
-        <ol className="relative space-y-4 border-l pl-4">
-          {logs.map((log: UpdateLog) => (
-            <li key={log.id} className="relative">
-              <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-primary" />
-              <div className="flex items-start justify-between rounded-md border p-3">
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-medium">{log.title}</p>
-                    {log.is_milestone && (
-                      <Badge variant="secondary">
-                        <Flag className="mr-1 h-3 w-3" />
-                        Milestone
-                      </Badge>
-                    )}
-                    {log.is_completed && (
-                      <Badge variant="secondary">
-                        <CheckCircle2 className="mr-1 h-3 w-3" />
-                        Completed
-                      </Badge>
-                    )}
-                    {log.is_external && (
-                      <Badge variant="outline">Client-visible</Badge>
-                    )}
-                  </div>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {log.description}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {new Date(log.created_at).toLocaleString()}
-                  </p>
-                </div>
-                <DeleteButton
-                  onDelete={() => deleteMutation.mutateAsync(log.id)}
-                  itemLabel={`"${log.title}"`}
-                />
+        <div className="space-y-4">
+          <div className="rounded-lg border bg-muted/30 p-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium">Completion progress</p>
+                <p className="text-sm text-muted-foreground">
+                  {completedCount} of {totalCount} items completed
+                </p>
               </div>
-            </li>
-          ))}
-        </ol>
+              <div className="flex-1 max-w-56">
+                <Progress value={progressValue} />
+              </div>
+            </div>
+          </div>
+
+          <ol className="relative space-y-4 border-l pl-4">
+            {logs.map((log: UpdateLog) => (
+              <li key={log.id} className="relative">
+                <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-primary" />
+                <div className="flex items-start justify-between gap-3 rounded-lg border p-3">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="font-medium">{log.title}</p>
+                      {log.is_milestone && (
+                        <Badge variant="secondary">
+                          <Flag className="mr-1 h-3 w-3" />
+                          Milestone
+                        </Badge>
+                      )}
+                      {log.is_completed && (
+                        <Badge variant="secondary">
+                          <CheckCircle2 className="mr-1 h-3 w-3" />
+                          Completed
+                        </Badge>
+                      )}
+                      {log.is_external && (
+                        <Badge variant="outline">Client-visible</Badge>
+                      )}
+                    </div>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      {log.description}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {new Date(log.created_at).toLocaleString()}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-muted-foreground">Mark completed</span>
+                    <Switch
+                      size="sm"
+                      checked={log.is_completed}
+                      disabled={updateCompletionMutation.isPending}
+                      onCheckedChange={(checked) =>
+                        updateCompletionMutation.mutate({
+                          logId: log.id,
+                          is_completed: checked,
+                        })
+                      }
+                    />
+                    <DeleteButton
+                      onDelete={() => deleteMutation.mutateAsync(log.id)}
+                      itemLabel={`"${log.title}"`}
+                    />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
     </div>
   );

@@ -204,6 +204,10 @@ class Invoice(models.Model):
             return True
         return False
 
+    @property
+    def is_paid(self):
+        return self.status == "paid"
+
     def _update_overdue_status(self):
         """Auto-update status based on due date"""
         if (

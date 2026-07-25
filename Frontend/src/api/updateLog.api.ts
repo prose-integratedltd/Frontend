@@ -30,6 +30,15 @@ export const updateLogApi = {
     return data;
   },
 
+  update: async (
+    jobId: number | string,
+    logId: number,
+    payload: Partial<Pick<UpdateLog, "is_completed">>,
+  ): Promise<UpdateLog> => {
+    const { data } = await api.patch(`/jobs/${jobId}/update-logs/${logId}/`, payload);
+    return data;
+  },
+
   delete: async (jobId: number | string, logId: number): Promise<void> => {
     await api.delete(`/jobs/${jobId}/update-logs/${logId}/`);
   },

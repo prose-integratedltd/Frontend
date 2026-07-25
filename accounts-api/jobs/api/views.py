@@ -85,7 +85,11 @@ class ItemViewSet(JobScopedMixin, viewsets.ModelViewSet):
 
 class UpdateLogViewSet(
     JobScopedMixin,
-    mixins.ListModelMixin, mixins.CreateModelMixin, mixins.DestroyModelMixin,
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.CreateModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.DestroyModelMixin,
     viewsets.GenericViewSet,
 ):
     queryset = UpdateLog.objects.all()

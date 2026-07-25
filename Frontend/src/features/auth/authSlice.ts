@@ -50,7 +50,10 @@ const authSlice = createSlice({
         }
         state.error = action.payload ?? { message: "Unknown error" };
       })
-      .addCase(logout.fulfilled, () => initialState)
+      .addCase(logout.fulfilled, (state) => ({
+        ...initialState,
+        initialized: state.initialized,
+      }))
       .addCase(logout.rejected, (state, action) => {
         state.error = action.payload ?? { message: "Logout Failed" };
       });

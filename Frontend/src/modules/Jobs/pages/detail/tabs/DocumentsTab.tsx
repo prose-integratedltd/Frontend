@@ -116,7 +116,7 @@ export function DocumentsTab({ jobId }: Props) {
           {documents.map((doc: JobDocument) => (
             <div
               key={doc.id}
-              className="flex items-center justify-between rounded-md border p-3"
+              className="flex items-center justify-between rounded-lg border p-3"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <FileText className="h-5 w-5 text-muted-foreground shrink-0" />

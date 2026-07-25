@@ -13,7 +13,7 @@ export function DataTableError({
   const errorMessage = error?.message || "An unexpected error occurred while fetching table data.";
 
   return (
-    <div className="flex min-h-[350px] flex-col items-center justify-center rounded-md border border-destructive/20 bg-destructive/5 px-4 py-8 text-center">
+    <div className="flex min-h-[350px] flex-col items-center justify-center rounded-lg border border-destructive/20 bg-destructive/5 px-4 py-8 text-center">
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10 text-destructive mb-4">
         <AlertOctagon className="h-8 w-8 stroke-[1.5]" />
       </div>

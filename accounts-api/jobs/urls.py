@@ -40,7 +40,10 @@ urlpatterns = [
     ),
     path(
         "jobs/<int:job_pk>/update-logs/<int:pk>/",
-        _nested(UpdateLogViewSet, {"delete": "destroy"}),
+        _nested(
+            UpdateLogViewSet,
+            {"get": "retrieve", "patch": "partial_update", "delete": "destroy"},
+        ),
     ),
     path(
         "jobs/<int:job_pk>/notes/",

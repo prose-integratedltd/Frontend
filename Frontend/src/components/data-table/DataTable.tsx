@@ -116,7 +116,7 @@ export function DataTable<TData>({
           icon={emptyIcon}
         />
       ) : (
-        <div className="rounded-md border border-border bg-card">
+        <div className="rounded-lg border border-border bg-card">
           <div className="relative w-full overflow-x-auto">
             <Table>
               <TableHeader>

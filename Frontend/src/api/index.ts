@@ -7,5 +7,6 @@ export * from "./jobDocument.api";
 export * from "./note.api";
 export * from "./updateLog.api";
 export * from "./jobMedia.api";
+export * from "./invoice.api";
 
 export { default as API } from "./main";

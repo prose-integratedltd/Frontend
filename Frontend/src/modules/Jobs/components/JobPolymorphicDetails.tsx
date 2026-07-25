@@ -52,7 +52,7 @@ export function JobPolymorphicDetails({ job }: PolymorphicProps) {
               <span className="text-muted-foreground block text-xs">
                 Container ID
               </span>
-              <span className="font-mono">
+              <span className="">
                 {job.sea_details?.container_number || "—"}
               </span>
             </div>
@@ -100,7 +100,7 @@ export function JobPolymorphicDetails({ job }: PolymorphicProps) {
               <span className="text-muted-foreground block text-xs">
                 Air Waybill (AWB)
               </span>
-              <span className="font-mono">
+              <span className="">
                 {job.air_details?.air_waybill || "—"}
               </span>
             </div>
@@ -154,7 +154,7 @@ export function JobPolymorphicDetails({ job }: PolymorphicProps) {
               <span className="text-muted-foreground block text-xs">
                 Vehicle Plate
               </span>
-              <span className="font-mono">
+              <span className="">
                 {job.transport_details?.vehicle_registration || "—"}
               </span>
             </div>
@@ -321,10 +321,10 @@ export function JobPolymorphicDetails({ job }: PolymorphicProps) {
               <strong>{job.letter_details?.recipient_name || "—"}</strong>
             </div>
             <div>
-              <span className="text-muted-foreground block text-xs font-mono">
+              <span className="text-muted-foreground block text-xs">
                 Tracking Sequence
               </span>
-              <span className="font-mono">
+              <span className="">
                 {job.letter_details?.tracking_number || "—"}
               </span>
             </div>

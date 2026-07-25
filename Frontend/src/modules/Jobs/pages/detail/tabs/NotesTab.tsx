@@ -60,7 +60,7 @@ export function NotesTab({ jobId }: Props) {
           notes.map((note: Note) => (
             <div
               key={note.id}
-              className="flex items-start justify-between rounded-md border p-3"
+              className="flex items-start justify-between rounded-lg border p-3"
             >
               <div>
                 <p className="text-sm">{note.comment}</p>

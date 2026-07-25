@@ -18,7 +18,7 @@ export function DataTableSkeleton({
   rowCount = 5,
 }: DataTableSekeletonProps) {
   return (
-    <div className="rounded-md border border-border bg card">
+    <div className="rounded-lg border border-border bg card">
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
