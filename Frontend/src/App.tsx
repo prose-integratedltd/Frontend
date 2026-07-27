@@ -6,54 +6,32 @@ import { useAppDispatch, useAppSelector } from "./store/hooks";
 import { useEffect, useState } from "react";
 import { fetchMe } from "@/features/auth/authThunks";
 import Splash from "./pages/Splash";
-import Loader from "@/components/Loader";
 
 function App() {
   const dispatch = useAppDispatch();
   const initialized = useAppSelector((state) => state.auth.initialized);
   const [fadeExit, setFadeExit] = useState(false);
-  const [shouldRenderInitialSplash, setShouldRenderInitialSplash] = useState(true);
-  const [shouldRenderRefreshLoader, setShouldRenderRefreshLoader] = useState(() => {
-    if (typeof window === "undefined") return false;
-
-    const navEntries = window.performance.getEntriesByType("navigation");
-    const navigationEntry = navEntries[0] as PerformanceNavigationTiming | undefined;
-
-    return Boolean(navigationEntry?.type === "reload");
-  });
+  const [shouldRenderSplash, setShouldRenderSplash] = useState(true);
 
   useEffect(() => {
     dispatch(fetchMe());
   }, [dispatch]);
 
   useEffect(() => {
-    if (!initialized) return;
+    if (initialized) {
+      setFadeExit(true);
 
-    setFadeExit(true);
-
-    const timer = window.setTimeout(() => {
-      setShouldRenderInitialSplash(false);
-    }, 300);
-
-    return () => window.clearTimeout(timer);
+      const timer = setTimeout(() => {
+        setShouldRenderSplash(false);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
   }, [initialized]);
-
-  useEffect(() => {
-    if (!shouldRenderRefreshLoader || !initialized) return;
-
-    const timer = window.setTimeout(() => {
-      setShouldRenderRefreshLoader(false);
-    }, 300);
-
-    return () => window.clearTimeout(timer);
-  }, [initialized, shouldRenderRefreshLoader]);
-
   return (
     <>
       <RouterProvider router={router} />
 
-      {shouldRenderInitialSplash && <Splash isExiting={fadeExit} />}
-      {shouldRenderRefreshLoader && <Loader isExiting={fadeExit} />}
+      {shouldRenderSplash && <Splash isExiting={fadeExit} />}
     </>
   );
 }

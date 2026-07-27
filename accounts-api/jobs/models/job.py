@@ -2,7 +2,7 @@ from django.db import models
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
-# from apps.invoices.models import Invoice
+from invoices.models import Invoice
 from .constants import (
     DEPARTMENT_CHOICES,
     JOB_STATUS_CHOICES,
@@ -22,8 +22,7 @@ class Job(models.Model):
     client = models.ForeignKey(
         "clients.Client", on_delete=models.PROTECT, related_name="jobs"
     )
-    invoice_id = models.CharField(max_length=100, null=True, blank=True, db_index=True)
-    # invoice = models.ForeignKey(Invoice, on_delete=models.SET_NULL, null=True)
+    invoice = models.ForeignKey(Invoice, on_delete=models.SET_NULL, null=True, related_name="jobs")
 
     status = models.CharField(
         max_length=20, choices=JOB_STATUS_CHOICES, default="pending", db_index=True

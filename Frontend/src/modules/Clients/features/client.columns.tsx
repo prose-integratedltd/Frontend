@@ -17,6 +17,7 @@ export function createClientColumns({
           onClick={() => onView?.(row.original)}
         >
           {row.getValue("client_name")}
+          
         </button>
       ),
     },

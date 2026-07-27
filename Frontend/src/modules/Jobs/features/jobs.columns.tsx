@@ -25,7 +25,7 @@ function getStatusBadge(status: JobListItem["status"]) {
           In Progress
         </span>
       );
-      case "on_hold":
+    case "on_hold":
       return (
         <span className="inline-flex items-center rounded-lg bg-blue-50 px-2 py-1 text-xs font-medium text-gray-700 ring-1 ring-inset ring-gray-700/10">
           On Hold
@@ -73,9 +73,13 @@ export const createJobsColumns = (callbacks: {
     accessorKey: "job_id",
     header: "Job ID",
     cell: ({ row }) => (
-      <span className="text-xs font-semibold tracking-wider text-foreground">
+      <button
+        type="button"
+        className="font-medium text-left text-foreground hover:text-primary"
+        onClick={() => callbacks.onView?.(row.original)}
+      >
         {row.getValue("job_id")}
-      </span>
+      </button>
     ),
     enableSorting: true,
   },
