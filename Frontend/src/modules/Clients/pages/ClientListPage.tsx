@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/data-table/DataTable";
 import { useServerTable } from "@/hooks/useServerTable";
 import { createClientColumns } from "@/modules/Clients/features/client.columns";
-import { clientApi } from "@/api";
 import type { ClientListItem } from "@/modules/Clients/types";
 import { ClientCreateDialog } from "@/modules/Clients/components/ClientCreateDialog";
+import { clientApi } from "../api";
 
 export default function ClientListPage() {
   const navigate = useNavigate();
@@ -64,7 +64,9 @@ export default function ClientListPage() {
   return (
     <div className="container mx-auto py-6 space-y-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Clients</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">
+          Clients
+        </h1>
         <p className="text-sm text-muted-foreground">
           Manage client accounts, billing relationships, and recent activity.
         </p>

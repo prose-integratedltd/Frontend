@@ -70,7 +70,7 @@ export interface FormFieldConfig<TValues extends FieldValues = FieldValues> {
 
   defaultValue?: string | number | readonly string[] | undefined;
 
-  disabled?: boolean;
+  disabled?: boolean | ((values: Record<string, unknown>) => boolean);
 
   hidden?: boolean;
 

@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/data-table/DataTable";
 import { useServerTable } from "@/hooks/useServerTable";
 import { createInvoiceColumns } from "@/modules/Invoices/features/invoice.columns";
-import { invoiceApi } from "@/api";
 import type { InvoiceListItem } from "@/modules/Invoices/types";
+import { invoiceApi } from "../api";
 
 export default function InvoiceListPage() {
   const navigate = useNavigate();
@@ -36,6 +36,7 @@ export default function InvoiceListPage() {
       client: undefined,
     },
   });
+
 
   const columns = useMemo(
     () =>

@@ -17,6 +17,30 @@ import CreateInvoicePage from "@/modules/Invoices/pages/CreateInvoicePage";
 import InvoiceDetailPage from "@/modules/Invoices/pages/InvoiceDetailPage";
 import ClientListPage from "@/modules/Clients/pages/ClientListPage";
 import ClientDetailPage from "@/modules/Clients/pages/ClientDetailPage";
+import AssetListPage from "@/modules/Assets/pages/AssetListPage";
+import AssetDetailPage from "@/modules/Assets/pages/AssetDetailPage";
+import AssetCreatePage from "@/modules/Assets/pages/AssetCreatePage";
+import AssetEditPage from "@/modules/Assets/pages/AssetEditPage";
+import TaskListPage from "@/modules/Tasks/pages/TaskListPage";
+import TaskSummaryPage from "@/modules/Tasks/pages/TaskSummaryPage";
+import TaskDetailPage from "@/modules/Tasks/pages/TaskDetailPage";
+import TaskCreatePage from "@/modules/Tasks/pages/TaskCreatePage";
+import TaskEditPage from "@/modules/Tasks/pages/TaskEditPage";
+import TicketListPage from "@/modules/Tickets/pages/TicketListPage";
+import TicketDetailPage from "@/modules/Tickets/pages/TicketDetailPage";
+import TicketCreatePage from "@/modules/Tickets/pages/TicketCreatePage";
+import TicketEditPage from "@/modules/Tickets/pages/TicketEditPage";
+import RFQListPage from "@/modules/RFQs/pages/RFQListPage";
+import RFQDetailPage from "@/modules/RFQs/pages/RFQDetailPage";
+import RFQCreatePage from "@/modules/RFQs/pages/RFQCreatePage";
+import RFQEditPage from "@/modules/RFQs/pages/RFQEditPage";
+import RFQSummaryPage from "@/modules/RFQs/pages/RFQSummaryPage";
+import WarehouseListPage from "@/modules/Warehouse/pages/WarehouseListPage";
+import WarehouseDetailPage from "@/modules/Warehouse/pages/WarehouseDetailPage";
+import WarehouseCreatePage from "@/modules/Warehouse/pages/WarehouseCreatePage";
+import WarehouseEditPage from "@/modules/Warehouse/pages/WarehouseEditPage";
+import { JobSummaryPage } from "@/modules/Jobs/pages/JobSummaryPage";
+import AssetSummaryPage from "@/modules/Assets/pages/AssetSummaryPage";
 
 export const router = createBrowserRouter([
   {
@@ -53,6 +77,16 @@ export const router = createBrowserRouter([
             path: "jobs",
 
             element: <JobListPage />,
+
+            handle: {
+              breadcrumb: "Jobs",
+            },
+          },
+
+           {
+            path: "jobs/summary",
+
+            element: <JobSummaryPage />,
 
             handle: {
               breadcrumb: "Jobs",
@@ -114,6 +148,172 @@ export const router = createBrowserRouter([
             element: <ClientDetailPage />,
             handle: {
               breadcrumb: (match: any) => `Client ${match.params.clientId}`,
+            },
+          },
+
+          {
+            path: "assets",
+            element: <AssetListPage />,
+            handle: {
+              breadcrumb: "Assets",
+            },
+          },
+          {
+            path: "assets/new",
+            element: <AssetCreatePage />,
+            handle: {
+              breadcrumb: "Create Asset",
+            },
+          },
+          {
+            path: "assets/:assetId",
+            element: <AssetDetailPage />,
+            handle: {
+              breadcrumb: (match: any) => `Asset ${match.params.assetId}`,
+            },
+          },
+          {
+            path: "assets/:assetId/edit",
+            element: <AssetEditPage />,
+            handle: {
+              breadcrumb: "Edit Asset",
+            },
+          },
+            {
+            path: "assets/summary/",
+            element: <AssetSummaryPage />,
+            handle: {
+              breadcrumb: "Asset Summary & KPI",
+            },
+          },
+
+          {
+            path: "tasks",
+            element: <TaskListPage />,
+            handle: {
+              breadcrumb: "Tasks",
+            },
+          },
+          {
+            path: "tasks/summary",
+            element: <TaskSummaryPage />,
+            handle: {
+              breadcrumb: "Task Summary",
+            },
+          },
+          {
+            path: "tasks/new",
+            element: <TaskCreatePage />,
+            handle: {
+              breadcrumb: "Create Task",
+            },
+          },
+          {
+            path: "tasks/:taskId",
+            element: <TaskDetailPage />,
+            handle: {
+              breadcrumb: (match: any) => `Task ${match.params.taskId}`,
+            },
+          },
+          {
+            path: "tasks/:taskId/edit",
+            element: <TaskEditPage />,
+            handle: {
+              breadcrumb: "Edit Task",
+            },
+          },
+
+          {
+            path: "tickets",
+            element: <TicketListPage />,
+            handle: {
+              breadcrumb: "Tickets",
+            },
+          },
+          {
+            path: "tickets/new",
+            element: <TicketCreatePage />,
+            handle: {
+              breadcrumb: "Create Ticket",
+            },
+          },
+          {
+            path: "tickets/:ticketId",
+            element: <TicketDetailPage />,
+            handle: {
+              breadcrumb: (match: any) => `Ticket ${match.params.ticketId}`,
+            },
+          },
+          {
+            path: "tickets/:ticketId/edit",
+            element: <TicketEditPage />,
+            handle: {
+              breadcrumb: "Edit Ticket",
+            },
+          },
+
+          {
+            path: "rfqs",
+            element: <RFQListPage />,
+            handle: {
+              breadcrumb: "RFQs",
+            },
+          },
+          {
+            path: "rfqs/new",
+            element: <RFQCreatePage />,
+            handle: {
+              breadcrumb: "Create RFQ",
+            },
+          },
+          {
+            path: "rfqs/:rfqId",
+            element: <RFQDetailPage />,
+            handle: {
+              breadcrumb: (match: any) => `RFQ ${match.params.rfqId}`,
+            },
+          },
+          {
+            path: "rfqs/:rfqId/edit",
+            element: <RFQEditPage />,
+            handle: {
+              breadcrumb: "Edit RFQ",
+            },
+          },
+          {
+            path: "rfqs/summary",
+            element: <RFQSummaryPage />,
+            handle: {
+              breadcrumb: "RFQ Summary",
+            },
+          },
+
+          {
+            path: "warehouse",
+            element: <WarehouseListPage />,
+            handle: {
+              breadcrumb: "Warehouse",
+            },
+          },
+          {
+            path: "warehouse/new",
+            element: <WarehouseCreatePage />,
+            handle: {
+              breadcrumb: "Create Warehouse",
+            },
+          },
+          {
+            path: "warehouse/:warehouseId",
+            element: <WarehouseDetailPage />,
+            handle: {
+              breadcrumb: (match: any) => `Warehouse ${match.params.warehouseId}`,
+            },
+          },
+          {
+            path: "warehouse/:warehouseId/edit",
+            element: <WarehouseEditPage />,
+            handle: {
+              breadcrumb: "Edit Warehouse",
             },
           },
 

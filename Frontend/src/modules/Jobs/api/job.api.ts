@@ -1,0 +1,51 @@
+import type { PaginatedResponse } from "@/api/types";
+import type {
+  JobCreatePayload,
+  JobDetail,
+  JobListItem,
+  JobListParams,
+  JobUpdatePayload,
+} from "../types/job.types";
+import { API } from "@/api";
+
+export const jobApi = {
+  list: async (
+    params: JobListParams = {},
+  ): Promise<PaginatedResponse<JobListItem>> => {
+    const { data } = await API.get("/jobs/", { params });
+    return data;
+  },
+
+  get: async (jobId: number | string): Promise<JobDetail> => {
+    const { data } = await API.get(`/jobs/${jobId}/`);
+    return data;
+  },
+
+  create: async (payload: JobCreatePayload): Promise<JobDetail> => {
+    const { data } = await API.post("/jobs/", payload);
+    return data;
+  },
+
+  update: async (
+    jobId: number | string,
+    payload: JobUpdatePayload,
+  ): Promise<JobDetail> => {
+    const { data } = await API.patch(`/jobs/${jobId}/`, payload);
+    return data;
+  },
+
+  delete: async (jobId: number | string): Promise<void> => {
+    await API.delete(`/jobs/${jobId}/`);
+  },
+
+  options: async (params?: { client?: number; invoice?: number | null }) => {
+  const { data } = await API.get<PaginatedResponse<JobListItem>>("/jobs/", {
+    params,
+  });
+
+  return data.results.map(job => ({
+    label: `${job.job_type} - ${job.job_id}`,
+    value: job.id,
+  }));
+},
+};

@@ -7,6 +7,7 @@ const jobTypeField: FormFieldConfig = {
   type: "hidden",
   defaultValue: "letter_delivery",
   label: "",
+  
 };
 
 export const letterDeliveryJobConfig: FormConfig = {
@@ -17,6 +18,8 @@ export const letterDeliveryJobConfig: FormConfig = {
   submitLabel: "Create Job",
 
   successMessage: "Letter delivery job created successfully.",
+  columns:3,
+
 
   fields: [
     jobTypeField,

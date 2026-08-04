@@ -41,7 +41,7 @@ interface DynamicFormProps {
   className?: string;
   queryKey?: number | string | string[];
   transformData?: (data: unknown) => unknown;
-  onSubmit?: (data: unknown) => void | Promise<void>;
+  onSubmit?: (data: unknown) => Promise<unknown> | unknown;
   onDirtyChange?: (dirty: boolean) => void;
   submitLabel?: string;
   hideSubmitWhenClean?: boolean;

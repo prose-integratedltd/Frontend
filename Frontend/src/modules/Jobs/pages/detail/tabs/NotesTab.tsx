@@ -2,9 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DynamicForm } from "@/components/forms/DynamicForm";
-import { noteApi, type Note, type NoteCreatePayload } from "@/api/note.api";
 import { noteConfig } from "@/modules/Jobs/forms/configs/note.config";
 import { DeleteButton } from "@/components/DeleteButton";
+import { noteApi } from "@/modules/Jobs/api";
+import type { Note, NoteCreatePayload } from "@/modules/Jobs/types";
 
 interface Props {
   jobId: number | string;

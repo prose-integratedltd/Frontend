@@ -9,7 +9,7 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { data } from "../Sidebar/nav-info"
+import { data } from "../Sidebar/nav.config"
 import { useAppSelector } from "@/store/hooks"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -20,7 +20,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <span>Icon can go here</span>
       </SidebarHeader>
       
-      <SidebarContent className="flex flex-col flex-1 overflow-hidden">
+      <SidebarContent className="flex flex-col flex-1">
         <NavMain groups={data.navGroups} />
       </SidebarContent>
       

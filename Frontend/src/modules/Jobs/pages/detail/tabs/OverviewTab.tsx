@@ -2,8 +2,9 @@
 import { useEffect } from "react";
 
 import { DynamicForm } from "@/components/forms/DynamicForm";
-import { JOB_CONFIG_MAP, type JobType } from "@/modules/Jobs/forms/configs";
-import { useDirtyRegistry } from "../dirty-registry";
+import { JOB_CONFIG_MAP } from "@/modules/Jobs/forms/configs";
+import { useDirtyRegistry } from "../../../../../hooks/dirty-registry";
+import type { JobType } from "@/modules/Jobs/types";
 
 interface JobOverviewData {
   id: number | string;

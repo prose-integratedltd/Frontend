@@ -6,15 +6,9 @@ import { packingJobConfig } from "./packing.config";
 import { carHireJobConfig } from "./car-hire.config";
 import { letterDeliveryJobConfig } from "./letter-delivery.config";
 import { otherJobConfig } from "./other.config";
+import type { JobType } from "../../types/job.types";
 
-export type JobType =
-  | "sea"
-  | "air"
-  | "transport"
-  | "packing"
-  | "car_hire"
-  | "letter_delivery"
-  | "others";
+
 
 export const JOB_CONFIG_MAP: Record<JobType, FormConfig> = {
   sea: seaJobConfig,

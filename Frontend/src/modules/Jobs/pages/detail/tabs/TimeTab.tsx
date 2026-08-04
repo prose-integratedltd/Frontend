@@ -18,13 +18,10 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { DynamicForm } from "@/components/forms/DynamicForm";
-import {
-  updateLogApi,
-  type UpdateLog,
-  type UpdateLogCreatePayload,
-} from "@/api/updateLog.api";
 import { updateLogConfig } from "@/modules/Jobs/forms/configs/update-log.config";
 import { DeleteButton } from "@/components/DeleteButton";
+import { updateLogApi } from "@/modules/Jobs/api";
+import type { UpdateLog, UpdateLogCreatePayload } from "@/modules/Jobs/types";
 
 interface Props {
   jobId: number | string;
@@ -81,17 +78,22 @@ export function TimeTab({ jobId }: Props) {
         "update-logs",
       ]);
 
-      queryClient.setQueryData<UpdateLog[]>(["jobs", jobId, "update-logs"], (current) =>
-        current?.map((log) =>
-          log.id === logId ? { ...log, is_completed } : log,
-        ) ?? [],
+      queryClient.setQueryData<UpdateLog[]>(
+        ["jobs", jobId, "update-logs"],
+        (current) =>
+          current?.map((log) =>
+            log.id === logId ? { ...log, is_completed } : log,
+          ) ?? [],
       );
 
       return { previousLogs };
     },
     onError: (_error, _variables, context) => {
       if (context?.previousLogs) {
-        queryClient.setQueryData<UpdateLog[]>(["jobs", jobId, "update-logs"], context.previousLogs);
+        queryClient.setQueryData<UpdateLog[]>(
+          ["jobs", jobId, "update-logs"],
+          context.previousLogs,
+        );
       }
       toast.error("Failed to update completion status");
     },
@@ -102,7 +104,8 @@ export function TimeTab({ jobId }: Props) {
     },
   });
 
-  const completedCount = logs?.filter((log: UpdateLog) => log.is_completed).length ?? 0;
+  const completedCount =
+    logs?.filter((log: UpdateLog) => log.is_completed).length ?? 0;
   const totalCount = logs?.length ?? 0;
   const progressValue = totalCount ? (completedCount / totalCount) * 100 : 0;
 
@@ -190,7 +193,9 @@ export function TimeTab({ jobId }: Props) {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-sm text-muted-foreground">Mark completed</span>
+                    <span className="text-sm text-muted-foreground">
+                      Mark completed
+                    </span>
                     <Switch
                       size="sm"
                       checked={log.is_completed}

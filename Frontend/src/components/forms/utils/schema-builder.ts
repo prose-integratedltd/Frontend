@@ -18,13 +18,15 @@ export function buildZodSchema(fields: FormFieldConfig[]) {
         if (field.validation?.min !== undefined) {
           validator = (validator as z.ZodNumber).min(
             Number(field.validation.min),
-            field.validation.message ?? `${field.label} must be at least ${field.validation.min}`,
+            field.validation.message ??
+              `${field.label} must be at least ${field.validation.min}`,
           );
         }
         if (field.validation?.max !== undefined) {
           validator = (validator as z.ZodNumber).max(
             Number(field.validation.max),
-            field.validation.message ?? `${field.label} must be at most ${field.validation.max}`,
+            field.validation.message ??
+              `${field.label} must be at most ${field.validation.max}`,
           );
         }
         break;
@@ -35,13 +37,21 @@ export function buildZodSchema(fields: FormFieldConfig[]) {
         break;
 
       case "date":
-      case "datetime":
-        validator = z.date({
-          error: field.validation?.required
-            ? `${field.label} is required`
-            : `${field.label} must be a valid date`,
-        });
+      case "datetime": {
+        let dateValidator = z
+          .string()
+          .refine(
+            (value) => value === "" || !isNaN(Date.parse(value)),
+            `${field.label} must be a valid date`,
+          );
+
+        if (field.validation?.required) {
+          dateValidator = dateValidator.min(1, `${field.label} is required`);
+        }
+
+        validator = dateValidator;
         break;
+      }
 
       case "select":
         validator = z.union([z.string(), z.number()]);
@@ -49,7 +59,9 @@ export function buildZodSchema(fields: FormFieldConfig[]) {
 
       case "multiselect":
         validator = field.validation?.required
-          ? z.array(z.union([z.string(), z.number()])).min(1, field.validation.message ?? `${field.label} is required`)
+          ? z
+              .array(z.union([z.string(), z.number()]))
+              .min(1, field.validation.message ?? `${field.label} is required`)
           : z.array(z.union([z.string(), z.number()]));
         break;
 
@@ -62,13 +74,15 @@ export function buildZodSchema(fields: FormFieldConfig[]) {
         if (field.validation?.minLength !== undefined) {
           validator = (validator as z.ZodString).min(
             field.validation.minLength,
-            field.validation.message ?? `${field.label} must be at least ${field.validation.minLength} characters`,
+            field.validation.message ??
+              `${field.label} must be at least ${field.validation.minLength} characters`,
           );
         }
         if (field.validation?.maxLength !== undefined) {
           validator = (validator as z.ZodString).max(
             field.validation.maxLength,
-            field.validation.message ?? `${field.label} must be at most ${field.validation.maxLength} characters`,
+            field.validation.message ??
+              `${field.label} must be at most ${field.validation.maxLength} characters`,
           );
         }
         if (field.validation?.pattern) {
@@ -78,7 +92,9 @@ export function buildZodSchema(fields: FormFieldConfig[]) {
           );
         }
         if (field.type === "email") {
-          validator = (validator as z.ZodString).email(field.validation?.message ?? `${field.label} must be a valid email`);
+          validator = (validator as z.ZodString).email(
+            field.validation?.message ?? `${field.label} must be a valid email`,
+          );
         }
     }
 

@@ -1,5 +1,6 @@
-import { clientApi } from "@/api";
 import type { FormConfig } from "@/components/forms/types";
+import { clientApi } from "@/modules/Clients/api";
+import { jobApi } from "@/modules/Jobs/api";
 
 const invoiceStatusOptions = [
   { label: "Draft", value: "draft" },
@@ -94,10 +95,27 @@ export function createInvoiceFormConfig(): FormConfig {
         placeholder: "Select due date",
       },
       {
-        name: "job_id",
-        label: "Job ID",
-        type: "text",
-        placeholder: "Optional related job ID",
+        name: "job",
+        type: "select",
+        label: "Job",
+        placeholder: "Jobs without invoices for the selected client",
+        disabled: (values) => !values.client,
+        dependencies: ["client"],
+
+        optionsLoader: async (values, queryClient) => {
+          if (!values.client) return [];
+
+          const data = await queryClient.fetchQuery({
+            queryKey: ["jobs", "options", values.client],
+            queryFn: () =>
+              jobApi.options({
+                client: values.client,
+                invoice: null,
+              }),
+          });
+          return data
+        },
+    
       },
       {
         name: "job_type",

@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { invoiceApi } from "@/api";
+import { invoiceApi } from "../api";
+
 
 const statusStyles: Record<string, string> = {
   draft: "bg-slate-100 text-slate-700",
@@ -34,7 +35,7 @@ export default function InvoiceDetailPage() {
       { label: "Invoice number", value: invoice.invoice_number },
       { label: "Client", value: invoice.client_name ?? "—" },
       { label: "Status", value: invoice.status },
-      { label: "Amount", value: `${invoice.amount.toFixed(2)} ${invoice.currency}` },
+      { label: "Amount", value: `${invoice.amount} ${invoice.currency}` },
       { label: "Created", value: new Date(invoice.created_at).toLocaleString() },
       { label: "Due date", value: invoice.due_date ? new Date(invoice.due_date).toLocaleDateString() : "—" },
     ];
@@ -99,11 +100,11 @@ export default function InvoiceDetailPage() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Subtotal</p>
-                <p className="text-sm">{invoice.subtotal.toFixed(2)} {invoice.currency}</p>
+                <p className="text-sm">{invoice.subtotal} {invoice.currency}</p>
               </div>
               <div>
                 <p className="text-sm font-medium text-muted-foreground">VAT amount</p>
-                <p className="text-sm">{invoice.vat_amount.toFixed(2)} {invoice.currency}</p>
+                <p className="text-sm">{invoice.vat_amount} {invoice.currency}</p>
               </div>
             </div>
 

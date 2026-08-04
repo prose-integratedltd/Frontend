@@ -1,3 +1,5 @@
+import type { PaginatedParams } from "@/api/types";
+
 export interface InvoiceListItem {
   invoice_number: string;
   po_number: string | null;
@@ -16,7 +18,7 @@ export interface InvoiceListItem {
   job_type: string | null;
 }
 
-export interface InvoiceListParams {
+export interface InvoiceListParams extends PaginatedParams {
   page?: number;
   page_size?: number;
   ordering?: string;

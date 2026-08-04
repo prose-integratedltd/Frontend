@@ -19,6 +19,8 @@ export const packingJobConfig: FormConfig = {
   submitLabel: "Create Job",
 
   successMessage: "Packing & moving job created successfully.",
+  columns:3,
+
 
   fields: [
     jobTypeField,
@@ -69,7 +71,7 @@ export const packingJobConfig: FormConfig = {
       name: "includes_fragile",
       label: "Contains Fragile Items",
       type: "switch",
-      defaultValue: false,
+      dependencies:["includes_fragile"]
     },
 
     {

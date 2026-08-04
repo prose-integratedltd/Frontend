@@ -7,12 +7,12 @@ import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/data-table/DataTable";
 import { ActionModal } from "@/components/ActionModal";
 import { useServerTable } from "@/hooks/useServerTable";
-import { createJobsColumns } from "@/modules/Jobs/features/jobs.columns";
+import { JobsTableColumns } from "@/modules/Jobs/features/jobs.columns";
 import { JobsToolbar } from "../features/jobsToolbar";
 import { NewJobDialog } from "../forms/NewJobDialog";
 import JobPopOver from "./JobPopOver";
-import { jobApi } from "@/api";
-import type { JobListItem } from "@/api/types";
+import type { JobListItem } from "../types";
+import { jobApi } from "../api";
 
 export default function JobsList() {
   const queryClient = useQueryClient();
@@ -70,12 +70,12 @@ export default function JobsList() {
 
   const columns = useMemo(
     () =>
-      createJobsColumns({
+      JobsTableColumns({
         onView: (job) => {
           navigate(`/jobs/${job.id}`);
         },
         onEdit: (job) => {
-           navigate(`/jobs/${job.id}`);
+          navigate(`/jobs/${job.id}`);
         },
         onDelete: (job) => {
           setJobToDelete(job);
@@ -140,8 +140,8 @@ export default function JobsList() {
         onPaginationChange={setPagination}
         onSortingChange={setSorting}
         onRetry={refetch}
-        emptyTitle="No operational tasks found"
-        emptyDescription="Get started by scheduling a polymorphic logistics route or adjusting your filters."
+        emptyTitle="No Job Activity found"
+        emptyDescription="Get started by Initiating a Job or adjusting your filters."
         toolbar={
           <JobsToolbar
             filters={filters}

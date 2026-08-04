@@ -2,13 +2,16 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, Package } from "lucide-react";
 
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-
-import { deliveryLocationApi } from "@/api/deliveryLocation.api";
-import { itemApi } from "@/api/item.api";
-import type { DeliveryLocation } from "@/api/types";
+import { deliveryLocationApi, itemApi } from "@/modules/Jobs/api";
+import type { DeliveryLocation } from "@/modules/Jobs/types";
 
 interface Props {
   jobId: number | string;
@@ -38,11 +41,16 @@ export function LocationsTab({ jobId }: Props) {
           <Skeleton className="h-16 w-full" />
         </div>
       ) : !locations?.length ? (
-        <p className="text-center text-muted-foreground py-6">No delivery locations yet.</p>
+        <p className="text-center text-muted-foreground py-6">
+          No delivery locations yet.
+        </p>
       ) : (
         <div className="space-y-2">
           {locations.map((loc: DeliveryLocation) => (
-            <div key={loc.id} className="flex items-start justify-between rounded-lg border p-3">
+            <div
+              key={loc.id}
+              className="flex items-start justify-between rounded-lg border p-3"
+            >
               <div className="flex gap-3">
                 <MapPin className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
                 <div>
@@ -68,7 +76,10 @@ export function LocationsTab({ jobId }: Props) {
         </div>
       )}
 
-      <Sheet open={activeItemId !== null} onOpenChange={(open) => !open && setActiveItemId(null)}>
+      <Sheet
+        open={activeItemId !== null}
+        onOpenChange={(open) => !open && setActiveItemId(null)}
+      >
         <SheetContent>
           <SheetHeader>
             <SheetTitle>Item Details</SheetTitle>
@@ -91,7 +102,9 @@ export function LocationsTab({ jobId }: Props) {
                 </div>
                 <div>
                   <p className="text-muted-foreground">Weight</p>
-                  <p className="font-medium">{activeItem.weight_kg ?? "—"} kg</p>
+                  <p className="font-medium">
+                    {activeItem.weight_kg ?? "—"} kg
+                  </p>
                 </div>
               </div>
               {activeItem.notes && (

@@ -25,6 +25,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { logout } from "@/features/auth/authThunks";
 import { toast } from "sonner";
 import { useEffect } from "react";
+import { ModeToggle } from "../mode-toggle";
 
 export function NavUser({ user }: { user: User }) {
   const { isMobile } = useSidebar();
@@ -88,6 +89,9 @@ export function NavUser({ user }: { user: User }) {
               <DropdownMenuItem>
                 <BellIcon />
                 Notifications
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <ModeToggle />
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

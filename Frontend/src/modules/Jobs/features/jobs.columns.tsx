@@ -9,7 +9,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { JobListItem } from "@/api/types";
+import type { JobListItem } from "../types";
+
 
 function getStatusBadge(status: JobListItem["status"]) {
   switch (status) {
@@ -64,7 +65,7 @@ function getJobTypeBadge(jobType: JobListItem["job_type"]) {
   );
 }
 
-export const createJobsColumns = (callbacks: {
+export const JobsTableColumns = (callbacks: {
   onView: (job: JobListItem) => void;
   onEdit: (job: JobListItem) => void;
   onDelete: (job: JobListItem) => void;

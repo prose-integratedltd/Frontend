@@ -4,15 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MapPin, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { itemApi } from "@/api/item.api";
-import { deliveryLocationApi } from "@/api/deliveryLocation.api";
-import type {
-  DeliveryLocationCreatePayload,
-  Item,
-  ItemCreatedPayLoad,
-} from "@/api/types";
-
-import { useDirtyRegistry } from "../dirty-registry";
+import { useDirtyRegistry } from "../../../../../hooks/dirty-registry";
 
 import { DataTable } from "@/components/data-table/DataTable";
 import { DynamicForm } from "@/components/forms/DynamicForm";
@@ -29,6 +21,12 @@ import {
 import { itemConfig } from "@/modules/Jobs/forms/configs/item.config";
 import { locationConfig } from "@/modules/Jobs/forms/configs/location.config";
 import { DeleteButton } from "@/components/DeleteButton";
+import type {
+  DeliveryLocationCreatePayload,
+  Item,
+  ItemCreatedPayLoad,
+} from "@/modules/Jobs/types";
+import { deliveryLocationApi, itemApi } from "@/modules/Jobs/api";
 
 interface Props {
   jobId: number | string;

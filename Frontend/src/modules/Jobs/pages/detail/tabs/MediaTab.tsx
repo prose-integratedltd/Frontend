@@ -13,9 +13,9 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-import { jobMediaApi } from "@/api/jobMedia.api";
 import { DeleteButton } from "@/components/DeleteButton";
-import type { JobMedia } from "@/api/types";
+import type { JobMedia } from "@/modules/Jobs/types";
+import { jobMediaApi } from "@/modules/Jobs/api";
 
 interface Props {
   jobId: number | string;

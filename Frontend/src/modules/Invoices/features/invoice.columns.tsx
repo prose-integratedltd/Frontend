@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { InvoiceListItem } from "@/modules/Invoices/types";
+import { formatCurrency } from "@/utils/formatters";
 
 const statusStyles: Record<string, string> = {
   draft: "bg-slate-100 text-slate-700",
@@ -38,23 +39,45 @@ export function createInvoiceColumns({
     {
       accessorKey: "description",
       header: "Description",
-      cell: ({ row }) => row.getValue("description") || "—",
+      size: 350,
+      minSize: 300,
+      cell: ({ row }) => {
+        const description = String(row.getValue("description") ?? "—");
+
+        return (
+          <div
+            className="w-[full] line-clamp-3 whitespace-normal break-words px-0"
+            title={description}
+          >
+            {description}
+          </div>
+        );
+      },
     },
     {
       accessorKey: "status",
+      size: 120,
+      minSize: 100,
+      maxSize: 140,
       header: "Status",
       cell: ({ row }) => {
         const status = String(row.getValue("status") ?? "draft");
-        return <Badge className={statusStyles[status] ?? "bg-slate-100 text-slate-700"}>{status.replace(/_/g, " ")}</Badge>;
+        return (
+          <div className="inline-flex">
+            <Badge
+              className={statusStyles[status] ?? "bg-slate-100 text-slate-700"}
+            >
+              {status.replace(/_/g, " ").toUpperCase()}
+            </Badge>
+          </div>
+        );
       },
     },
+
     {
       accessorKey: "amount",
       header: "Amount",
-      cell: ({ row }) => {
-        const amount = row.getValue<number>("amount");
-        return amount ? `${amount.toFixed(2)}` : "0.00";
-      },
+      cell: ({ row }) => formatCurrency(row.getValue("amount")),
     },
     {
       accessorKey: "currency",
@@ -64,7 +87,8 @@ export function createInvoiceColumns({
     {
       accessorKey: "created_at",
       header: "Created",
-      cell: ({ row }) => new Date(row.getValue("created_at")).toLocaleDateString(),
+      cell: ({ row }) =>
+        new Date(row.getValue("created_at")).toLocaleDateString(),
     },
   ];
 }

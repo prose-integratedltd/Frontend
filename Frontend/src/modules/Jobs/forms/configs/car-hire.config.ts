@@ -1,4 +1,3 @@
-// src/features/jobs/forms/configs/car-hire.config.ts
 
 import type { FormConfig, FormFieldConfig } from "@/components/forms/types";
 import { commonJobFields } from "./common-fields";

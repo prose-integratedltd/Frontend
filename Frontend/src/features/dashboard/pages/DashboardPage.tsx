@@ -21,6 +21,8 @@ export const DashboardPage: React.FC = () => {
   const { data, isLoading, isFetching, isError, refetch } =
     useDashboardQuery(filters);
 
+  const lastUpdated = data?.meta?.generated_at;
+
   const handleRefresh = useCallback(() => {
     refetch();
   }, [refetch]);
@@ -56,7 +58,7 @@ export const DashboardPage: React.FC = () => {
                 </h1>
               </div>
               <div className="text-[11px] text-muted-foreground">
-                {data?.meta.generated_at ? `Updated ${data.meta.generated_at}` : "Synchronizing data..."}
+                {lastUpdated ? `Updated ${lastUpdated}` : "Synchronizing data..."}
               </div>
             </div>
           </section>

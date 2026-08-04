@@ -6,26 +6,27 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import Icons from "../ui/icons";
-import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { usePermissions } from "@/hooks/usePermissions";
+import type { NavGroup, NavItem } from "./types";
+import { NavItemDropdown } from "./nav-item-dropdown";
+import { NavCollapsible } from "./nav-collapsible";
 
-interface NavItem {
-  title: string;
-  url: string;
-  icon?: LucideIcon;
-  isActive?: boolean;
-  permission: string;
-}
-
-interface NavGroup {
-  groupName: string;
+export function NavExpandableItem(props: {
+  item: NavItem;
   groupColour: string;
-  items: NavItem[];
-}
+}) {
+  const { state } = useSidebar();
 
+  if (state === "collapsed") {
+    return <NavItemDropdown {...props} />;
+  }
+
+  return <NavCollapsible {...props} />;
+}
 export function NavMain({ groups }: { groups: NavGroup[] }) {
   const { hasPermission } = usePermissions();
   return (
@@ -47,19 +48,23 @@ export function NavMain({ groups }: { groups: NavGroup[] }) {
             <SidebarMenu className="flex flex-col gap-1 px-2">
               {visibleItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton tooltip={item.title} asChild>
-                    <Link
-                      to={item.url}
-                      className="w-full flex items-center gap-3 py-2"
-                    >
-                      <Icons
-                        icon={item.icon ?? null}
-                        className="!h-5 !w-5 shrink-0"
-                        color={group.groupColour}
-                      />
-                      <span className="font-medium text-sm">{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
+                  {item.children ? (
+                    <NavExpandableItem
+                      item={item}
+                      groupColour={group.groupColour}
+                    />
+                  ) : (
+                    <SidebarMenuButton tooltip={item.title} asChild>
+                      <Link to={item.url}>
+                        <Icons
+                          icon={item.icon ?? null}
+                          color={group.groupColour}
+                          className="!h-5 !w-5"
+                        />
+                        <span>{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  )}
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>

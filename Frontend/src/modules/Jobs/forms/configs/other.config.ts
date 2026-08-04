@@ -1,5 +1,3 @@
-// src/features/jobs/forms/configs/other.config.ts
-
 import type { FormConfig, FormFieldConfig } from "@/components/forms/types";
 import { commonJobFields } from "./common-fields";
 
@@ -19,6 +17,8 @@ export const otherJobConfig: FormConfig = {
   submitLabel: "Create Job",
 
   successMessage: "Custom job created successfully.",
+  columns:3,
+
 
   fields: [
     jobTypeField,

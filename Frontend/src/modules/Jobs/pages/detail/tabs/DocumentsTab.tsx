@@ -16,14 +16,15 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { DynamicForm } from "@/components/forms/DynamicForm";
-import { jobDocumentApi } from "@/api/jobDocument.api";
+
 import { jobDocumentConfig } from "@/modules/Jobs/forms/configs/jobDocument.config";
+import { DeleteButton } from "@/components/DeleteButton";
 import {
   DOCUMENT_TYPES,
   type JobDocument,
   type JobDocumentUploadPayload,
-} from "@/api/types";
-import { DeleteButton } from "@/components/DeleteButton";
+} from "@/modules/Jobs/types";
+import { jobDocumentApi } from "@/modules/Jobs/api";
 
 interface Props {
   jobId: number | string;

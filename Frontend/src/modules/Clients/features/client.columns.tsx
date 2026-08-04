@@ -20,11 +20,13 @@ export function createClientColumns({
           
         </button>
       ),
+      enableSorting: true
     },
     {
       accessorKey: "client_email",
       header: "Email",
       cell: ({ row }) => row.getValue("client_email") || "—",
+      enableSorting: true
     },
     {
       accessorKey: "is_active",
@@ -40,6 +42,7 @@ export function createClientColumns({
       accessorKey: "created_at",
       header: "Created",
       cell: ({ row }) => new Date(row.getValue("created_at")).toLocaleDateString(),
+      enableSorting: true
     },
   ];
 }

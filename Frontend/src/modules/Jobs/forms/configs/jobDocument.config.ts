@@ -1,5 +1,5 @@
-import { DOCUMENT_TYPES } from "@/api/types";
 import type { FormConfig } from "@/components/forms/types";
+import { DOCUMENT_TYPES } from "../../types";
 
 export const jobDocumentConfig: FormConfig = {
   title: "Upload Document",

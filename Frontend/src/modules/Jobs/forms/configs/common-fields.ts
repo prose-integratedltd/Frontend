@@ -1,7 +1,5 @@
-// src/features/jobs/forms/configs/common-fields.ts
-
 import type { FormFieldConfig } from "@/components/forms/types";
-import { clientApi } from "@/api";
+import { clientApi } from "@/modules/Clients/api";
 
 export const clientField: FormFieldConfig = {
   name: "client",
@@ -21,7 +19,7 @@ export const clientField: FormFieldConfig = {
     });
     return data;
   },
-  dependencies:["client"]
+  dependencies: ["client"],
 };
 
 export const poNumberField: FormFieldConfig = {

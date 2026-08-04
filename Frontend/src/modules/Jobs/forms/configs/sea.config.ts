@@ -1,5 +1,3 @@
-// src/features/jobs/forms/configs/sea.config.ts
-
 import type { FormConfig, FormFieldConfig } from "@/components/forms/types";
 import { commonJobFields } from "./common-fields";
 
@@ -18,6 +16,8 @@ export const seaJobConfig: FormConfig = {
   submitLabel: "Create Job",
 
   successMessage: "Sea clearing job created successfully.",
+  columns:3,
+
 
   fields: [
     jobTypeField,

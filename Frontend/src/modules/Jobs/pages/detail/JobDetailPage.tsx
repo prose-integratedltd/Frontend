@@ -15,7 +15,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-import { DirtyProvider, useDirtyRegistry } from "./dirty-registry";
+import { DirtyProvider, useDirtyRegistry } from "../../../../hooks/dirty-registry";
 import { LocationsTab } from "./tabs/LocationsTab";
 import { ItemsTab } from "./tabs/ItemsTab";
 import { OverviewTab } from "./tabs/OverviewTab";
@@ -24,8 +24,8 @@ import { NotesTab } from "./tabs/NotesTab";
 import { DocumentsTab } from "./tabs/DocumentsTab";
 import { MediaTab } from "./tabs/MediaTab";
 import { useQuery } from "@tanstack/react-query";
-import { jobApi } from "@/api/job.api";
 import { Skeleton } from "@/components/ui/skeleton";
+import { jobApi } from "../../api";
 
 const TAB_LABELS: Record<string, string> = {
   overview: "Overview",

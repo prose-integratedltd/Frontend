@@ -1,4 +1,3 @@
-// src/features/jobs/forms/configs/item.config.ts
 import type { FormConfig } from "@/components/forms/types";
 
 export const itemConfig: FormConfig = {

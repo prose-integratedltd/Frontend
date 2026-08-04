@@ -6,6 +6,8 @@ import { useAppDispatch, useAppSelector } from "./store/hooks";
 import { useEffect, useState } from "react";
 import { fetchMe } from "@/features/auth/authThunks";
 import Splash from "./pages/Splash";
+import { DirtyProvider } from "./hooks/dirty-registry";
+import { ThemeProvider } from "./providers/theme-provider";
 
 function App() {
   const dispatch = useAppDispatch();
@@ -29,7 +31,11 @@ function App() {
   }, [initialized]);
   return (
     <>
-      <RouterProvider router={router} />
+      <ThemeProvider>
+        <DirtyProvider>
+          <RouterProvider router={router} />
+        </DirtyProvider>
+      </ThemeProvider>
 
       {shouldRenderSplash && <Splash isExiting={fadeExit} />}
     </>
