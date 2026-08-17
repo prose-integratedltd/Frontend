@@ -1,10 +1,12 @@
 import { selectIsAuthenticated } from "@/features/auth/authSelectors";
+import NotificationProvider from "@/providers/NotificationProvider";
 import { useAppSelector } from "@/store/hooks";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 
 export default function ProtectedRoute() {
   const authenticated = useAppSelector(selectIsAuthenticated);
   const initialized = useAppSelector((state) => state.auth.initialized);
+
   const location = useLocation();
 
   if (!initialized) {
@@ -19,5 +21,9 @@ export default function ProtectedRoute() {
     return <Navigate to={`/login?redirect=${redirectTo}`} replace />;
   }
 
-  return <Outlet />;
+  return (
+    <NotificationProvider>
+      <Outlet />
+    </NotificationProvider>
+  );
 }

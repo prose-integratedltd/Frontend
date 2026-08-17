@@ -1,6 +1,6 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Plus, RefreshCw } from "lucide-react";
+import { Eye, Download, Plus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/data-table/DataTable";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -8,6 +8,10 @@ import { useServerTable } from "@/hooks/useServerTable";
 import { rfqApi } from "@/modules/RFQs/api/rfqs.api";
 import { RFQToolbar } from "@/modules/RFQs/features/rfqToolbar";
 import type { RFQ } from "@/modules/RFQs/types";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { DeleteButton } from "@/components/DeleteButton";
+import { RFQDetailsDrawer } from "../components/rfq-details-drawer/RFQDetailsDrawer";
 
 export default function RFQListPage() {
   const navigate = useNavigate();
@@ -32,6 +36,30 @@ export default function RFQListPage() {
     fetchFn: rfqApi.list,
     initialSorting: [{ id: "created_at", desc: true }],
     initialPageSize: 10,
+  });
+  const queryClient = useQueryClient();
+
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+
+  const openDrawer = (id: number) => {
+    setSelectedId(id);
+  };
+
+  const closeDrawer = () => {
+    setSelectedId(null);
+  };
+
+  const deleteMutation = useMutation({
+    mutationFn: (taskId: number) => rfqApi.delete(taskId),
+    onSuccess: () => {
+      toast.success("Task deleted successfully.");
+      queryClient.invalidateQueries({ queryKey: ["rfqs-list"] });
+    },
+    onError: () => {
+      toast.error("Failed to delete RFQ.", {
+        description: "Please try again later.",
+      });
+    },
   });
 
   const columns = useMemo<ColumnDef<RFQ>[]>(
@@ -67,7 +95,8 @@ export default function RFQListPage() {
       {
         accessorKey: "deadline",
         header: "Deadline",
-        cell: ({ row }) => new Date(row.getValue("deadline")).toLocaleDateString(),
+        cell: ({ row }) =>
+          new Date(row.getValue("deadline")).toLocaleDateString(),
       },
       {
         accessorKey: "quoted_amount",
@@ -84,69 +113,106 @@ export default function RFQListPage() {
         id: "actions",
         header: "",
         cell: ({ row }) => (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate(`/rfqs/${row.original.id}`)}
-          >
-            View
-            <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
+          <>
+            <DeleteButton
+              onDelete={() => deleteMutation.mutateAsync(row.original.id)}
+              title="Delete RFQ"
+              description={`Are you sure you want to delete the RFQ "${row.original.title}"? This action cannot be undone.`}
+              itemLabel={`RFQ "${row.original.title}"`}
+              size="icon"
+              className="h-8 w-8 p-0"
+            />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => openDrawer(row.original.id)}
+            >
+              <Eye className="h-4 w-4" />
+            </Button>
+          </>
         ),
       },
     ],
     [navigate],
   );
+  const renderActions = () => (
+    <div className="flex items-center gap-2">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => refetch()}
+        disabled={isLoading || isFetching}
+        className="h-9 gap-1.5"
+      >
+        <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
+        <span className="hidden sm:inline">Refresh</span>
+      </Button>
 
-  return (
-    <div className="container mx-auto py-6 space-y-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">RFQs</h1>
-          <p className="text-sm text-muted-foreground">Review quote requests and conversion opportunities.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => refetch()}
-            disabled={isLoading || isFetching}
-            className="h-9 gap-1.5"
-          >
-            <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
-            Refresh
-          </Button>
-          <Button size="sm" onClick={() => navigate("/rfqs/new") }>
-            <Plus className="mr-2 h-4 w-4" />
-            New RFQ
-          </Button>
-        </div>
-      </div>
-
-      <DataTable
-        manual
-        data={data}
-        columns={columns}
-        loading={isLoading || isFetching}
-        error={error ? (error as Error) : null}
-        pageCount={pageCount}
-        totalCount={totalCount}
-        pagination={pagination}
-        sorting={sorting}
-        onPaginationChange={setPagination}
-        onSortingChange={setSorting}
-        onRetry={refetch}
-        emptyTitle="No RFQs found"
-        emptyDescription="Create a new RFQ or refresh the list."
-        toolbar={
-          <RFQToolbar
-            filters={filters}
-            setFilters={setFilters}
-            clearFilters={clearFilters}
-          />
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() =>
+          console.log("Exporting dataset with current query filters:", filters)
         }
-      />
+        className="h-9 gap-1.5"
+      >
+        <Download className="h-4 w-4" />
+        <span className="hidden sm:inline">Export</span>
+      </Button>
+      <Button size="sm" onClick={() => navigate("/rfqs/new")}>
+        <Plus className="mr-2 h-4 w-4" />
+        New RFQ
+      </Button>
     </div>
   );
-}
+  return (
+    <>
+      <div className="container mx-auto py-6 space-y-6">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground">
+              RFQs
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Review quote requests and conversion opportunities.
+            </p>
+          </div>
+        </div>
 
+        <DataTable
+          manual
+          data={data}
+          columns={columns}
+          loading={isLoading || isFetching}
+          error={error ? (error as Error) : null}
+          pageCount={pageCount}
+          totalCount={totalCount}
+          pagination={pagination}
+          sorting={sorting}
+          onPaginationChange={setPagination}
+          onSortingChange={setSorting}
+          onRetry={refetch}
+          emptyTitle="No RFQs found"
+          emptyDescription="Create a new RFQ or refresh the list."
+          toolbar={
+            <RFQToolbar
+              filters={filters}
+              setFilters={setFilters}
+              clearFilters={clearFilters}
+            />
+          }
+          actions={renderActions()}
+        />
+        {selectedId && (
+          <RFQDetailsDrawer
+            rfqId={selectedId}
+            open
+            onOpenChange={(open) => {
+              if (!open) setSelectedId(null);
+            }}
+          />
+        )}
+      </div>
+    </>
+  );
+}

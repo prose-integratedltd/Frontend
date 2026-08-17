@@ -45,9 +45,12 @@ export function NavMain({ groups }: { groups: NavGroup[] }) {
               {group.groupName}
             </SidebarGroupLabel>
 
-            <SidebarMenu className="flex flex-col gap-1 px-2">
+            <SidebarMenu className="flex flex-col gap-1 px-2 ">
               {visibleItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem
+                  key={item.title}
+                  className="justify-start group-data-[collapsible=icon]:justify-center"
+                >
                   {item.children ? (
                     <NavExpandableItem
                       item={item}

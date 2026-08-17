@@ -31,11 +31,11 @@ function App() {
   }, [initialized]);
   return (
     <>
-      <ThemeProvider>
-        <DirtyProvider>
-          <RouterProvider router={router} />
-        </DirtyProvider>
-      </ThemeProvider>
+        <ThemeProvider>
+          <DirtyProvider>
+            <RouterProvider router={router} />
+          </DirtyProvider>
+        </ThemeProvider>
 
       {shouldRenderSplash && <Splash isExiting={fadeExit} />}
     </>

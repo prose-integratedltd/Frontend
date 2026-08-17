@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -7,9 +7,13 @@ import { useServerTable } from "@/hooks/useServerTable";
 import { createInvoiceColumns } from "@/modules/Invoices/features/invoice.columns";
 import type { InvoiceListItem } from "@/modules/Invoices/types";
 import { invoiceApi } from "../api";
+import { InvoiceDetailSheet } from "./new/InvoiceDetailSheet";
 
 export default function InvoiceListPage() {
   const navigate = useNavigate();
+
+  const [selectedInvoice, setSelectedInvoice] =
+    useState<InvoiceListItem | null>(null);
 
   const {
     data,
@@ -37,13 +41,12 @@ export default function InvoiceListPage() {
     },
   });
 
-
   const columns = useMemo(
     () =>
       createInvoiceColumns({
-        onView: (invoice) => navigate(`/invoices/${invoice.invoice_number}`),
+        onView: (invoice) => setSelectedInvoice(invoice),
       }),
-    [navigate],
+    [],
   );
 
   const renderActions = () => (
@@ -59,7 +62,9 @@ export default function InvoiceListPage() {
         <span className="hidden sm:inline">Refresh</span>
       </Button>
 
-      <Button size="sm" onClick={() => navigate("/invoices/new")}>New invoice</Button>
+      <Button size="sm" onClick={() => navigate("/invoices/new")}>
+        New invoice
+      </Button>
     </div>
   );
 
@@ -70,7 +75,8 @@ export default function InvoiceListPage() {
           Invoices
         </h1>
         <p className="text-muted-foreground text-sm">
-          Review invoice activity, payment state, and the latest billing records.
+          Review invoice activity, payment state, and the latest billing
+          records.
         </p>
       </div>
 
@@ -100,6 +106,15 @@ export default function InvoiceListPage() {
           </div>
         }
         actions={renderActions()}
+      />
+      <InvoiceDetailSheet
+        invoiceNumber={selectedInvoice?.invoice_number ?? null}
+        open={selectedInvoice !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelectedInvoice(null);
+          }
+        }}
       />
     </div>
   );

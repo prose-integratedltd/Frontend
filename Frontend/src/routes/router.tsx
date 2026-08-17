@@ -13,7 +13,7 @@ import ResetPasswordPage from "@/pages/auth/ResetPasswordPage";
 import CreateJobPage from "@/modules/Jobs/pages/CreateJobPage";
 import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
 import InvoiceListPage from "@/modules/Invoices/pages/InvoiceListPage";
-import CreateInvoicePage from "@/modules/Invoices/pages/CreateInvoicePage";
+import CreateInvoicePage from "@/modules/Invoices/pages/InvoiceCreatePage";
 import InvoiceDetailPage from "@/modules/Invoices/pages/InvoiceDetailPage";
 import ClientListPage from "@/modules/Clients/pages/ClientListPage";
 import ClientDetailPage from "@/modules/Clients/pages/ClientDetailPage";
@@ -41,6 +41,8 @@ import WarehouseCreatePage from "@/modules/Warehouse/pages/WarehouseCreatePage";
 import WarehouseEditPage from "@/modules/Warehouse/pages/WarehouseEditPage";
 import { JobSummaryPage } from "@/modules/Jobs/pages/JobSummaryPage";
 import AssetSummaryPage from "@/modules/Assets/pages/AssetSummaryPage";
+import NotificationsPage from "@/pages/NotificationsPage";
+import TicketSummaryPage from "@/modules/Tickets/pages/TicketSummaryPage";
 
 export const router = createBrowserRouter([
   {
@@ -51,7 +53,10 @@ export const router = createBrowserRouter([
         children: [
           { path: "/login", element: <Login /> },
           { path: "/forgot-password", element: <ForgotPasswordPage /> },
-          { path: "/reset-password", element: <ResetPasswordPage /> },
+          {
+            path: "/reset-password/:uid/:token",
+            element: <ResetPasswordPage />,
+          },
         ],
       },
     ],
@@ -72,6 +77,7 @@ export const router = createBrowserRouter([
             index: true,
             element: <DashboardPage />,
           },
+          { path: "notifications", element: <NotificationsPage /> },
 
           {
             path: "jobs",
@@ -83,7 +89,7 @@ export const router = createBrowserRouter([
             },
           },
 
-           {
+          {
             path: "jobs/summary",
 
             element: <JobSummaryPage />,
@@ -131,7 +137,8 @@ export const router = createBrowserRouter([
             path: "invoices/:invoiceNumber",
             element: <InvoiceDetailPage />,
             handle: {
-              breadcrumb: (match: any) => `Invoice ${match.params.invoiceNumber}`,
+              breadcrumb: (match: any) =>
+                `Invoice ${match.params.invoiceNumber}`,
             },
           },
 
@@ -179,7 +186,7 @@ export const router = createBrowserRouter([
               breadcrumb: "Edit Asset",
             },
           },
-            {
+          {
             path: "assets/summary/",
             element: <AssetSummaryPage />,
             handle: {
@@ -251,6 +258,13 @@ export const router = createBrowserRouter([
               breadcrumb: "Edit Ticket",
             },
           },
+          {
+            path: "tickets/summary",
+            element: <TicketSummaryPage />,
+            handle: {
+              breadcrumb: "Ticket Summary",
+            },
+          },
 
           {
             path: "rfqs",
@@ -306,7 +320,8 @@ export const router = createBrowserRouter([
             path: "warehouse/:warehouseId",
             element: <WarehouseDetailPage />,
             handle: {
-              breadcrumb: (match: any) => `Warehouse ${match.params.warehouseId}`,
+              breadcrumb: (match: any) =>
+                `Warehouse ${match.params.warehouseId}`,
             },
           },
           {

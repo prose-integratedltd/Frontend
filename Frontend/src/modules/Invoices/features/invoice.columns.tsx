@@ -1,15 +1,23 @@
 import { Badge } from "@/components/ui/badge";
 import type { ColumnDef } from "@tanstack/react-table";
-import type { InvoiceListItem } from "@/modules/Invoices/types";
+import type { InvoiceListItem, InvoiceStatus } from "@/modules/Invoices/types";
 import { formatCurrency } from "@/utils/formatters";
+import { Button } from "@/components/ui/button";
+import { Eye } from "lucide-react";
 
-const statusStyles: Record<string, string> = {
-  draft: "bg-slate-100 text-slate-700",
-  submitted: "bg-blue-100 text-blue-700",
-  paid: "bg-emerald-100 text-emerald-700",
-  cancelled: "bg-rose-100 text-rose-700",
-  overdue: "bg-amber-100 text-amber-700",
-  critical_overdue: "bg-red-100 text-red-700",
+const statusStyles: Record<InvoiceStatus, string> = {
+  draft: "bg-status-draft-bg text-status-draft",
+
+  submitted: "bg-status-submitted-bg text-status-submitted",
+
+  paid: "bg-status-paid-bg text-status-paid",
+
+  cancelled: "bg-status-cancelled-bg text-status-cancelled",
+
+  overdue: "bg-status-overdue-bg text-status-overdue",
+
+  critical_overdue:
+    "bg-status-critical-overdue-bg text-status-critical-overdue",
 };
 
 export function createInvoiceColumns({
@@ -65,7 +73,10 @@ export function createInvoiceColumns({
         return (
           <div className="inline-flex">
             <Badge
-              className={statusStyles[status] ?? "bg-slate-100 text-slate-700"}
+              className={
+                statusStyles[status as InvoiceStatus] ??
+                "bg-slate-100 text-slate-700"
+              }
             >
               {status.replace(/_/g, " ").toUpperCase()}
             </Badge>
@@ -89,6 +100,22 @@ export function createInvoiceColumns({
       header: "Created",
       cell: ({ row }) =>
         new Date(row.getValue("created_at")).toLocaleDateString(),
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      enableSorting: false,
+      enableHiding: false,
+      cell: ({ row }) => (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => onView?.(row.original)}
+        >
+          <Eye />
+        </Button>
+      ),
     },
   ];
 }

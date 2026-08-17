@@ -5,6 +5,7 @@ import { Loader2, ArrowLeft, KeyRound, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { requestPasswordReset } from "@/api";
 
 export default function ForgotPasswordPage() {
   const [isLoading, setIsLoading] = React.useState(false);
@@ -20,8 +21,7 @@ export default function ForgotPasswordPage() {
     setSubmittedEmail(email);
 
     try {
-      // Simulate API request to your ProseOne Python/Django backend
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await requestPasswordReset(email);
 
       toast.success("Recovery email dispatched!", {
         description: `Check your inbox at ${email}`,
@@ -32,7 +32,8 @@ export default function ForgotPasswordPage() {
       toast.error("Request failed", {
         description: "Could not process request. Please try again later.",
       });
-    } {
+    }
+    {
       setIsLoading(false);
     }
   };
@@ -56,9 +57,12 @@ export default function ForgotPasswordPage() {
               <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <KeyRound className="h-5 w-5" />
               </div>
-              <h2 className="text-2xl font-bold tracking-tight">Forgot password?</h2>
+              <h2 className="text-2xl font-bold tracking-tight">
+                Forgot password?
+              </h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Enter your registered corporate email below and we'll transmit a secure recovery token link.
+                Enter your registered corporate email below and we'll transmit a
+                secure recovery token link.
               </p>
             </div>
 
@@ -99,11 +103,17 @@ export default function ForgotPasswordPage() {
               <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                 <MailCheck className="h-5 w-5" />
               </div>
-              <h2 className="text-2xl font-bold tracking-tight">Check your email</h2>
+              <h2 className="text-2xl font-bold tracking-tight">
+                Check your email
+              </h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                We have transmitted a secure password reset credential documentation to{" "}
-                <span className="font-semibold text-foreground">{submittedEmail}</span>. 
-                The authentication authorization window remains valid for 15 minutes.
+                We have transmitted a secure password reset credential
+                documentation to{" "}
+                <span className="font-semibold text-foreground">
+                  {submittedEmail}
+                </span>
+                . The authentication authorization window remains valid for 15
+                minutes.
               </p>
             </div>
 

@@ -10,12 +10,7 @@ export type RFQStatus =
 
 export type RFQPriority = "low" | "medium" | "high" | "urgent";
 
-export type RFQJobType =
-  | "sea"
-  | "air"
-  | "transport"
-  | "packing"
-  | "car";
+export type RFQJobType = "sea" | "air" | "transport" | "packing" | "car";
 
 export type Currency = "USD" | "NGN" | "EUR" | "GBP";
 
@@ -50,7 +45,8 @@ export interface RFQ {
   job_id?: string | null;
   created_at: string;
   updated_at: string;
-  created_by?: number | null;
+  created_by?: RFQReference;
+  can_generate_job?: boolean;
 }
 
 export interface RFQListParams extends PaginatedParams {

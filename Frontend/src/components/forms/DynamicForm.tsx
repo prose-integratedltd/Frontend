@@ -140,7 +140,7 @@ export function DynamicForm({
         });
       }
 
-      toast.success(config.successMessage ?? "Form submitted successfully!");
+      // toast.success(config.successMessage ?? "Form submitted successfully!");
 
       onSuccess?.(data);
       config.onSuccess?.(data);

@@ -1,28 +1,296 @@
 import type { PaginatedParams } from "@/api/types";
 
-export interface InvoiceListItem {
+/* =========================================================
+ * ENUMS / CONSTANTS
+ * ========================================================= */
+
+export type InvoiceStatus =
+  | "draft"
+  | "submitted"
+  | "paid"
+  | "cancelled"
+  | "overdue"
+  | "critical_overdue";
+
+export type InvoiceCurrency = "USD" | "NGN" | "EUR" | "GBP";
+
+/* =========================================================
+ * RAW API TYPES
+ *
+ * These types represent the exact JSON returned by DRF.
+ * Django DecimalField values arrive as strings.
+ * ========================================================= */
+
+export interface InvoiceApi {
   invoice_number: string;
   po_number: string | null;
   description: string;
-  status: string;
+
+  status: InvoiceStatus;
+
   created_at: string;
+  submitted_at: string | null;
   due_date: string | null;
   paid_date: string | null;
-  client: number | null;
-  client_name?: string;
-  subtotal: number;
-  vat_amount: number;
-  amount: number;
-  currency: string;
+
+  subtotal: string;
+  vat_rate: string;
+  vat_amount: string;
+  amount: string;
+
+  currency: InvoiceCurrency;
+
+  department: string | null;
+
   job_id: string | null;
   job_type: string | null;
+
+  client: number | null;
+  client_name: string | null;
+
+  created_by: number;
 }
+
+export interface InvoiceLineItemApi {
+  id: number;
+  description: string;
+
+  quantity: string;
+  unit_price: string;
+  amount: string;
+
+  order: number;
+
+  created_at: string;
+  updated_at: string;
+
+  invoice: string;
+}
+
+export interface InvoiceCODApi {
+  invoice: string;
+
+  percentage: string;
+  third_party_total: string;
+  cod_amount: string;
+
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InvoiceCODPartyApi {
+  id: number;
+
+  name: string;
+  amount: string;
+  order: number;
+
+  cod: string;
+}
+
+/* =========================================================
+ * APPLICATION TYPES
+ *
+ * These are the types used by React components/hooks.
+ * Decimal values have been normalized to numbers.
+ * ========================================================= */
+
+export interface Invoice {
+  invoice_number: string;
+  po_number: string | null;
+  description: string;
+
+  status: InvoiceStatus;
+
+  created_at: string;
+  submitted_at: string | null;
+  due_date: string | null;
+  paid_date: string | null;
+
+  subtotal: number;
+  vat_rate: number;
+  vat_amount: number;
+  amount: number;
+
+  currency: InvoiceCurrency;
+
+  department: string | null;
+
+  job_id: string | null;
+  job_type: string | null;
+
+  client: number | null;
+  client_name: string | null;
+
+  created_by: number;
+}
+
+export interface InvoiceLineItem {
+  id: number;
+  description: string;
+
+  quantity: number;
+  unit_price: number;
+  amount: number;
+
+  order: number;
+
+  created_at: string;
+  updated_at: string;
+
+  invoice: string;
+}
+
+export interface InvoiceCOD {
+  invoice: string;
+
+  percentage: number;
+  third_party_total: number;
+  cod_amount: number;
+
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InvoiceCODParty {
+  id?:number;
+
+  name: string;
+  amount: number;
+  order?: number;
+
+  cod?: string|null;
+}
+
+/* =========================================================
+ * LIST PARAMETERS
+ * ========================================================= */
 
 export interface InvoiceListParams extends PaginatedParams {
   page?: number;
   page_size?: number;
+
   ordering?: string;
   search?: string;
-  status?: string;
+
+  status?: InvoiceStatus;
   client?: number;
+}
+
+/* =========================================================
+ * CREATE / UPDATE PAYLOADS
+ * ========================================================= */
+
+export interface InvoiceItem {
+  id?: number;
+  description: string;
+  quantity: number;
+  unit_price: number;
+  amount: number;
+}
+
+export interface CreateInvoicePayload {
+  client: number;
+  currency: string;
+
+  client_email?: string;
+
+  job_type?: string | null;
+  job_id?: string | null;
+
+  po_number?: string;
+  description?: string;
+
+  department?: string | null;
+
+  items?: Omit<InvoiceItem, "id" | "amount">[];
+}
+
+export interface UpdateInvoicePayload
+  extends Partial<CreateInvoicePayload> {
+  status?: InvoiceStatus;
+}
+
+/* =========================================================
+ * COD PAYLOAD
+ * ========================================================= */
+
+export interface SaveCODPayload {
+  percentage: number;
+
+  parties: {
+    id?: number;
+    name: string;
+    amount: number;
+    order?: number;
+  }[];
+}
+
+/* =========================================================
+ * OTHER API DATA
+ * ========================================================= */
+
+export interface JobDocument {
+  id: number | string;
+  name?: string;
+  file_name?: string;
+  file_type?: string;
+  file_url: string;
+  uploaded_at?: string;
+}
+
+/* =========================================================
+ * NORMALIZERS
+ * ========================================================= */
+
+export const normalizeInvoice = (
+  data: InvoiceApi,
+): Invoice => ({
+  ...data,
+
+  subtotal: Number(data.subtotal),
+  vat_rate: Number(data.vat_rate),
+  vat_amount: Number(data.vat_amount),
+  amount: Number(data.amount),
+});
+
+export const normalizeInvoiceLineItem = (
+  data: InvoiceLineItemApi,
+): InvoiceLineItem => ({
+  ...data,
+
+  quantity: Number(data.quantity),
+  unit_price: Number(data.unit_price),
+  amount: Number(data.amount),
+});
+
+export const normalizeInvoiceCOD = (
+  data: InvoiceCODApi,
+): InvoiceCOD => ({
+  ...data,
+
+  percentage: Number(data.percentage),
+  third_party_total: Number(data.third_party_total),
+  cod_amount: Number(data.cod_amount),
+});
+
+export const normalizeInvoiceCODParty = (
+  data: InvoiceCODPartyApi,
+): InvoiceCODParty => ({
+  ...data,
+
+  amount: Number(data.amount),
+});
+
+
+export interface InvoiceListItem {
+  invoice_number: string;
+  client_name: string | null;
+  created_by_name: string | null;
+
+  description: string;
+  status: InvoiceStatus;
+  amount: string;
+  currency: InvoiceCurrency;
+  created_at: string;
 }

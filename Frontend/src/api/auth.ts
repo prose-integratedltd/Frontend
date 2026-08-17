@@ -11,14 +11,29 @@ export const me = async () => {
 };
 
 export const requestPasswordReset = async (email: string) => {
-  return await API.post("/auth/request-password-reset/", email);
+  return API.post("/auth/password-reset/", {
+    email,
+  });
 };
-export const resetPassword = async (
+export const validateResetToken = (uid: string, token: string) => {
+  return API.post("/auth/password-reset/validate/", {
+    uid,
+    token,
+  });
+};
+
+export const resetPassword = (
   uid: string,
   token: string,
   password: string,
+  confirmPassword: string,
 ) => {
-  return await API.post("/auth/reset-password/", { uid, token, password });
+  return API.post("/auth/password-reset/confirm/", {
+    uid,
+    token,
+    new_password: password,
+    new_password_confirm: confirmPassword,
+  });
 };
 export const logout = async () => {
   return await API.post("/auth/logout/");

@@ -1,30 +1,245 @@
-
 import { API } from "@/api";
 import type { PaginatedResponse } from "@/api/types";
-import type { InvoiceListItem, InvoiceListParams } from "@/modules/Invoices/types";
+
+import type {
+  Invoice,
+  InvoiceApi,
+  InvoiceLineItem,
+  InvoiceLineItemApi,
+  InvoiceCOD,
+  InvoiceCODApi,
+  InvoiceCODParty,
+  InvoiceCODPartyApi,
+  CreateInvoicePayload,
+  UpdateInvoicePayload,
+  SaveCODPayload,
+  JobDocument,
+  InvoiceListParams,
+  InvoiceListItem,
+} from "../types";
+
+import {
+  normalizeInvoice,
+  normalizeInvoiceLineItem,
+  normalizeInvoiceCOD,
+  normalizeInvoiceCODParty,
+} from "../types";
 
 export const invoiceApi = {
-  list: async (params: InvoiceListParams = {}): Promise<PaginatedResponse<InvoiceListItem>> => {
-    const { data } = await API.get("/invoices/", { params });
-    return data;
+  /* =========================================================
+   * INVOICES
+   * ========================================================= */
+
+  /**
+   * Fetch paginated invoices.
+   *
+   * API:
+   * GET /invoices/
+   */
+  list: async (
+    params?: InvoiceListParams,
+  ): Promise<PaginatedResponse<InvoiceListItem>> => {
+    const response = await API.get<PaginatedResponse<InvoiceListItem>>(
+      "/invoices/",
+      {
+        params,
+      },
+    );
+
+    return response.data;
   },
 
-  get: async (invoiceNumber: string): Promise<InvoiceListItem> => {
-    const { data } = await API.get(`/invoices/${invoiceNumber}/`);
-    return data;
+  /**
+   * Fetch a single invoice.
+   *
+   * API:
+   * GET /invoices/:invoiceNumber/
+   */
+  get: async (invoiceNumber: string): Promise<Invoice> => {
+    const response = await API.get<InvoiceApi>(`/invoices/${invoiceNumber}/`);
+
+    return normalizeInvoice(response.data);
   },
 
-  create: async (payload: Record<string, unknown>): Promise<InvoiceListItem> => {
-    const { data } = await API.post("/invoices/", payload);
-    return data;
+  /**
+   * Create a new draft invoice.
+   *
+   * API:
+   * POST /invoices/
+   */
+  create: async (payload: CreateInvoicePayload): Promise<Invoice> => {
+    const response = await API.post<InvoiceApi>("/invoices/", payload);
+
+    return normalizeInvoice(response.data);
   },
 
-  update: async (invoiceNumber: string, payload: Record<string, unknown>): Promise<InvoiceListItem> => {
-    const { data } = await API.patch(`/invoices/${invoiceNumber}/`, payload);
-    return data;
+  /**
+   * Update an existing invoice.
+   *
+   * API:
+   * PATCH /invoices/:invoiceNumber/
+   */
+  update: async (
+    invoiceNumber: string,
+    payload: UpdateInvoicePayload,
+  ): Promise<Invoice> => {
+    const response = await API.patch<InvoiceApi>(
+      `/invoices/${invoiceNumber}/`,
+      payload,
+    );
+
+    return normalizeInvoice(response.data);
   },
 
+  /**
+   * Delete an invoice.
+   *
+   * API:
+   * DELETE /invoices/:invoiceNumber/
+   */
   delete: async (invoiceNumber: string): Promise<void> => {
     await API.delete(`/invoices/${invoiceNumber}/`);
+  },
+
+  /**
+   * Submit an invoice.
+   *
+   * API:
+   * POST /invoices/:invoiceNumber/submit/
+   */
+  submit: async (invoiceNumber: string): Promise<Invoice> => {
+    const response = await API.post<InvoiceApi>(
+      `/invoices/${invoiceNumber}/submit/`,
+    );
+
+    return normalizeInvoice(response.data);
+  },
+
+  /**
+   * Mark an invoice as paid.
+   *
+   * API:
+   * POST /invoices/:invoiceNumber/mark-as-paid/
+   */
+  markAsPaid: async (invoiceNumber: string): Promise<Invoice> => {
+    const response = await API.post<InvoiceApi>(
+      `/invoices/${invoiceNumber}/mark-as-paid/`,
+    );
+
+    return normalizeInvoice(response.data);
+  },
+
+  /* =========================================================
+   * LINE ITEMS
+   * ========================================================= */
+
+  /**
+   * Fetch line items belonging to an invoice.
+   *
+   * API:
+   * GET /invoice-line-items/?invoice=:invoiceNumber
+   */
+  getLineItems: async (invoiceNumber: string): Promise<InvoiceLineItem[]> => {
+    const response = await API.get<PaginatedResponse<InvoiceLineItemApi>>(
+      "/invoice-line-items/",
+      {
+        params: {
+          invoice: invoiceNumber,
+        },
+      },
+    );
+
+    return response.data.results.map(normalizeInvoiceLineItem);
+  },
+
+  /* =========================================================
+   * COD
+   * ========================================================= */
+
+  /**
+   * Fetch COD configuration for an invoice.
+   *
+   * The backend returns a paginated response because
+   * InvoiceCOD is exposed through a ViewSet.
+   *
+   * API:
+   * GET /invoice-cod/?invoice=:invoiceNumber
+   */
+  getCOD: async (invoiceNumber: string): Promise<InvoiceCOD | null> => {
+    const response = await API.get<PaginatedResponse<InvoiceCODApi>>(
+      "/invoice-cods/",
+      {
+        params: {
+          invoice: invoiceNumber,
+        },
+      },
+    );
+
+    const cod = response.data.results[0];
+
+    return cod ? normalizeInvoiceCOD(cod) : null;
+  },
+
+  /**
+   * Fetch COD parties belonging to an invoice's COD.
+   *
+   * The backend filters InvoiceCODParty using `cod`.
+   *
+   * API:
+   * GET /invoice-cod-parties/?cod=:invoiceNumber
+   */
+  getCODParties: async (invoiceNumber: string): Promise<InvoiceCODParty[]> => {
+    const response = await API.get<PaginatedResponse<InvoiceCODPartyApi>>(
+      "/invoice-cod-parties/",
+      {
+        params: {
+          cod: invoiceNumber,
+        },
+      },
+    );
+
+    return response.data.results.map(normalizeInvoiceCODParty);
+  },
+
+  /* =========================================================
+   * COD MUTATION
+   * ========================================================= */
+
+  /**
+   * Save or update COD configuration and parties.
+   *
+   * API:
+   * POST /invoices/:invoiceNumber/save-cod/
+   */
+  saveCOD: async (
+    invoiceNumber: string,
+    payload: SaveCODPayload,
+  ): Promise<Invoice> => {
+    const response = await API.post<InvoiceApi>(
+      `/invoices/${invoiceNumber}/save-cod/`,
+      payload,
+    );
+
+    return normalizeInvoice(response.data);
+  },
+
+  /* =========================================================
+   * JOB DOCUMENTS
+   * ========================================================= */
+
+  /**
+   * Fetch documents attached to the invoice's job.
+   *
+   * API:
+   * GET /jobs/:jobId/documents/
+   */
+  getJobDocuments: async (
+    jobId: string,
+  ): Promise<{ documents: JobDocument[] }> => {
+    const response = await API.get<{
+      documents: JobDocument[];
+    }>(`/jobs/${jobId}/documents/`);
+
+    return response.data;
   },
 };
