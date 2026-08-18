@@ -75,7 +75,9 @@ export function createInvoiceFormConfig(): FormConfig {
         placeholder: "0.00",
         step: 0.01,
         defaultValue: 0,
-        validation: { required: true, min: 0 },
+        validation: { min: 0 },
+        helperText:
+          "Optional - will be calculated from invoice line items when present.",
       },
       {
         name: "currency",
@@ -105,15 +107,18 @@ export function createInvoiceFormConfig(): FormConfig {
         optionsLoader: async (values, queryClient) => {
           if (!values.client) return [];
 
+          const clientId = Number(values.client);
+
           const data = await queryClient.fetchQuery({
-            queryKey: ["jobs", "options", values.client],
+            queryKey: ["jobs", "options", clientId],
             queryFn: () =>
               jobApi.options({
-                client: values.client,
+                client: clientId,
                 invoice: null,
               }),
           });
-          return data
+
+          return data;
         },
     
       },

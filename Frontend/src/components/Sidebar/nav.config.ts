@@ -34,8 +34,24 @@ export const data = {
           permission: "reports.view_report",
           children: [
             {
+              title: "Dashboard",
+              url: "/reports/dashboard",
+            },
+            {
               title: "Summary",
               url: "/reports/summary/",
+            },
+            {
+              title: "Builder",
+              url: "/reports/builder",
+            },
+            {
+              title: "Templates",
+              url: "/reports/templates",
+            },
+            {
+              title: "Scheduled",
+              url: "/reports/scheduled",
             },
             {
               title: "View All",

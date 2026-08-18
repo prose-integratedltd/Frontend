@@ -7,7 +7,7 @@ import { useServerTable } from "@/hooks/useServerTable";
 import { createInvoiceColumns } from "@/modules/Invoices/features/invoice.columns";
 import type { InvoiceListItem } from "@/modules/Invoices/types";
 import { invoiceApi } from "../api";
-import { InvoiceDetailSheet } from "./new/InvoiceDetailSheet";
+import { InvoiceDetailSheet } from "./InvoiceDetailSheet";
 
 export default function InvoiceListPage() {
   const navigate = useNavigate();

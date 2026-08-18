@@ -16,6 +16,7 @@ import type {
   JobDocument,
   InvoiceListParams,
   InvoiceListItem,
+  InvoiceSummaryResponse,
 } from "../types";
 
 import {
@@ -45,6 +46,22 @@ export const invoiceApi = {
         params,
       },
     );
+
+    return response.data;
+  },
+
+  /**
+   * Fetch invoice summary metrics for the dashboard.
+   *
+   * API:
+   * GET /invoices/summary/
+   */
+  summary: async (
+    params: Record<string, unknown> = {},
+  ): Promise<InvoiceSummaryResponse> => {
+    const response = await API.get<InvoiceSummaryResponse>("/invoices/summary/", {
+      params,
+    });
 
     return response.data;
   },

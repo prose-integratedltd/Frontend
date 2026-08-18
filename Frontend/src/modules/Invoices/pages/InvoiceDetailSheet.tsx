@@ -48,13 +48,13 @@ import {
 
 import { formatCurrency } from "@/utils/formatters";
 
-import { invoiceApi } from "../../api";
+import { invoiceApi } from "../api";
 
 import type {
   InvoiceCODParty,
   InvoiceStatus,
   SaveCODPayload,
-} from "../../types";
+} from "../types";
 
 const statusStyles: Record<InvoiceStatus, string> = {
   draft: "bg-status-draft-bg text-status-draft",

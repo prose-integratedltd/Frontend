@@ -38,15 +38,24 @@ export function buildZodSchema(fields: FormFieldConfig[]) {
 
       case "date":
       case "datetime": {
+        // Accept either a string (ISO or yyyy-mm-dd) or a Date object from the picker.
         let dateValidator = z
-          .string()
-          .refine(
-            (value) => value === "" || !isNaN(Date.parse(value)),
-            `${field.label} must be a valid date`,
-          );
+          .union([z.string(), z.date()])
+          .refine((value) => {
+            if (typeof value === "string") {
+              return value === "" || !isNaN(Date.parse(value));
+            }
+            if (value instanceof Date) {
+              return !isNaN(value.getTime());
+            }
+            return false;
+          }, `${field.label} must be a valid date`);
 
         if (field.validation?.required) {
-          dateValidator = dateValidator.min(1, `${field.label} is required`);
+          dateValidator = dateValidator.refine((value) => {
+            if (typeof value === "string") return value.length > 0;
+            return value instanceof Date;
+          }, `${field.label} is required`);
         }
 
         validator = dateValidator;

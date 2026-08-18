@@ -14,7 +14,9 @@ import CreateJobPage from "@/modules/Jobs/pages/CreateJobPage";
 import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
 import InvoiceListPage from "@/modules/Invoices/pages/InvoiceListPage";
 import CreateInvoicePage from "@/modules/Invoices/pages/InvoiceCreatePage";
+import InvoiceSummaryPage from "@/modules/Invoices/pages/InvoiceSummaryPage";
 import InvoiceDetailPage from "@/modules/Invoices/pages/InvoiceDetailPage";
+import InvoiceEditPage from "@/modules/Invoices/pages/InvoiceEditPage";
 import ClientListPage from "@/modules/Clients/pages/ClientListPage";
 import ClientDetailPage from "@/modules/Clients/pages/ClientDetailPage";
 import AssetListPage from "@/modules/Assets/pages/AssetListPage";
@@ -43,6 +45,13 @@ import { JobSummaryPage } from "@/modules/Jobs/pages/JobSummaryPage";
 import AssetSummaryPage from "@/modules/Assets/pages/AssetSummaryPage";
 import NotificationsPage from "@/pages/NotificationsPage";
 import TicketSummaryPage from "@/modules/Tickets/pages/TicketSummaryPage";
+import ReportsSummaryPage from "@/modules/Reports/pages/ReportsSummaryPage";
+import ReportsListPage from "@/modules/Reports/pages/ReportsListPage";
+import ReportsCreatePage from "@/modules/Reports/pages/ReportsCreatePage";
+import ReportsDashboardPage from "@/modules/Reports/pages/ReportsDashboardPage";
+import ReportsBuilderPage from "@/modules/Reports/pages/ReportsBuilderPage";
+import ReportsTemplatesPage from "@/modules/Reports/pages/ReportsTemplatesPage";
+import ReportsScheduledPage from "@/modules/Reports/pages/ReportsScheduledPage";
 
 export const router = createBrowserRouter([
   {
@@ -78,6 +87,56 @@ export const router = createBrowserRouter([
             element: <DashboardPage />,
           },
           { path: "notifications", element: <NotificationsPage /> },
+
+          {
+            path: "reports/dashboard",
+            element: <ReportsDashboardPage />,
+            handle: {
+              breadcrumb: "Reports Dashboard",
+            },
+          },
+          {
+            path: "reports/summary",
+            element: <ReportsSummaryPage />,
+            handle: {
+              breadcrumb: "Reports Summary",
+            },
+          },
+          {
+            path: "reports/builder",
+            element: <ReportsBuilderPage />,
+            handle: {
+              breadcrumb: "Report Builder",
+            },
+          },
+          {
+            path: "reports/templates",
+            element: <ReportsTemplatesPage />,
+            handle: {
+              breadcrumb: "Report Templates",
+            },
+          },
+          {
+            path: "reports/scheduled",
+            element: <ReportsScheduledPage />,
+            handle: {
+              breadcrumb: "Scheduled Reports",
+            },
+          },
+          {
+            path: "reports",
+            element: <ReportsListPage />,
+            handle: {
+              breadcrumb: "Reports",
+            },
+          },
+          {
+            path: "reports/new",
+            element: <ReportsCreatePage />,
+            handle: {
+              breadcrumb: "Create Report",
+            },
+          },
 
           {
             path: "jobs",
@@ -132,13 +191,25 @@ export const router = createBrowserRouter([
               breadcrumb: "Create Invoice",
             },
           },
-
+          {
+            path: "invoices/summary",
+            element: <InvoiceSummaryPage />,
+            handle: {
+              breadcrumb: "Invoice Summary",
+            },
+          },
           {
             path: "invoices/:invoiceNumber",
             element: <InvoiceDetailPage />,
             handle: {
-              breadcrumb: (match: any) =>
-                `Invoice ${match.params.invoiceNumber}`,
+              breadcrumb: (match: any) => `Invoice ${match.params.invoiceNumber}`,
+            },
+          },
+          {
+            path: "invoices/:invoiceNumber/edit",
+            element: <InvoiceEditPage />,
+            handle: {
+              breadcrumb: "Edit Invoice",
             },
           },
 

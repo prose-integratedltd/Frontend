@@ -36,6 +36,11 @@ export function SelectField({
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
+              {options.length === 0 && (
+                <SelectItem value="__loading" disabled>
+                  Loading...
+                </SelectItem>
+              )}
               {options.map((option) => (
                 <SelectItem
                   key={String(option.value)}

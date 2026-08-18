@@ -282,6 +282,37 @@ export const normalizeInvoiceCODParty = (
   amount: Number(data.amount),
 });
 
+export interface InvoiceStatusBreakdown {
+  status: InvoiceStatus | string;
+  count: number;
+}
+
+export interface InvoiceCurrencyBreakdown {
+  currency: InvoiceCurrency | string;
+  count: number;
+  total_amount: number | string;
+}
+
+export interface InvoiceRecentItem {
+  invoice_number: string;
+  client_name: string | null;
+  status: InvoiceStatus;
+  amount: string | number;
+  currency: InvoiceCurrency;
+  created_at: string;
+}
+
+export interface InvoiceSummaryResponse {
+  total_invoices: number;
+  draft_invoices: number;
+  submitted_invoices: number;
+  overdue_invoices: number;
+  paid_invoices: number;
+  total_revenue: number;
+  status_breakdown: InvoiceStatusBreakdown[];
+  currency_breakdown: InvoiceCurrencyBreakdown[];
+  recent_invoices: InvoiceRecentItem[];
+}
 
 export interface InvoiceListItem {
   invoice_number: string;
