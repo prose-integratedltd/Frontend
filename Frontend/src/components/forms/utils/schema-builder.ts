@@ -66,6 +66,10 @@ export function buildZodSchema(fields: FormFieldConfig[]) {
         validator = z.union([z.string(), z.number()]);
         break;
 
+      case "invoice":
+        validator = z.string().nullable();
+        break;
+
       case "multiselect":
         validator = field.validation?.required
           ? z

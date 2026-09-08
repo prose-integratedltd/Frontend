@@ -23,6 +23,7 @@ import { TimeTab } from "./tabs/TimeTab";
 import { NotesTab } from "./tabs/NotesTab";
 import { DocumentsTab } from "./tabs/DocumentsTab";
 import { MediaTab } from "./tabs/MediaTab";
+import { InvoiceTab } from "./tabs/InvoiceTab";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { jobApi } from "../../api";
@@ -35,6 +36,7 @@ const TAB_LABELS: Record<string, string> = {
   documents: "Documents",
   media: "Media",
   locations: "Locations",
+  invoice: "Invoice",
 };
 
 function JobDetailPageInner({ jobId }: { jobId: string }) {
@@ -93,6 +95,9 @@ function JobDetailPageInner({ jobId }: { jobId: string }) {
         </TabsContent>
         <TabsContent value="locations">
           <LocationsTab jobId={jobId} />
+        </TabsContent>
+        <TabsContent value="invoice">
+          <InvoiceTab job={job} />
         </TabsContent>
       </Tabs>
 

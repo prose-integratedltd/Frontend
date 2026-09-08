@@ -86,7 +86,7 @@ export const JobsTableColumns = (callbacks: {
   },
   {
     accessorKey: "job_type",
-    header: "Operation Type",
+    header: "Job Type",
     cell: ({ row }) => getJobTypeBadge(row.getValue("job_type")),
     enableSorting: true,
   },
@@ -94,8 +94,8 @@ export const JobsTableColumns = (callbacks: {
     accessorKey: "invoice_status",
     header: "Invoice Status",
     cell: ({ row }) => (
-      <span className="text-muted-foreground text-xs">
-        {row.getValue("invoice_status") || "—"}
+      <span className="text-muted-foreground text-sm">
+        {row.getValue("invoice_status") || "None"}
       </span>
     ),
     enableSorting: true,

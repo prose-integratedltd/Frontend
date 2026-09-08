@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { format } from "date-fns";
 
 import { Button } from "@/components/ui/button";
 import { DynamicForm } from "@/components/forms/DynamicForm";
@@ -61,6 +62,26 @@ export default function CreateJobPage() {
     return <Navigate to="/jobs" replace />;
   }
 
+  const transformJobData = (data: unknown) => {
+    const values = { ...(data as Record<string, unknown>) };
+
+    values.invoice_id = values.invoice_id || null;
+
+    for (const fieldName of [
+      "shipping_date",
+      "pre_alert_date",
+      "eta",
+      "ata",
+    ]) {
+      const value = values[fieldName];
+      if (value instanceof Date) {
+        values[fieldName] = format(value, "yyyy-MM-dd");
+      }
+    }
+
+    return values;
+  };
+
   return (
     <div className="">
       {/* Header */}
@@ -91,6 +112,7 @@ export default function CreateJobPage() {
         config={config}
         submitEndpoint="/jobs/"
         submitMethod="POST"
+        transformData={transformJobData}
         queryKey={["jobs-list"]}
         onSuccess={() => {
           navigate("/jobs");

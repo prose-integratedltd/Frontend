@@ -1,4 +1,5 @@
 export * from "./TextField";
+export * from "./InvoiceField";
 export * from "./TextAreaField";
 export * from "./SelectField";
 export * from "./MultiSelectField";

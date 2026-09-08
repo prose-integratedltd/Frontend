@@ -34,6 +34,13 @@ export const jobApi = {
     return data;
   },
 
+  linkInvoice: async (jobId: number | string, invoiceId: string): Promise<JobDetail> => {
+    const { data } = await API.patch(`/jobs/${jobId}/link-invoice/`, {
+      invoice_id: invoiceId,
+    });
+    return data;
+  },
+
   delete: async (jobId: number | string): Promise<void> => {
     await API.delete(`/jobs/${jobId}/`);
   },

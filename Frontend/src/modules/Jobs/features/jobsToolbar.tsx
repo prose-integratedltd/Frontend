@@ -88,7 +88,7 @@ export function JobsToolbar({
         }
       >
         <SelectTrigger className="w-[180px] h-9">
-          <SelectValue placeholder="Operation Type" />
+          <SelectValue placeholder="Job Type" />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">All Types</SelectItem>

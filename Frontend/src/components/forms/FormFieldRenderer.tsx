@@ -11,6 +11,7 @@ import {
   DateTimeField,
   FileField,
   HiddenField,
+  InvoiceField,
   MultiSelectField,
   PhoneField,
   PlacesAutocompleteField,
@@ -30,6 +31,7 @@ const EMPTY_VALUES: Record<string, unknown> = {};
 
 const FIELD_COMPONENTS = {
   text: TextField,
+  invoice: InvoiceField,
   email: TextField,
   password: TextField,
   number: TextField,

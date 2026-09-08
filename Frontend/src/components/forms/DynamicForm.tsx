@@ -44,6 +44,7 @@ interface DynamicFormProps {
   onSubmit?: (data: unknown) => Promise<unknown> | unknown;
   onDirtyChange?: (dirty: boolean) => void;
   submitLabel?: string;
+  submitDisabled?: boolean;
   hideSubmitWhenClean?: boolean;
 }
 
@@ -61,6 +62,7 @@ export function DynamicForm({
   onSubmit: externalOnSubmit,
   onDirtyChange,
   submitLabel,
+  submitDisabled = false,
   hideSubmitWhenClean = false,
 }: DynamicFormProps) {
   const queryClient = useQueryClient();
@@ -263,7 +265,7 @@ export function DynamicForm({
               {(!hideSubmitWhenClean || isDirty) && (
                 <Button
                   type="submit"
-                  disabled={mutation.isPending || isSubmitting}
+                  disabled={submitDisabled || mutation.isPending || isSubmitting}
                   className="flex-1 sm:flex-none"
                 >
                   {mutation.isPending

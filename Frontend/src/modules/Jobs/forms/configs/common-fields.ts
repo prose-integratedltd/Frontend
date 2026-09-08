@@ -32,8 +32,8 @@ export const poNumberField: FormFieldConfig = {
 export const invoiceField: FormFieldConfig = {
   name: "invoice_id",
   label: "Invoice Reference",
-  type: "text",
-  placeholder: "Invoice Number",
+  type: "invoice",
+  placeholder: "Type an invoice number",
 };
 
 export const statusField: FormFieldConfig = {

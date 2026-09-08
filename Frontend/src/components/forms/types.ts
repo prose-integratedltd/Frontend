@@ -30,6 +30,7 @@ export type FieldType =
   | "phone"
   | "url"
   | "password"
+  | "invoice"
   | "hidden"
   | "places"
   | "array";
@@ -109,6 +110,8 @@ export interface FormFieldConfig<TValues extends FieldValues = FieldValues> {
   minItems?: number;
   searchable?: boolean;
   maxSelected?: number;
+
+  onValueChange?: (value: unknown) => void;
 }
 
 export interface FormConfig<TValues extends FieldValues = FieldValues> {
