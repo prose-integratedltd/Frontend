@@ -1,10 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { FilePlus2, Link2, X } from "lucide-react";
+import { FilePlus2, Link2, Plus, Save, Trash, X } from "lucide-react";
+import { toast } from "sonner";
 
 import { DynamicForm } from "@/components/forms/DynamicForm";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,7 +30,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatCurrency } from "@/utils/formatters";
 import { invoiceApi } from "@/modules/Invoices/api";
 import { createInvoiceFormConfig } from "@/modules/Invoices/forms/invoiceFormConfig";
-import type { Invoice, InvoiceCODParty, InvoiceLineItem } from "@/modules/Invoices/types";
+import type {
+  Invoice,
+  InvoiceCODParty,
+  InvoiceLineItem,
+  SaveCODPayload,
+} from "@/modules/Invoices/types";
 import { jobApi } from "@/modules/Jobs/api";
 import { useDirtyRegistry } from "../../../../../hooks/dirty-registry";
 
@@ -161,6 +168,8 @@ export function InvoiceTab({ job }: { job: JobInvoiceData }) {
   const [linkDirty, setLinkDirty] = useState(false);
   const [linkSelected, setLinkSelected] = useState(false);
   const [closeRequest, setCloseRequest] = useState<"generate" | "link" | null>(null);
+  const [codPercentage, setCodPercentage] = useState(7);
+  const [codParties, setCodParties] = useState<InvoiceCODParty[]>([]);
 
   const invoiceNumber = job.invoice_id ?? null;
   const { data: invoice, isLoading: invoiceLoading } = useQuery({
@@ -178,10 +187,54 @@ export function InvoiceTab({ job }: { job: JobInvoiceData }) {
     queryFn: () => invoiceApi.getCOD(invoiceNumber as string),
     enabled: Boolean(invoiceNumber),
   });
-  const { data: codParties = [] } = useQuery({
+  const { data: codPartiesData = [] } = useQuery({
     queryKey: ["invoice-cod-parties", invoiceNumber],
     queryFn: () => invoiceApi.getCODParties(invoiceNumber as string),
     enabled: Boolean(invoiceNumber) && Boolean(cod),
+  });
+
+  useEffect(() => {
+    if (!cod) {
+      setCodPercentage((current) => (current === 7 ? current : 7));
+      setCodParties((current) => (current.length === 0 ? current : []));
+      return;
+    }
+
+    const nextParties = codPartiesData.map((party, index) => ({
+      ...party,
+      amount: Number(party.amount) || 0,
+      order: party.order ?? index,
+    }));
+
+    setCodPercentage((current) => {
+      const next = Number(cod.percentage) || 0;
+      return current === next ? current : next;
+    });
+    setCodParties((current) =>
+      JSON.stringify(current) === JSON.stringify(nextParties) ? current : nextParties,
+    );
+  }, [cod, codPartiesData]);
+
+  const saveCodMutation = useMutation({
+    mutationFn: (payload: SaveCODPayload) => {
+      if (!invoiceNumber) throw new Error("Invoice number is required");
+      return invoiceApi.saveCOD(invoiceNumber, payload);
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["invoices", invoiceNumber] }),
+        queryClient.invalidateQueries({ queryKey: ["invoice-line-items", invoiceNumber] }),
+        queryClient.invalidateQueries({ queryKey: ["invoice-cod", invoiceNumber] }),
+        queryClient.invalidateQueries({ queryKey: ["invoice-cod-parties", invoiceNumber] }),
+        queryClient.invalidateQueries({ queryKey: ["jobs", String(job.id)] }),
+      ]);
+      setTabDirty("invoice", false);
+    },
+    onError: (error: any) => {
+      const data = error?.response?.data;
+      const message = data?.parties ?? data?.percentage ?? data?.detail ?? "Unable to save COD setup.";
+      toast.error(Array.isArray(message) ? message.join(", ") : String(message));
+    },
   });
 
   const createConfig = useMemo(() => createInvoiceFormConfig(), []);
@@ -228,6 +281,35 @@ export function InvoiceTab({ job }: { job: JobInvoiceData }) {
     setCloseRequest(null);
   };
 
+  const thirdPartyTotal = useMemo(
+    () => codParties.reduce((total, party) => total + (Number(party.amount) || 0), 0),
+    [codParties],
+  );
+  const calculatedCodAmount = (thirdPartyTotal * codPercentage) / 100;
+
+  const handleSaveCOD = () => {
+    if (codParties.length === 0) {
+      toast.error("Add at least one third-party party before saving COD.");
+      return;
+    }
+
+    if (codPercentage < 0.001 || codPercentage > 100) {
+      toast.error("The COD percentage must be between 0.001 and 100.");
+      return;
+    }
+
+    const payload: SaveCODPayload = {
+      percentage: codPercentage,
+      parties: codParties.map((party, index) => ({
+        ...(party.id !== undefined ? { id: party.id } : {}),
+        name: party.name,
+        amount: Number(party.amount) || 0,
+        order: index,
+      })),
+    };
+    saveCodMutation.mutate(payload);
+  };
+
   const linkMutation = useMutation({
     mutationFn: (data: unknown) =>
       jobApi.linkInvoice(Number(job.id), (data as { invoice_id: string }).invoice_id),
@@ -246,7 +328,106 @@ export function InvoiceTab({ job }: { job: JobInvoiceData }) {
   return (
     <div className="space-y-6 py-4">
       {invoice ? (
-        <InvoiceDetails invoice={invoice} lineItems={lineItems} cod={cod ?? null} codParties={codParties} />
+        <>
+          <InvoiceDetails invoice={invoice} lineItems={lineItems} cod={cod ?? null} codParties={codParties} />
+          <section className="space-y-4 rounded-lg border p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-semibold">COD Setup</h3>
+                <p className="text-sm text-muted-foreground">
+                  Configure third-party charges and the commission percentage.
+                </p>
+              </div>
+              <Button
+                onClick={handleSaveCOD}
+                disabled={saveCodMutation.isPending || codParties.length === 0}
+              >
+                <Save className="mr-2 h-4 w-4" />
+                {saveCodMutation.isPending ? "Saving..." : "Save & Sync"}
+              </Button>
+            </div>
+
+            <div className="max-w-xs space-y-1">
+              <label className="text-xs font-medium text-muted-foreground">Agency COD %</label>
+              <Input
+                type="number"
+                min="0.001"
+                max="100"
+                step="0.001"
+                value={codPercentage}
+                onChange={(event) => {
+                  setTabDirty("invoice", true);
+                  setCodPercentage(Number(event.target.value) || 0);
+                }}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h4 className="text-sm font-semibold">Third-party parties</h4>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setTabDirty("invoice", true);
+                    setCodParties((current) => [
+                      ...current,
+                      { name: "", amount: 0, order: current.length },
+                    ]);
+                  }}
+                >
+                  <Plus className="mr-1.5 h-4 w-4" />
+                  Add Party
+                </Button>
+              </div>
+
+              {codParties.map((party, index) => (
+                <div key={party.id ?? `party-${index}`} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_160px_auto]">
+                  <Input
+                    placeholder="Party name"
+                    value={party.name}
+                    onChange={(event) => {
+                      setTabDirty("invoice", true);
+                      setCodParties((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, name: event.target.value } : item));
+                    }}
+                  />
+                  <Input
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="Amount"
+                    value={party.amount === 0 ? "" : party.amount}
+                    onChange={(event) => {
+                      setTabDirty("invoice", true);
+                      setCodParties((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, amount: Number(event.target.value) || 0 } : item));
+                    }}
+                  />
+                  <Button type="button" size="icon" variant="ghost" className="text-destructive" onClick={() => {
+                    setTabDirty("invoice", true);
+                    setCodParties((current) => current.filter((_, itemIndex) => itemIndex !== index));
+                  }}>
+                    <Trash className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+
+              {codParties.length === 0 && (
+                <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">
+                  Add at least one third-party party before saving COD.
+                </p>
+              )}
+            </div>
+
+            <div className="flex justify-between border-t pt-3 text-sm">
+              <span className="text-muted-foreground">Third-party total</span>
+              <span className="font-semibold">{formatCurrency(thirdPartyTotal, invoice.currency)}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">COD amount ({codPercentage}%)</span>
+              <span className="font-semibold">{formatCurrency(calculatedCodAmount, invoice.currency)}</span>
+            </div>
+          </section>
+        </>
       ) : (
         <div className="rounded-lg border border-dashed p-8 text-center">
           <h2 className="text-xl font-semibold">No invoice linked</h2>

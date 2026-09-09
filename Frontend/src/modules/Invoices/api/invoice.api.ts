@@ -169,6 +169,18 @@ export const invoiceApi = {
     return response.data.results.map(normalizeInvoiceLineItem);
   },
 
+  createLineItem: async (
+    invoiceNumber: string,
+    payload: { description: string; quantity: number; unit_price: number },
+  ): Promise<InvoiceLineItem> => {
+    const response = await API.post<InvoiceLineItemApi>("/invoice-line-items/", {
+      invoice: invoiceNumber,
+      ...payload,
+    });
+
+    return normalizeInvoiceLineItem(response.data);
+  },
+
   /* =========================================================
    * COD
    * ========================================================= */
@@ -253,10 +265,22 @@ export const invoiceApi = {
   getJobDocuments: async (
     jobId: string,
   ): Promise<{ documents: JobDocument[] }> => {
-    const response = await API.get<{
-      documents: JobDocument[];
-    }>(`/jobs/${jobId}/documents/`);
+    const jobsResponse = await API.get<
+      PaginatedResponse<{ id: number; job_id: string }>
+    >(
+      "/jobs/",
+      { params: { search: jobId, page_size: 1 } },
+    );
+    const job = jobsResponse.data.results.find((item) => item.job_id === jobId);
 
-    return response.data;
+    if (!job) {
+      throw new Error("Related job not found");
+    }
+
+    const response = await API.get<PaginatedResponse<JobDocument>>(
+      `/jobs/${job.id}/documents/`,
+    );
+
+    return { documents: response.data.results };
   },
 };

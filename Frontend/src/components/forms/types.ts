@@ -10,6 +10,7 @@ export interface FieldComponentProps {
   register: UseFormRegister<any>;
   options?: any[];
   loadingOptions?: boolean;
+  emptyOptionsMessage?: string;
 }
 
 export type FieldType =
@@ -64,6 +65,8 @@ export interface FormFieldConfig<TValues extends FieldValues = FieldValues> {
   placeholder?: string;
 
   helperText?: string;
+
+  emptyOptionsMessage?: string | ((values: Record<string, unknown>) => string | undefined);
 
   validation?: FieldValidation;
 

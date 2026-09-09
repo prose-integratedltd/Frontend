@@ -51,7 +51,11 @@ export default function NotificationProvider({ children }: Props) {
        * the initial API hydration is running can still
        * reach Redux.
        */
-      NotificationSocket.connect(dispatch);
+      void NotificationSocket.connect(dispatch).catch((error) => {
+        if (!cancelled) {
+          console.error("Unable to connect to notification websocket:", error);
+        }
+      });
 
       if (cancelled) {
         return;

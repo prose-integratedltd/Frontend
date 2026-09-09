@@ -45,7 +45,7 @@ export const jobApi = {
     await API.delete(`/jobs/${jobId}/`);
   },
 
-  options: async (params?: { client?: number; invoice?: number | null }) => {
+  options: async (params?: { client?: number; invoice_isnull?: boolean }) => {
   const { data } = await API.get<PaginatedResponse<JobListItem>>("/jobs/", {
     params,
   });

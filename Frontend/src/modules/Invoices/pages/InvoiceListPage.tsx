@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -7,13 +7,9 @@ import { useServerTable } from "@/hooks/useServerTable";
 import { createInvoiceColumns } from "@/modules/Invoices/features/invoice.columns";
 import type { InvoiceListItem } from "@/modules/Invoices/types";
 import { invoiceApi } from "../api";
-import { InvoiceDetailSheet } from "./InvoiceDetailSheet";
 
 export default function InvoiceListPage() {
   const navigate = useNavigate();
-
-  const [selectedInvoice, setSelectedInvoice] =
-    useState<InvoiceListItem | null>(null);
 
   const {
     data,
@@ -44,9 +40,9 @@ export default function InvoiceListPage() {
   const columns = useMemo(
     () =>
       createInvoiceColumns({
-        onView: (invoice) => setSelectedInvoice(invoice),
+        onView: (invoice) => navigate(`/invoices/${invoice.invoice_number}`),
       }),
-    [],
+    [navigate],
   );
 
   const renderActions = () => (
@@ -106,15 +102,6 @@ export default function InvoiceListPage() {
           </div>
         }
         actions={renderActions()}
-      />
-      <InvoiceDetailSheet
-        invoiceNumber={selectedInvoice?.invoice_number ?? null}
-        open={selectedInvoice !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setSelectedInvoice(null);
-          }
-        }}
       />
     </div>
   );

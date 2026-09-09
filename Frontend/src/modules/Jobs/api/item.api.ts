@@ -25,13 +25,13 @@ export const itemApi = {
     payload: Partial<ItemCreatedPayLoad>,
   ): Promise<Item> => {
     const { data } = await API.patch(
-      `/jobs/${jobId}/itmes/${itemId}/`,
+      `/jobs/${jobId}/items/${itemId}/`,
       payload,
     );
     return data;
   },
 
   delete: async (jobId: number | string, itemId: number): Promise<void> => {
-    await API.delete(`/jobs/${jobId}/itmes/${itemId}`);
+    await API.delete(`/jobs/${jobId}/items/${itemId}/`);
   },
 };

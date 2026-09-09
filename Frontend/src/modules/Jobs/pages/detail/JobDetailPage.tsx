@@ -1,5 +1,5 @@
 // src/features/jobs/detail/JobDetailPage.tsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useBlocker } from "react-router-dom";
 
@@ -53,6 +53,15 @@ function JobDetailPageInner({ jobId }: { jobId: string }) {
   const dirtyTabNames = Object.entries(dirtyTabs)
     .filter(([, dirty]) => dirty)
     .map(([key]) => TAB_LABELS[key] ?? key);
+  const tabEntries = Object.entries(TAB_LABELS).filter(
+    ([key]) => key !== "invoice" || job?.status === "completed",
+  );
+
+  useEffect(() => {
+    if (!tabEntries.some(([key]) => key === activeTab)) {
+      setActiveTab(tabEntries[0]?.[0] ?? "overview");
+    }
+  }, [activeTab, tabEntries]);
 
   if (isLoading || !job) {
     return (
@@ -62,11 +71,12 @@ function JobDetailPageInner({ jobId }: { jobId: string }) {
       </div>
     );
   }
+
   return (
     <div className="container mx-auto py-6">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="mx-auto flex w-fit">
-          {Object.entries(TAB_LABELS).map(([key, label]) => (
+          {tabEntries.map(([key, label]) => (
             <TabsTrigger key={key} value={key}>
               {label}
               {dirtyTabs[key] && (
@@ -96,9 +106,11 @@ function JobDetailPageInner({ jobId }: { jobId: string }) {
         <TabsContent value="locations">
           <LocationsTab jobId={jobId} />
         </TabsContent>
-        <TabsContent value="invoice">
-          <InvoiceTab job={job} />
-        </TabsContent>
+        {job.status === "completed" && (
+          <TabsContent value="invoice">
+            <InvoiceTab job={job} />
+          </TabsContent>
+        )}
       </Tabs>
 
       <AlertDialog open={blocker.state === "blocked"}>

@@ -68,10 +68,10 @@ export default function InvoiceEditPage() {
         <Button
           variant="ghost"
           className="w-fit px-0"
-          onClick={() => navigate(`/invoices/${invoiceNumber}`)}
+          onClick={() => navigate(`/invoices/`)}
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to invoice
+          Back to invoices
         </Button>
 
         <div>

@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useBlocker, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
   CheckCircle2,
   Download,
-  Edit2,
   FileText,
   Paperclip,
   Plus,
@@ -15,6 +14,7 @@ import {
   Trash,
   Trash2,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,26 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { DynamicForm } from "@/components/forms/DynamicForm";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   Table,
   TableBody,
@@ -38,6 +57,11 @@ import {
 import { formatCurrency } from "@/utils/formatters";
 import { invoiceApi } from "@/modules/Invoices/api";
 import type { InvoiceCODParty, InvoiceStatus, SaveCODPayload } from "@/modules/Invoices/types";
+import { DirtyProvider, useDirtyRegistry } from "@/hooks/dirty-registry";
+import { createInvoiceFormConfig } from "@/modules/Invoices/forms/invoiceFormConfig";
+import { jobApi } from "@/modules/Jobs/api";
+import { jobDocumentApi } from "@/modules/Jobs/api/jobDocument.api";
+import { DOCUMENT_TYPES, type DocumentType } from "@/modules/Jobs/types/document.types";
 
 const statusStyles: Record<InvoiceStatus, string> = {
   draft: "bg-status-draft-bg text-status-draft",
@@ -49,11 +73,43 @@ const statusStyles: Record<InvoiceStatus, string> = {
 };
 
 export default function InvoiceDetailPage() {
+  return (
+    <DirtyProvider>
+      <InvoiceDetailPageContent />
+    </DirtyProvider>
+  );
+}
+
+function InvoiceDetailPageContent() {
   const navigate = useNavigate();
   const { invoiceNumber } = useParams<{ invoiceNumber: string }>();
   const queryClient = useQueryClient();
+  const { isAnyDirty, dirtyTabs, setTabDirty } = useDirtyRegistry();
+  const [activeTab, setActiveTab] = useState("overview");
   const [codPercentage, setCodPercentage] = useState<number>(7);
   const [codParties, setCodParties] = useState<InvoiceCODParty[]>([]);
+  const [lineItemFormOpen, setLineItemFormOpen] = useState(false);
+  const [documentDialogOpen, setDocumentDialogOpen] = useState(false);
+  const [lineItemDraft, setLineItemDraft] = useState({ description: "", quantity: 1, unit_price: 0 });
+  const [partyDraftOpen, setPartyDraftOpen] = useState(false);
+  const [partyDraft, setPartyDraft] = useState({ name: "", amount: 0 });
+  const [documentDraft, setDocumentDraft] = useState<{ file: File | null; title: string; document_type: DocumentType }>({
+    file: null,
+    title: "",
+    document_type: "other",
+  });
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      isAnyDirty && currentLocation.pathname !== nextLocation.pathname,
+  );
+
+  useEffect(
+    () => () => {
+      setTabDirty("invoice-overview", false);
+      setTabDirty("invoice-cod", false);
+    },
+    [setTabDirty],
+  );
 
   const { data: invoice, isLoading: invoiceLoading, isError: invoiceError } = useQuery({
     queryKey: ["invoices", invoiceNumber],
@@ -102,20 +158,31 @@ export default function InvoiceDetailPage() {
 
   useEffect(() => {
     if (!cod) {
-      setCodPercentage(7);
-      setCodParties([]);
+      setCodPercentage((current) => (current === 7 ? current : 7));
+      setCodParties((current) => (current.length === 0 ? current : []));
       return;
     }
 
-    setCodPercentage(Number(cod.percentage) || 0);
-    setCodParties(
-      codPartiesData.map((party, index) => ({
-        ...party,
-        amount: Number(party.amount) || 0,
-        order: party.order ?? index,
-      })),
+    if (codPartiesLoading) {
+      return;
+    }
+
+    const nextPercentage = Number(cod.percentage) || 0;
+    const nextParties = codPartiesData.map((party, index) => ({
+      ...party,
+      amount: Number(party.amount) || 0,
+      order: party.order ?? index,
+    }));
+
+    setCodPercentage((current) =>
+      current === nextPercentage ? current : nextPercentage,
     );
-  }, [cod, codPartiesData]);
+    setCodParties((current) =>
+      JSON.stringify(current) === JSON.stringify(nextParties)
+        ? current
+        : nextParties,
+    );
+  }, [cod, codPartiesData, codPartiesLoading]);
 
   const submitMutation = useMutation({
     mutationFn: async () => {
@@ -155,7 +222,7 @@ export default function InvoiceDetailPage() {
       if (!invoiceNumber) throw new Error("Invoice number is required");
       return invoiceApi.saveCOD(invoiceNumber, payload);
     },
-    onSuccess: async () => {
+    onSuccess: async (_savedInvoice, payload) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["invoices", invoiceNumber] }),
         queryClient.invalidateQueries({ queryKey: ["invoice-line-items", invoiceNumber] }),
@@ -163,7 +230,61 @@ export default function InvoiceDetailPage() {
         queryClient.invalidateQueries({ queryKey: ["invoice-cod-parties", invoiceNumber] }),
         queryClient.invalidateQueries({ queryKey: ["invoices-list"] }),
       ]);
+      setCodPercentage(payload.percentage);
+      setCodParties(
+        payload.parties.map((party, index) => ({
+          ...party,
+          order: party.order ?? index,
+        })),
+      );
+      setTabDirty("invoice-cod", false);
     },
+    onError: (error: any) => {
+      const data = error?.response?.data;
+      const message = data?.parties ?? data?.percentage ?? data?.detail ?? "Unable to save COD setup.";
+      toast.error(Array.isArray(message) ? message.join(", ") : String(message));
+    },
+  });
+
+  const createLineItemMutation = useMutation({
+    mutationFn: () => {
+      if (!invoiceNumber) throw new Error("Invoice number is required");
+      return invoiceApi.createLineItem(invoiceNumber, lineItemDraft);
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["invoice-line-items", invoiceNumber] }),
+        queryClient.invalidateQueries({ queryKey: ["invoices", invoiceNumber] }),
+      ]);
+      setLineItemFormOpen(false);
+      setLineItemDraft({ description: "", quantity: 1, unit_price: 0 });
+      toast.success("Line item added.");
+    },
+  });
+
+  const uploadDocumentMutation = useMutation({
+    mutationFn: async () => {
+      if (!invoice?.job_id || !documentDraft.file) {
+        throw new Error("A job and document are required");
+      }
+
+      const jobs = await jobApi.list({ search: invoice.job_id, page_size: 1 });
+      const job = jobs.results[0];
+      if (!job) throw new Error("The related job could not be found");
+
+      return jobDocumentApi.upload(job.id, {
+        file: documentDraft.file,
+        title: documentDraft.title,
+        document_type: documentDraft.document_type,
+      });
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["job-documents", invoice?.job_id] });
+      setDocumentDialogOpen(false);
+      setDocumentDraft({ file: null, title: "", document_type: "other" });
+      toast.success("Document uploaded.");
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "Unable to upload document."),
   });
 
   const thirdPartyTotal = useMemo(
@@ -174,15 +295,60 @@ export default function InvoiceDetailPage() {
   const calculatedCodAmount = (thirdPartyTotal * (codPercentage || 0)) / 100;
   const calculatedTotal = thirdPartyTotal + calculatedCodAmount;
 
+  const overviewConfig = useMemo(() => {
+    const baseConfig = createInvoiceFormConfig();
+
+    return {
+      ...baseConfig,
+      title: "Invoice details",
+      description: "Update the invoice metadata and billing information.",
+      submitLabel: "Save changes",
+      fields: baseConfig.fields.filter(
+        (field) => field.name !== "job" && field.name !== "job_type",
+      ),
+    };
+  }, []);
+
+  const overviewInitialData = useMemo(
+    () => ({
+      client: invoice?.client ?? "",
+      po_number: invoice?.po_number ?? "",
+      description: invoice?.description ?? "",
+      status: invoice?.status ?? "draft",
+      amount: invoice?.amount ?? 0,
+      currency: invoice?.currency ?? "NGN",
+      due_date: invoice?.due_date ?? "",
+    }),
+    [invoice],
+  );
+
   const handleAddParty = () => {
-    setCodParties((current) => [...current, { name: "", amount: 0, order: current.length }]);
+    setPartyDraftOpen(true);
+    setPartyDraft({ name: "", amount: 0 });
+  };
+
+  const handleConfirmParty = () => {
+    if (!partyDraft.name.trim() || partyDraft.amount <= 0) {
+      toast.error("Enter a party name and a positive amount.");
+      return;
+    }
+
+    setTabDirty("invoice-cod", true);
+    setCodParties((current) => [
+      ...current,
+      { ...partyDraft, order: current.length },
+    ]);
+    setPartyDraftOpen(false);
+    setPartyDraft({ name: "", amount: 0 });
   };
 
   const handleRemoveParty = (index: number) => {
+    setTabDirty("invoice-cod", true);
     setCodParties((current) => current.filter((_, partyIndex) => partyIndex !== index));
   };
 
   const handlePartyChange = (index: number, field: "name" | "amount", value: string | number) => {
+    setTabDirty("invoice-cod", true);
     setCodParties((current) =>
       current.map((party, partyIndex) =>
         partyIndex === index
@@ -196,6 +362,14 @@ export default function InvoiceDetailPage() {
   };
 
   const handleSaveCOD = () => {
+    if (
+      codParties.length === 0 ||
+      codParties.some((party) => !party.name.trim() || Number(party.amount) <= 0)
+    ) {
+      toast.error("Add a name and positive amount for every third-party party.");
+      return;
+    }
+
     const payload: SaveCODPayload = {
       percentage: codPercentage,
       parties: codParties.map((party, index) => ({
@@ -207,6 +381,11 @@ export default function InvoiceDetailPage() {
     };
 
     saveCodMutation.mutate(payload);
+  };
+
+  const handleCodPercentageChange = (value: number) => {
+    setTabDirty("invoice-cod", true);
+    setCodPercentage(value);
   };
 
   const isLoading = invoiceLoading || lineItemsLoading || codLoading || (Boolean(cod) && codPartiesLoading);
@@ -266,13 +445,6 @@ export default function InvoiceDetailPage() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {invoice.status !== "paid" && (
-              <Button size="sm" variant="outline" onClick={() => navigate(`/invoices/${invoice.invoice_number}/edit`)}>
-                <Edit2 className="mr-2 h-4 w-4" />
-                Edit
-              </Button>
-            )}
-
             {invoice.status === "draft" && (
               <Button size="sm" variant="destructive" disabled={deleteMutation.isPending} onClick={() => {
                 if (confirm("Are you sure you want to delete this draft invoice?")) {
@@ -302,7 +474,7 @@ export default function InvoiceDetailPage() {
         )}
       </div>
 
-      <Tabs defaultValue="overview" className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="overview" className="flex items-center gap-1.5">
             <FileText className="h-4 w-4" />
@@ -319,23 +491,64 @@ export default function InvoiceDetailPage() {
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4 pt-4">
-          <div className="grid grid-cols-2 gap-4 rounded-lg border bg-muted/30 p-4">
-            <div>
-              <p className="text-xs text-muted-foreground">Subtotal</p>
-              <p className="text-sm font-medium">{formatCurrency(invoice.subtotal, invoice.currency)}</p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">VAT ({Number(invoice.vat_rate) * 100}%)</p>
-              <p className="text-sm font-medium">{formatCurrency(invoice.vat_amount, invoice.currency)}</p>
-            </div>
-            <div className="col-span-2 mt-1 border-t pt-2">
-              <p className="text-xs text-muted-foreground">Total Amount</p>
-              <p className="text-lg font-bold">{formatCurrency(invoice.amount, invoice.currency)}</p>
-            </div>
-          </div>
+          <DynamicForm
+            config={overviewConfig}
+            initialData={overviewInitialData}
+            submitEndpoint={`/invoices/${invoice.invoice_number}/`}
+            submitMethod="PATCH"
+            queryKey={["invoices", invoice.invoice_number]}
+            onDirtyChange={(dirty) => setTabDirty("invoice-overview", dirty)}
+            hideSubmitWhenClean
+          />
 
           <div className="space-y-2">
-            <h4 className="text-sm font-semibold">Line Items</h4>
+            <div className="flex items-center justify-between">
+              <h4 className="text-sm font-semibold">Line Items</h4>
+              <Button size="sm" variant="outline" onClick={() => setLineItemFormOpen((open) => !open)}>
+                <Plus className="mr-1.5 h-4 w-4" />
+                {lineItemFormOpen ? "Close" : "Add line item"}
+              </Button>
+            </div>
+            {lineItemFormOpen && (
+              <div className="grid gap-3 rounded-md border bg-muted/20 p-3 sm:grid-cols-[minmax(0,2fr)_120px_160px_auto] sm:items-end">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-muted-foreground">Description</label>
+                  <Input
+                    placeholder="Description"
+                    value={lineItemDraft.description}
+                    onChange={(event) => setLineItemDraft((current) => ({ ...current, description: event.target.value }))}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-muted-foreground">Quantity</label>
+                  <Input
+                    type="number"
+                    min="1"
+                    value={lineItemDraft.quantity}
+                    onChange={(event) => setLineItemDraft((current) => ({ ...current, quantity: Number(event.target.value) || 1 }))}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-muted-foreground">Amount</label>
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={lineItemDraft.unit_price}
+                    onChange={(event) => setLineItemDraft((current) => ({ ...current, unit_price: Number(event.target.value) || 0 }))}
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    onClick={() => createLineItemMutation.mutate()}
+                    disabled={createLineItemMutation.isPending || !lineItemDraft.description.trim()}
+                  >
+                    {createLineItemMutation.isPending ? "Adding..." : "Add"}
+                  </Button>
+                  <Button variant="ghost" onClick={() => setLineItemFormOpen(false)}>Cancel</Button>
+                </div>
+              </div>
+            )}
             <div className="overflow-hidden rounded-md border">
               <Table>
                 <TableHeader>
@@ -393,7 +606,17 @@ export default function InvoiceDetailPage() {
               <h4 className="text-sm font-semibold">Commission on Disbursement</h4>
               <p className="text-xs text-muted-foreground">Configure third-party agency charges and COD commission percentage.</p>
             </div>
-            <Button size="sm" onClick={handleSaveCOD} disabled={saveCodMutation.isPending}>
+            <Button
+              size="sm"
+              onClick={handleSaveCOD}
+              disabled={
+                saveCodMutation.isPending ||
+                codParties.length === 0 ||
+                codParties.some(
+                  (party) => !party.name.trim() || Number(party.amount) <= 0,
+                )
+              }
+            >
               <Save className="mr-2 h-4 w-4" />
               {saveCodMutation.isPending ? "Saving..." : "Save & Sync"}
             </Button>
@@ -407,7 +630,9 @@ export default function InvoiceDetailPage() {
                   type="number"
                   step="0.001"
                   value={codPercentage}
-                  onChange={(event) => setCodPercentage(Number(event.target.value) || 0)}
+                  onChange={(event) =>
+                    handleCodPercentageChange(Number(event.target.value) || 0)
+                  }
                   className="bg-background"
                 />
                 <span className="text-sm font-semibold">%</span>
@@ -425,6 +650,33 @@ export default function InvoiceDetailPage() {
             </div>
 
             <div className="space-y-2">
+              {partyDraftOpen && (
+                <div className="grid gap-2 rounded-md border border-dashed bg-muted/20 p-2 sm:grid-cols-[minmax(0,1fr)_160px_auto] sm:items-center">
+                  <Input
+                    placeholder="Party name"
+                    value={partyDraft.name}
+                    onChange={(event) => setPartyDraft((current) => ({ ...current, name: event.target.value }))}
+                  />
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="Amount"
+                    value={partyDraft.amount}
+                    onChange={(event) => setPartyDraft((current) => ({ ...current, amount: Number(event.target.value) || 0 }))}
+                  />
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      onClick={handleConfirmParty}
+                      disabled={!partyDraft.name.trim() || partyDraft.amount <= 0}
+                    >
+                      Add
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => setPartyDraftOpen(false)}>Cancel</Button>
+                  </div>
+                </div>
+              )}
               {codParties.map((party, index) => (
                 <div key={party.id ?? `new-party-${index}`} className="flex items-center gap-2 rounded-md border bg-background p-2">
                   <Input
@@ -472,7 +724,18 @@ export default function InvoiceDetailPage() {
         </TabsContent>
 
         <TabsContent value="documents" className="space-y-4 pt-4">
-          <h4 className="text-sm font-semibold">Associated Job Documents</h4>
+          <div className="flex items-center justify-between">
+            <h4 className="text-sm font-semibold">Associated Job Documents</h4>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setDocumentDialogOpen(true)}
+              disabled={!invoice.job_id}
+            >
+              <Paperclip className="mr-1.5 h-4 w-4" />
+              Upload document
+            </Button>
+          </div>
           {jobDocsData?.documents && jobDocsData.documents.length > 0 ? (
             <div className="space-y-2">
               {jobDocsData.documents.map((doc) => (
@@ -497,6 +760,67 @@ export default function InvoiceDetailPage() {
           )}
         </TabsContent>
       </Tabs>
+
+      <Dialog open={documentDialogOpen} onOpenChange={setDocumentDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Upload job document</DialogTitle>
+            <DialogDescription>Attach a document to the related job.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <Input
+              type="file"
+              onChange={(event) => setDocumentDraft((current) => ({ ...current, file: event.target.files?.[0] ?? null }))}
+            />
+            <Input
+              placeholder="Document title"
+              value={documentDraft.title}
+              onChange={(event) => setDocumentDraft((current) => ({ ...current, title: event.target.value }))}
+            />
+            <select
+              className="h-9 w-full rounded-md border bg-background px-3 text-sm"
+              value={documentDraft.document_type}
+              onChange={(event) => setDocumentDraft((current) => ({ ...current, document_type: event.target.value as DocumentType }))}
+            >
+              {DOCUMENT_TYPES.map((type) => (
+                <option key={type.value} value={type.value}>{type.label}</option>
+              ))}
+            </select>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDocumentDialogOpen(false)}>Cancel</Button>
+            <Button onClick={() => uploadDocumentMutation.mutate()} disabled={uploadDocumentMutation.isPending || !documentDraft.file}>
+              {uploadDocumentMutation.isPending ? "Uploading..." : "Upload document"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={blocker.state === "blocked"}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>You have unsaved changes</AlertDialogTitle>
+            <AlertDialogDescription>
+              Unsaved changes in: {dirtyTabs["invoice-cod"] ? "COD Setup" : "invoice"}. Save or discard before leaving this page.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              onClick={() => blocker.state === "blocked" && blocker.reset()}
+            >
+              Stay on page
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setTabDirty("invoice-cod", false);
+                if (blocker.state === "blocked") blocker.proceed();
+              }}
+            >
+              Discard & leave
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

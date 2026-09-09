@@ -101,6 +101,10 @@ export function createInvoiceFormConfig(): FormConfig {
         type: "select",
         label: "Job",
         placeholder: "Jobs without invoices for the selected client",
+        emptyOptionsMessage: (values) =>
+          values.client
+            ? "No uninvoiced Job for the Selected Client."
+            : undefined,
         disabled: (values) => !values.client,
         dependencies: ["client"],
 
@@ -114,7 +118,7 @@ export function createInvoiceFormConfig(): FormConfig {
             queryFn: () =>
               jobApi.options({
                 client: clientId,
-                invoice: null,
+                invoice_isnull: true,
               }),
           });
 

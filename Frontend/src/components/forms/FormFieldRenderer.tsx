@@ -114,6 +114,11 @@ export function FormFieldRenderer({ field, layout = "vertical" }: Props) {
       register={register}
       options={options}
       loadingOptions={loadingOptions}
+      emptyOptionsMessage={
+        typeof field.emptyOptionsMessage === "function"
+          ? field.emptyOptionsMessage(values)
+          : field.emptyOptionsMessage
+      }
     />
   );
 

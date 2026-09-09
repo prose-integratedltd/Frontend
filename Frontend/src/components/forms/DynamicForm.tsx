@@ -158,6 +158,11 @@ export function DynamicForm({
           responseData.message ??
           responseData.error ??
           responseData.detail ??
+          (typeof responseData === "object"
+            ? Object.entries(responseData)
+                .map(([field, messages]) => `${field}: ${Array.isArray(messages) ? messages.join(", ") : messages}`)
+                .join("; ")
+            : undefined) ??
           (typeof responseData === "string" ? responseData : errorMessage);
       }
 
@@ -177,8 +182,10 @@ export function DynamicForm({
 
   const submitHandler = async (data: FormValues) => {
     if (externalOnSubmit) {
-      await externalOnSubmit(data);
+      const result = await externalOnSubmit(data);
+      if (result === null) return;
       reset(initialData as FormValues);
+      onSuccess?.(result);
       return;
     }
 
