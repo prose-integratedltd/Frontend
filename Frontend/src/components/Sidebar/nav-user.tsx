@@ -26,11 +26,14 @@ import { logout } from "@/features/auth/authThunks";
 import { toast } from "sonner";
 import { useEffect } from "react";
 import { ModeToggle } from "../mode-toggle";
+import { useNavigate } from "react-router-dom";
 
 export function NavUser({ user }: { user: User }) {
   const { isMobile } = useSidebar();
   const dispatch = useAppDispatch();
   const error = useAppSelector((state) => state.auth.error);
+
+  const navigate = useNavigate();
 
   const handleLogout = async () => {
     await dispatch(logout());
@@ -82,11 +85,17 @@ export function NavUser({ user }: { user: User }) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
+              <DropdownMenuItem  onClick={() => {
+                  navigate("/account");
+                }}>
                 <BadgeCheckIcon />
                 Account
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  navigate("/notifications");
+                }}
+              >
                 <BellIcon />
                 Notifications
               </DropdownMenuItem>

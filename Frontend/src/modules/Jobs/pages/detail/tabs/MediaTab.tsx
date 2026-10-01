@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Dropzone from "react-dropzone";
 import { UploadCloud, Pencil } from "lucide-react";
@@ -88,6 +88,35 @@ export function MediaTab({ jobId }: Props) {
     [uploadMutation],
   );
 
+  function VideoPreview({ item }: { item: JobMedia }) {
+    const videoRef = useRef<HTMLVideoElement>(null);
+
+    const handleMouseEnter = () => {
+      videoRef.current?.play();
+    };
+
+    const handleMouseLeave = () => {
+      if (videoRef.current) {
+        videoRef.current.pause();
+        videoRef.current.currentTime = 0;
+      }
+    };
+
+    return (
+      <video
+        ref={videoRef}
+        src={item.file}
+        poster={item.thumbnail ?? undefined}
+        className="h-full w-full object-cover"
+        muted
+        playsInline
+        preload="metadata"
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      />
+    );
+  }
+
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-medium">Media</h3>
@@ -134,18 +163,14 @@ export function MediaTab({ jobId }: Props) {
               key={item.id}
               className="group relative overflow-hidden rounded-lg border"
             >
-              {item.media_type === "image" ? (
+              {item.is_image ? (
                 <img
                   src={item.thumbnail ?? item.file}
                   alt={item.caption || "Job media"}
-                  className="h-32 w-full object-cover"
+                  className="h-full w-full object-cover"
                 />
               ) : (
-                <video
-                  src={item.file}
-                  className="h-32 w-full object-cover"
-                  muted
-                />
+                <VideoPreview key={item.id} item={item} />
               )}
 
               <div className="absolute inset-0 flex items-start justify-end gap-1 bg-black/0 p-1.5 opacity-0 transition-opacity group-hover:bg-black/30 group-hover:opacity-100">

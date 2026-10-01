@@ -5,6 +5,8 @@ export interface JobMedia {
   job: number;
   file: string;
   media_type: MediaType;
+  is_image: boolean;
+  is_video: boolean;
   caption: string;
   title: string | null;
   file_size: number | null;

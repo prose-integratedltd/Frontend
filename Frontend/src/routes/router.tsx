@@ -52,6 +52,8 @@ import ReportsDashboardPage from "@/modules/Reports/pages/ReportsDashboardPage";
 import ReportsBuilderPage from "@/modules/Reports/pages/ReportsBuilderPage";
 import ReportsTemplatesPage from "@/modules/Reports/pages/ReportsTemplatesPage";
 import ReportsScheduledPage from "@/modules/Reports/pages/ReportsScheduledPage";
+import Settings from "@/pages/Settings";
+import Account from "@/pages/Account";
 
 export const router = createBrowserRouter([
   {
@@ -87,6 +89,16 @@ export const router = createBrowserRouter([
             element: <DashboardPage />,
           },
           { path: "notifications", element: <NotificationsPage /> },
+          {
+            path: "account",
+            element: <Account />,
+            handle: { breadcrumb: "Account" },
+          },
+          {
+            path: "settings",
+            element: <Settings />,
+            handle: { breadcrumb: "Settings" },
+          },
 
           {
             path: "reports/dashboard",

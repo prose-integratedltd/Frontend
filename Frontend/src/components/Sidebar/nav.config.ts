@@ -294,7 +294,7 @@ export const data = {
       items: [
         {
           title: "Settings",
-          url: "/settings/",
+          url: "/settings",
           icon: Settings2Icon,
         },
       ],
