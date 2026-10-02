@@ -1,6 +1,6 @@
 // router.tsx
 
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import AppLayout from "@/layouts/AppLayout";
 import JobListPage from "@/modules/Jobs/pages/JobListPage";
 import JobDetailsPage from "@/modules/Jobs/pages/detail/JobDetailPage";
@@ -11,13 +11,14 @@ import ProtectedRoute from "./ProtectedRoutes";
 import ForgotPasswordPage from "@/pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/auth/ResetPasswordPage";
 import CreateJobPage from "@/modules/Jobs/pages/CreateJobPage";
-import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
 import InvoiceListPage from "@/modules/Invoices/pages/InvoiceListPage";
 import CreateInvoicePage from "@/modules/Invoices/pages/InvoiceCreatePage";
 import InvoiceSummaryPage from "@/modules/Invoices/pages/InvoiceSummaryPage";
 import InvoiceDetailPage from "@/modules/Invoices/pages/InvoiceDetailPage";
 import InvoiceEditPage from "@/modules/Invoices/pages/InvoiceEditPage";
+import InvoiceApprovalsPage from "@/modules/Invoices/pages/InvoiceApprovalsPage";
 import ClientListPage from "@/modules/Clients/pages/ClientListPage";
+import ClientSummaryPage from "@/modules/Clients/pages/ClientSummaryPage";
 import ClientDetailPage from "@/modules/Clients/pages/ClientDetailPage";
 import AssetListPage from "@/modules/Assets/pages/AssetListPage";
 import AssetDetailPage from "@/modules/Assets/pages/AssetDetailPage";
@@ -54,6 +55,17 @@ import ReportsTemplatesPage from "@/modules/Reports/pages/ReportsTemplatesPage";
 import ReportsScheduledPage from "@/modules/Reports/pages/ReportsScheduledPage";
 import Settings from "@/pages/Settings";
 import Account from "@/pages/Account";
+import PermissionProtectedRoute from "@/components/auth/ProtectedRoute";
+import { PERMISSIONS } from "@/constants/permissions";
+import type { PermissionCode } from "@/constants/permissions";
+import type { ReactNode } from "react";
+import HomePage from "./HomePage";
+
+const protectedPage = (permission: PermissionCode, page: ReactNode) => (
+  <PermissionProtectedRoute permission={permission}>
+    {page}
+  </PermissionProtectedRoute>
+);
 
 export const router = createBrowserRouter([
   {
@@ -86,9 +98,12 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
-            element: <DashboardPage />,
+            element: <HomePage />,
           },
-          { path: "notifications", element: <NotificationsPage /> },
+          {
+            path: "notifications",
+            element: <NotificationsPage />,
+          },
           {
             path: "account",
             element: <Account />,
@@ -102,49 +117,49 @@ export const router = createBrowserRouter([
 
           {
             path: "reports/dashboard",
-            element: <ReportsDashboardPage />,
+            element: protectedPage(PERMISSIONS.REPORT_DASHBOARD_VIEW, <ReportsDashboardPage />),
             handle: {
               breadcrumb: "Reports Dashboard",
             },
           },
           {
             path: "reports/summary",
-            element: <ReportsSummaryPage />,
+            element: protectedPage(PERMISSIONS.REPORTS_VIEW, <ReportsSummaryPage />),
             handle: {
               breadcrumb: "Reports Summary",
             },
           },
           {
             path: "reports/builder",
-            element: <ReportsBuilderPage />,
+            element: protectedPage(PERMISSIONS.REPORTS_CREATE, <ReportsBuilderPage />),
             handle: {
               breadcrumb: "Report Builder",
             },
           },
           {
             path: "reports/templates",
-            element: <ReportsTemplatesPage />,
+            element: protectedPage(PERMISSIONS.REPORT_TEMPLATE_VIEW, <ReportsTemplatesPage />),
             handle: {
               breadcrumb: "Report Templates",
             },
           },
           {
             path: "reports/scheduled",
-            element: <ReportsScheduledPage />,
+            element: protectedPage(PERMISSIONS.REPORT_SCHEDULE_VIEW, <ReportsScheduledPage />),
             handle: {
               breadcrumb: "Scheduled Reports",
             },
           },
           {
             path: "reports",
-            element: <ReportsListPage />,
+            element: protectedPage(PERMISSIONS.REPORTS_VIEW, <ReportsListPage />),
             handle: {
               breadcrumb: "Reports",
             },
           },
           {
             path: "reports/new",
-            element: <ReportsCreatePage />,
+            element: protectedPage(PERMISSIONS.REPORTS_CREATE, <ReportsCreatePage />),
             handle: {
               breadcrumb: "Create Report",
             },
@@ -152,8 +167,7 @@ export const router = createBrowserRouter([
 
           {
             path: "jobs",
-
-            element: <JobListPage />,
+            element: protectedPage(PERMISSIONS.JOBS_VIEW, <JobListPage />),
 
             handle: {
               breadcrumb: "Jobs",
@@ -163,7 +177,7 @@ export const router = createBrowserRouter([
           {
             path: "jobs/summary",
 
-            element: <JobSummaryPage />,
+            element: protectedPage(PERMISSIONS.JOBS_VIEW, <JobSummaryPage />),
 
             handle: {
               breadcrumb: "Jobs",
@@ -173,7 +187,7 @@ export const router = createBrowserRouter([
           {
             path: "jobs/:jobId",
 
-            element: <JobDetailsPage />,
+            element: protectedPage(PERMISSIONS.JOBS_VIEW, <JobDetailsPage />),
 
             handle: {
               breadcrumb: (match: any) => `Job ${match.params.jobId}`,
@@ -182,7 +196,7 @@ export const router = createBrowserRouter([
 
           {
             path: "jobs/new/:jobType",
-            element: <CreateJobPage />,
+            element: protectedPage(PERMISSIONS.JOBS_CREATE, <CreateJobPage />),
             handle: {
               breadcrumb: "New Job",
             },
@@ -190,7 +204,7 @@ export const router = createBrowserRouter([
 
           {
             path: "invoices",
-            element: <InvoiceListPage />,
+            element: protectedPage(PERMISSIONS.INVOICES_VIEW, <InvoiceListPage />),
             handle: {
               breadcrumb: "Invoices",
             },
@@ -198,28 +212,35 @@ export const router = createBrowserRouter([
 
           {
             path: "invoices/new",
-            element: <CreateInvoicePage />,
+            element: protectedPage(PERMISSIONS.INVOICES_CREATE, <CreateInvoicePage />),
             handle: {
               breadcrumb: "Create Invoice",
             },
           },
           {
             path: "invoices/summary",
-            element: <InvoiceSummaryPage />,
+            element: protectedPage(PERMISSIONS.INVOICES_VIEW, <InvoiceSummaryPage />),
             handle: {
               breadcrumb: "Invoice Summary",
             },
           },
           {
+            path: "invoices/approvals",
+            element: protectedPage(PERMISSIONS.INVOICES_VIEW, <InvoiceApprovalsPage />),
+            handle: {
+              breadcrumb: "Invoice Approvals",
+            },
+          },
+          {
             path: "invoices/:invoiceNumber",
-            element: <InvoiceDetailPage />,
+            element: protectedPage(PERMISSIONS.INVOICES_VIEW, <InvoiceDetailPage />),
             handle: {
               breadcrumb: (match: any) => `Invoice ${match.params.invoiceNumber}`,
             },
           },
           {
             path: "invoices/:invoiceNumber/edit",
-            element: <InvoiceEditPage />,
+            element: protectedPage(PERMISSIONS.INVOICES_EDIT, <InvoiceEditPage />),
             handle: {
               breadcrumb: "Edit Invoice",
             },
@@ -227,15 +248,32 @@ export const router = createBrowserRouter([
 
           {
             path: "clients",
-            element: <ClientListPage />,
+            element: protectedPage(PERMISSIONS.CLIENTS_VIEW, <ClientListPage />),
             handle: {
               breadcrumb: "Clients",
             },
           },
 
           {
+            path: "clients/summary",
+            element: protectedPage(PERMISSIONS.CLIENTS_VIEW, <ClientSummaryPage />),
+            handle: {
+              breadcrumb: "Client Summary",
+            },
+          },
+          {
+            path: "clients/new",
+            element: protectedPage(
+              PERMISSIONS.CLIENTS_CREATE,
+              <Navigate to="/clients" replace />,
+            ),
+            handle: {
+              breadcrumb: "Create Client",
+            },
+          },
+          {
             path: "clients/:clientId",
-            element: <ClientDetailPage />,
+            element: protectedPage(PERMISSIONS.CLIENTS_VIEW, <ClientDetailPage />),
             handle: {
               breadcrumb: (match: any) => `Client ${match.params.clientId}`,
             },
@@ -243,35 +281,35 @@ export const router = createBrowserRouter([
 
           {
             path: "assets",
-            element: <AssetListPage />,
+            element: protectedPage(PERMISSIONS.ASSETS_VIEW, <AssetListPage />),
             handle: {
               breadcrumb: "Assets",
             },
           },
           {
             path: "assets/new",
-            element: <AssetCreatePage />,
+            element: protectedPage(PERMISSIONS.ASSETS_CREATE, <AssetCreatePage />),
             handle: {
               breadcrumb: "Create Asset",
             },
           },
           {
             path: "assets/:assetId",
-            element: <AssetDetailPage />,
+            element: protectedPage(PERMISSIONS.ASSETS_VIEW, <AssetDetailPage />),
             handle: {
               breadcrumb: (match: any) => `Asset ${match.params.assetId}`,
             },
           },
           {
             path: "assets/:assetId/edit",
-            element: <AssetEditPage />,
+            element: protectedPage(PERMISSIONS.ASSETS_EDIT, <AssetEditPage />),
             handle: {
               breadcrumb: "Edit Asset",
             },
           },
           {
             path: "assets/summary/",
-            element: <AssetSummaryPage />,
+            element: protectedPage(PERMISSIONS.ASSETS_VIEW, <AssetSummaryPage />),
             handle: {
               breadcrumb: "Asset Summary & KPI",
             },
@@ -279,35 +317,35 @@ export const router = createBrowserRouter([
 
           {
             path: "tasks",
-            element: <TaskListPage />,
+            element: protectedPage(PERMISSIONS.TASKS_VIEW, <TaskListPage />),
             handle: {
               breadcrumb: "Tasks",
             },
           },
           {
             path: "tasks/summary",
-            element: <TaskSummaryPage />,
+            element: protectedPage(PERMISSIONS.TASKS_VIEW, <TaskSummaryPage />),
             handle: {
               breadcrumb: "Task Summary",
             },
           },
           {
             path: "tasks/new",
-            element: <TaskCreatePage />,
+            element: protectedPage(PERMISSIONS.TASKS_CREATE, <TaskCreatePage />),
             handle: {
               breadcrumb: "Create Task",
             },
           },
           {
             path: "tasks/:taskId",
-            element: <TaskDetailPage />,
+            element: protectedPage(PERMISSIONS.TASKS_VIEW, <TaskDetailPage />),
             handle: {
               breadcrumb: (match: any) => `Task ${match.params.taskId}`,
             },
           },
           {
             path: "tasks/:taskId/edit",
-            element: <TaskEditPage />,
+            element: protectedPage(PERMISSIONS.TASKS_EDIT, <TaskEditPage />),
             handle: {
               breadcrumb: "Edit Task",
             },
@@ -315,35 +353,35 @@ export const router = createBrowserRouter([
 
           {
             path: "tickets",
-            element: <TicketListPage />,
+            element: protectedPage(PERMISSIONS.TICKETS_VIEW, <TicketListPage />),
             handle: {
               breadcrumb: "Tickets",
             },
           },
           {
             path: "tickets/new",
-            element: <TicketCreatePage />,
+            element: protectedPage(PERMISSIONS.TICKETS_CREATE, <TicketCreatePage />),
             handle: {
               breadcrumb: "Create Ticket",
             },
           },
           {
             path: "tickets/:ticketId",
-            element: <TicketDetailPage />,
+            element: protectedPage(PERMISSIONS.TICKETS_VIEW, <TicketDetailPage />),
             handle: {
               breadcrumb: (match: any) => `Ticket ${match.params.ticketId}`,
             },
           },
           {
             path: "tickets/:ticketId/edit",
-            element: <TicketEditPage />,
+            element: protectedPage(PERMISSIONS.TICKETS_EDIT, <TicketEditPage />),
             handle: {
               breadcrumb: "Edit Ticket",
             },
           },
           {
             path: "tickets/summary",
-            element: <TicketSummaryPage />,
+            element: protectedPage(PERMISSIONS.TICKETS_VIEW, <TicketSummaryPage />),
             handle: {
               breadcrumb: "Ticket Summary",
             },
@@ -351,35 +389,35 @@ export const router = createBrowserRouter([
 
           {
             path: "rfqs",
-            element: <RFQListPage />,
+            element: protectedPage(PERMISSIONS.RFQS_VIEW, <RFQListPage />),
             handle: {
               breadcrumb: "RFQs",
             },
           },
           {
             path: "rfqs/new",
-            element: <RFQCreatePage />,
+            element: protectedPage(PERMISSIONS.RFQS_CREATE, <RFQCreatePage />),
             handle: {
               breadcrumb: "Create RFQ",
             },
           },
           {
             path: "rfqs/:rfqId",
-            element: <RFQDetailPage />,
+            element: protectedPage(PERMISSIONS.RFQS_VIEW, <RFQDetailPage />),
             handle: {
               breadcrumb: (match: any) => `RFQ ${match.params.rfqId}`,
             },
           },
           {
             path: "rfqs/:rfqId/edit",
-            element: <RFQEditPage />,
+            element: protectedPage(PERMISSIONS.RFQS_EDIT, <RFQEditPage />),
             handle: {
               breadcrumb: "Edit RFQ",
             },
           },
           {
             path: "rfqs/summary",
-            element: <RFQSummaryPage />,
+            element: protectedPage(PERMISSIONS.RFQS_VIEW, <RFQSummaryPage />),
             handle: {
               breadcrumb: "RFQ Summary",
             },
@@ -387,21 +425,21 @@ export const router = createBrowserRouter([
 
           {
             path: "warehouse",
-            element: <WarehouseListPage />,
+            element: protectedPage(PERMISSIONS.WAREHOUSE_VIEW, <WarehouseListPage />),
             handle: {
               breadcrumb: "Warehouse",
             },
           },
           {
             path: "warehouse/new",
-            element: <WarehouseCreatePage />,
+            element: protectedPage(PERMISSIONS.WAREHOUSE_CREATE, <WarehouseCreatePage />),
             handle: {
               breadcrumb: "Create Warehouse",
             },
           },
           {
             path: "warehouse/:warehouseId",
-            element: <WarehouseDetailPage />,
+            element: protectedPage(PERMISSIONS.WAREHOUSE_VIEW, <WarehouseDetailPage />),
             handle: {
               breadcrumb: (match: any) =>
                 `Warehouse ${match.params.warehouseId}`,
@@ -409,21 +447,11 @@ export const router = createBrowserRouter([
           },
           {
             path: "warehouse/:warehouseId/edit",
-            element: <WarehouseEditPage />,
+            element: protectedPage(PERMISSIONS.WAREHOUSE_EDIT, <WarehouseEditPage />),
             handle: {
               breadcrumb: "Edit Warehouse",
             },
           },
-
-          //   {
-          //     path: "jobs/:jobId/invoice",
-
-          //     element: <InvoicePage />,
-
-          //     handle: {
-          //       breadcrumb: "Invoice",
-          //     },
-          //   },
         ],
       },
     ],

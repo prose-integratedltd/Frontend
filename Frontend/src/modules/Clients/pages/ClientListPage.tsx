@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import { DataTable } from "@/components/data-table/DataTable";
 import { useServerTable } from "@/hooks/useServerTable";
 import { createClientColumns } from "@/modules/Clients/features/client.columns";
@@ -57,7 +59,9 @@ export default function ClientListPage() {
         <span className="hidden sm:inline">Refresh</span>
       </Button>
 
-      <ClientCreateDialog />
+      <Permission permission={PERMISSIONS.CLIENTS_CREATE}>
+        <ClientCreateDialog />
+      </Permission>
     </div>
   );
 

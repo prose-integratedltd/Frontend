@@ -1,4 +1,5 @@
 import { selectIsAuthenticated } from "@/features/auth/authSelectors";
+import Loader from "@/components/Loader";
 import NotificationProvider from "@/providers/NotificationProvider";
 import { useAppSelector } from "@/store/hooks";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
@@ -10,7 +11,7 @@ export default function ProtectedRoute() {
   const location = useLocation();
 
   if (!initialized) {
-    return null;
+    return <Loader isExiting={false} />;
   }
 
   if (!authenticated) {

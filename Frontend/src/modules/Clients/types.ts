@@ -21,6 +21,36 @@ export interface ClientSummaryMetrics {
   lastJobDate: string | null;
   overdueInvoices: number;
 }
+
+export interface ClientSummaryResponse {
+  clients: {
+    total: number;
+    active: number;
+    inactive: number;
+  };
+  jobs: {
+    total: number;
+    active: number;
+  } | null;
+  invoices: {
+    total: number;
+    pending: number;
+    overdue: number;
+    value_by_currency: Array<{
+      currency: string;
+      count: number;
+      total: number;
+    }>;
+  } | null;
+  recent_clients: Array<{
+    id: number;
+    client_name: string;
+    client_email: string;
+    is_active: boolean;
+    created_at: string;
+  }>;
+}
+
 export interface Client {
   id: number;
 

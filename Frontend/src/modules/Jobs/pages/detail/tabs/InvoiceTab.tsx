@@ -6,6 +6,8 @@ import { toast } from "sonner";
 
 import { DynamicForm } from "@/components/forms/DynamicForm";
 import { Button } from "@/components/ui/button";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import { Input } from "@/components/ui/input";
 import {
   AlertDialog,
@@ -330,6 +332,7 @@ export function InvoiceTab({ job }: { job: JobInvoiceData }) {
       {invoice ? (
         <>
           <InvoiceDetails invoice={invoice} lineItems={lineItems} cod={cod ?? null} codParties={codParties} />
+          <Permission permission={PERMISSIONS.INVOICES_EDIT}>
           <section className="space-y-4 rounded-lg border p-4">
             <div className="flex items-center justify-between">
               <div>
@@ -427,18 +430,24 @@ export function InvoiceTab({ job }: { job: JobInvoiceData }) {
               <span className="font-semibold">{formatCurrency(calculatedCodAmount, invoice.currency)}</span>
             </div>
           </section>
+          </Permission>
         </>
       ) : (
         <div className="rounded-lg border border-dashed p-8 text-center">
           <h2 className="text-xl font-semibold">No invoice linked</h2>
           <p className="mt-2 text-sm text-muted-foreground">Generate a new invoice or link an existing invoice to this job.</p>
           <div className="mt-5 flex justify-center gap-3">
-            <Button onClick={() => setGenerateOpen(true)}><FilePlus2 /> Generate invoice</Button>
-            <Button variant="outline" onClick={() => setLinkOpen(true)}><Link2 /> Link invoice</Button>
+            <Permission permission={PERMISSIONS.INVOICES_CREATE}>
+              <Button onClick={() => setGenerateOpen(true)}><FilePlus2 /> Generate invoice</Button>
+            </Permission>
+            <Permission permission={PERMISSIONS.JOBS_EDIT}>
+              <Button variant="outline" onClick={() => setLinkOpen(true)}><Link2 /> Link invoice</Button>
+            </Permission>
           </div>
         </div>
       )}
 
+      <Permission permission={PERMISSIONS.INVOICES_CREATE}>
       <Dialog open={generateOpen} onOpenChange={(open) => !open && closeDialog("generate")}>
         <DialogContent
           className="w-[min(92vw,64rem)] !max-w-none sm:scale-90"
@@ -487,7 +496,9 @@ export function InvoiceTab({ job }: { job: JobInvoiceData }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </Permission>
 
+      <Permission permission={PERMISSIONS.JOBS_EDIT}>
       <Dialog open={linkOpen} onOpenChange={(open) => !open && closeDialog("link")}>
         <DialogContent
           showCloseButton={false}
@@ -509,6 +520,7 @@ export function InvoiceTab({ job }: { job: JobInvoiceData }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </Permission>
 
       <AlertDialog open={closeRequest !== null} onOpenChange={(open) => !open && setCloseRequest(null)}>
         <AlertDialogContent>

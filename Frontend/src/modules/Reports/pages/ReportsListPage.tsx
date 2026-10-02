@@ -5,6 +5,8 @@ import { Plus, RefreshCw } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import { DataTable } from "@/components/data-table";
 import { useServerTable } from "@/hooks/useServerTable";
 import { reportsApi } from "../api";
@@ -91,14 +93,16 @@ export default function ReportsListPage() {
         id: "actions",
         header: "Actions",
         cell: ({ row }) => (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => deleteMutation.mutate(row.original.id)}
-            disabled={deleteMutation.isPending}
-          >
-            Delete
-          </Button>
+          <Permission permission={PERMISSIONS.REPORTS_DELETE}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => deleteMutation.mutate(row.original.id)}
+              disabled={deleteMutation.isPending}
+            >
+              Delete
+            </Button>
+          </Permission>
         ),
       },
     ],
@@ -117,10 +121,12 @@ export default function ReportsListPage() {
             <RefreshCw className="mr-2 h-4 w-4" />
             Refresh
           </Button>
-          <Button size="sm" onClick={() => navigate("/reports/new")}>
-            <Plus className="mr-2 h-4 w-4" />
-            New report
-          </Button>
+          <Permission permission={PERMISSIONS.REPORTS_CREATE}>
+            <Button size="sm" onClick={() => navigate("/reports/new")}>
+              <Plus className="mr-2 h-4 w-4" />
+              New report
+            </Button>
+          </Permission>
         </div>
       </div>
 

@@ -4,6 +4,8 @@ import { Plus, RefreshCw } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import { DeleteButton } from "@/components/DeleteButton";
 import { DataTable } from "@/components/data-table";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -115,14 +117,16 @@ export default function TaskListPage() {
         id: "actions",
         header: "",
         cell: ({ row }) => (
-          <DeleteButton
-            onDelete={() => deleteMutation.mutateAsync(row.original.id)}
-            title="Delete Task"
-            description={`Are you sure you want to delete the task "${row.original.title}"? This action cannot be undone.`}
-            itemLabel={`task "${row.original.title}"`}
-            size="icon"
-            className="h-8 w-8 p-0"
-          />
+          <Permission permission={PERMISSIONS.TASKS_DELETE}>
+            <DeleteButton
+              onDelete={() => deleteMutation.mutateAsync(row.original.id)}
+              title="Delete Task"
+              description={`Are you sure you want to delete the task "${row.original.title}"? This action cannot be undone.`}
+              itemLabel={`task "${row.original.title}"`}
+              size="icon"
+              className="h-8 w-8 p-0"
+            />
+          </Permission>
         ),
       },
     ],
@@ -145,10 +149,12 @@ export default function TaskListPage() {
             <RefreshCw className="mr-2 h-4 w-4" />
             Refresh
           </Button>
-          <Button size="sm" onClick={() => navigate("/tasks/new")}>
-            <Plus className="mr-2 h-4 w-4" />
-            New task
-          </Button>
+          <Permission permission={PERMISSIONS.TASKS_CREATE}>
+            <Button size="sm" onClick={() => navigate("/tasks/new")}>
+              <Plus className="mr-2 h-4 w-4" />
+              New task
+            </Button>
+          </Permission>
         </div>
       </div>
 

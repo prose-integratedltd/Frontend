@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { ArrowLeft } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,11 +16,12 @@ import { jobApi } from "@/modules/Jobs/api";
 export default function ClientDetailPage() {
   const navigate = useNavigate();
   const { clientId } = useParams<{ clientId: string }>();
+  const isValidClientId = Boolean(clientId && /^\d+$/.test(clientId));
 
   const { data: client, isLoading: clientLoading } = useQuery<ClientDetail>({
     queryKey: ["clients", clientId],
     queryFn: () => clientApi.retrieve(clientId!),
-    enabled: Boolean(clientId),
+    enabled: isValidClientId,
   });
 
   const { data: jobsData } = useQuery({
@@ -32,7 +33,7 @@ export default function ClientDetailPage() {
       });
       return response.results;
     },
-    enabled: Boolean(clientId),
+    enabled: isValidClientId,
   });
 
   const { data: invoicesData } = useQuery({
@@ -44,7 +45,7 @@ export default function ClientDetailPage() {
       });
       return response.results;
     },
-    enabled: Boolean(clientId),
+    enabled: isValidClientId,
   });
 
   const metrics = useMemo<ClientSummaryMetrics | null>(() => {
@@ -84,6 +85,10 @@ export default function ClientDetailPage() {
       overdueInvoices,
     };
   }, [client, jobsData, invoicesData]);
+
+  if (!isValidClientId) {
+    return <Navigate to="/clients" replace />;
+  }
 
   if (clientLoading || !client) {
     return (

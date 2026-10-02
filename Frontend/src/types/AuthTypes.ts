@@ -10,6 +10,7 @@ export interface User {
   roles: RoleType[];
   avatar?: string
   is_staff?:boolean
+  is_superuser?: boolean
 }
 export interface LoginCredentials {
   email: string;

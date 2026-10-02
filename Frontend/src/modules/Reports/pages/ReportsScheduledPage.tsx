@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarClock, Clock3, Plus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -56,14 +58,17 @@ export default function ReportsScheduledPage() {
             <RefreshCw className="mr-2 h-4 w-4" />
             Refresh
           </Button>
-          <Button size="sm" onClick={() => setShowForm((prev) => !prev)}>
-            <Plus className="mr-2 h-4 w-4" />
-            New schedule
-          </Button>
+          <Permission permission={PERMISSIONS.REPORT_SCHEDULE_CREATE}>
+            <Button size="sm" onClick={() => setShowForm((prev) => !prev)}>
+              <Plus className="mr-2 h-4 w-4" />
+              New schedule
+            </Button>
+          </Permission>
         </div>
       </div>
 
       {showForm && (
+        <Permission permission={PERMISSIONS.REPORT_SCHEDULE_CREATE}>
         <Card>
           <CardHeader>
             <CardTitle>Create schedule</CardTitle>
@@ -107,6 +112,7 @@ export default function ReportsScheduledPage() {
             </div>
           </CardContent>
         </Card>
+        </Permission>
       )}
 
       <Card>

@@ -19,6 +19,8 @@ import type { Asset } from "../types";
 import { DynamicForm } from "@/components/forms/DynamicForm";
 import { editAssetFormConfig } from "../forms/assets.config";
 import { AssetsAPI } from "../api";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 
 export default function AssetDetailPage() {
   const navigate = useNavigate();
@@ -93,19 +95,21 @@ export default function AssetDetailPage() {
         </div>
       </div>
 
-      <DynamicForm
-        config={editAssetFormConfig()}
-        initialData={initialData}
-        submitEndpoint={`/assets/${assetId}/`}
-        submitMethod="PATCH"
-        queryKey={["assets", assetId ?? ""]}
-        submitLabel="Save changes"
-        hideSubmitWhenClean={true}
-        onDirtyChange={handleDirtyChange}
-        onSuccess={() => {
-          if (assetId) setTabDirty(`asset-detail-${assetId}`, false);
-        }}
-      />
+      <Permission permission={PERMISSIONS.ASSETS_EDIT}>
+        <DynamicForm
+          config={editAssetFormConfig()}
+          initialData={initialData}
+          submitEndpoint={`/assets/${assetId}/`}
+          submitMethod="PATCH"
+          queryKey={["assets", assetId ?? ""]}
+          submitLabel="Save changes"
+          hideSubmitWhenClean={true}
+          onDirtyChange={handleDirtyChange}
+          onSuccess={() => {
+            if (assetId) setTabDirty(`asset-detail-${assetId}`, false);
+          }}
+        />
+      </Permission>
 
       <AlertDialog open={blocker.state === "blocked"}>
         <AlertDialogContent>

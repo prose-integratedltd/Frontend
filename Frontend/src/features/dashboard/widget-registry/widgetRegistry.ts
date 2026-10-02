@@ -1,4 +1,5 @@
 import type React from "react";
+import type { PermissionCode } from "@/constants/permissions";
 import type { DashboardResponse, RoleType } from "../types/dashboardContract";
 import { KPIGrid } from "../components/kpi/KPIGrid";
 import { RevenueTrendChart } from "../components/charts/RevenueTrendChart";
@@ -10,7 +11,7 @@ import { AuditActivityFeed } from "../components/feed/AuditActivityFeed";
 export interface WidgetDefinition {
   id: string;
   title: string;
-  requiredPermissions: string[];
+  requiredPermissions: PermissionCode[];
   allowedRoles?: RoleType[];
   gridSpan: {
     cols: 1 | 2 | 3 | 4 | 6 | 8 | 12;

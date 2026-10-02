@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { reportsApi } from "../api";
 import type { ReportTemplate } from "../types";
@@ -34,10 +36,12 @@ export default function ReportsTemplatesPage() {
           </div>
         </div>
 
-        <Button onClick={() => navigate("/reports/builder")}>
-          <Plus className="mr-2 h-4 w-4" />
-          New custom report
-        </Button>
+        <Permission permission={PERMISSIONS.REPORTS_CREATE}>
+          <Button onClick={() => navigate("/reports/builder")}>
+            <Plus className="mr-2 h-4 w-4" />
+            New custom report
+          </Button>
+        </Permission>
       </div>
 
       {isLoading ? (
@@ -85,10 +89,12 @@ export default function ReportsTemplatesPage() {
                   <span className="text-xs text-muted-foreground">
                     {template.is_public ? "Public" : "Private"}
                   </span>
-                  <Button variant="outline" size="sm" onClick={() => navigate("/reports/builder") }>
-                    <Sparkles className="mr-2 h-4 w-4" />
-                    Use template
-                  </Button>
+                  <Permission permission={PERMISSIONS.REPORTS_CREATE}>
+                    <Button variant="outline" size="sm" onClick={() => navigate("/reports/builder") }>
+                      <Sparkles className="mr-2 h-4 w-4" />
+                      Use template
+                    </Button>
+                  </Permission>
                 </div>
               </CardContent>
             </Card>

@@ -11,8 +11,15 @@ import {
 import { SidebarMenuButton } from "@/components/ui/sidebar";
 import Icons from "../ui/icons";
 import type { NavChild, NavItem } from "./types";
+import { usePermissions } from "@/hooks/usePermissions";
 
 function DropdownChild({ child }: { child: NavChild }) {
+  const { can } = usePermissions();
+
+  if (child.permission && !can(child.permission)) {
+    return null;
+  }
+
   if (child.children) {
     return (
       <DropdownMenuSub>

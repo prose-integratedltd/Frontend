@@ -10,6 +10,8 @@ import { DataTable } from "@/components/data-table/DataTable";
 import { DynamicForm } from "@/components/forms/DynamicForm";
 
 import { Button } from "@/components/ui/button";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import {
   Dialog,
   DialogContent,
@@ -159,46 +161,52 @@ export function ItemsTab({ jobId }: Props) {
 
           return (
             <div className="flex justify-end gap-1">
-              <Button
-                size="icon"
-                variant="ghost"
-                title={
-                  isPending
-                    ? "Save items before adding a location"
-                    : "Add delivery location"
-                }
-                disabled={isPending}
-                onClick={() => setLocationItemId(Number(row.original.id))}
-              >
-                <MapPin
-                  className={`h-4 w-4 ${
-                    isPending ? "text-muted-foreground/40" : ""
-                  }`}
-                />
-              </Button>
-
-              {row.original.pending ? (
+              <Permission permission={PERMISSIONS.JOB_LOCATION_CREATE}>
                 <Button
                   size="icon"
                   variant="ghost"
-                  onClick={() => {
-                    const index = Number(
-                      String(row.original.id).replace("pending-", ""),
-                    );
-                    setPendingItems((prev) =>
-                      prev.filter((_, i) => i !== index),
-                    );
-                  }}
-                >
-                  <Trash2 className="h-4 w-4 text-destructive" />
-                </Button>
-              ) : (
-                <DeleteButton
-                  onDelete={() =>
-                    deleteMutation.mutateAsync(Number(row.original.id))
+                  title={
+                    isPending
+                      ? "Save items before adding a location"
+                      : "Add delivery location"
                   }
-                  itemLabel={`"${row.original.description}`}
-                />
+                  disabled={isPending}
+                  onClick={() => setLocationItemId(Number(row.original.id))}
+                >
+                  <MapPin
+                    className={`h-4 w-4 ${
+                      isPending ? "text-muted-foreground/40" : ""
+                    }`}
+                  />
+                </Button>
+              </Permission>
+
+              {row.original.pending ? (
+                <Permission permission={PERMISSIONS.JOB_ITEM_CREATE}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => {
+                      const index = Number(
+                        String(row.original.id).replace("pending-", ""),
+                      );
+                      setPendingItems((prev) =>
+                        prev.filter((_, i) => i !== index),
+                      );
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
+                </Permission>
+              ) : (
+                <Permission permission={PERMISSIONS.JOB_ITEM_DELETE}>
+                  <DeleteButton
+                    onDelete={() =>
+                      deleteMutation.mutateAsync(Number(row.original.id))
+                    }
+                    itemLabel={`"${row.original.description}`}
+                  />
+                </Permission>
               )}
             </div>
           );
@@ -217,56 +225,62 @@ export function ItemsTab({ jobId }: Props) {
         emptyTitle="No items yet"
         emptyDescription="Add an item to get started."
         actions={
-          <Dialog open={addItemOpen} onOpenChange={setAddItemOpen}>
-            <DialogTrigger asChild>
-              <Button size="sm">
-                <Plus className="mr-2 h-4 w-4" />
-                Add Item
-              </Button>
-            </DialogTrigger>
+          <Permission permission={PERMISSIONS.JOB_ITEM_CREATE}>
+            <Dialog open={addItemOpen} onOpenChange={setAddItemOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add Item
+                </Button>
+              </DialogTrigger>
 
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Add Item</DialogTitle>
-              </DialogHeader>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Add Item</DialogTitle>
+                </DialogHeader>
 
-              <DynamicForm config={itemConfig} onSubmit={handleAddItem} />
-            </DialogContent>
-          </Dialog>
+                <DynamicForm config={itemConfig} onSubmit={handleAddItem} />
+              </DialogContent>
+            </Dialog>
+          </Permission>
         }
       />
 
       {pendingItems.length > 0 && (
-        <div className="sticky bottom-0 -mx-4 flex gap-2 border-t bg-background p-4">
-          <Button
-            onClick={() => saveMutation.mutate()}
-            disabled={saveMutation.isPending}
-          >
-            {saveMutation.isPending ? "Saving..." : "Save Changes"}
-          </Button>
+        <Permission permission={PERMISSIONS.JOB_ITEM_CREATE}>
+          <div className="sticky bottom-0 -mx-4 flex gap-2 border-t bg-background p-4">
+            <Button
+              onClick={() => saveMutation.mutate()}
+              disabled={saveMutation.isPending}
+            >
+              {saveMutation.isPending ? "Saving..." : "Save Changes"}
+            </Button>
 
-          <Button
-            variant="outline"
-            onClick={() => setPendingItems([])}
-            disabled={saveMutation.isPending}
-          >
-            Cancel
-          </Button>
-        </div>
+            <Button
+              variant="outline"
+              onClick={() => setPendingItems([])}
+              disabled={saveMutation.isPending}
+            >
+              Cancel
+            </Button>
+          </div>
+        </Permission>
       )}
 
       {/* Add Location Modal */}
-      <Dialog
-        open={locationItemId !== null}
-        onOpenChange={(open) => !open && setLocationItemId(null)}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add Delivery Location</DialogTitle>
-          </DialogHeader>
-          <DynamicForm config={locationConfig} onSubmit={handleAddLocation} />
-        </DialogContent>
-      </Dialog>
+      <Permission permission={PERMISSIONS.JOB_LOCATION_CREATE}>
+        <Dialog
+          open={locationItemId !== null}
+          onOpenChange={(open) => !open && setLocationItemId(null)}
+        >
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Add Delivery Location</DialogTitle>
+            </DialogHeader>
+            <DynamicForm config={locationConfig} onSubmit={handleAddLocation} />
+          </DialogContent>
+        </Dialog>
+      </Permission>
     </div>
   );
 }

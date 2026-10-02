@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye, Download, Plus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import { DataTable } from "@/components/data-table/DataTable";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useServerTable } from "@/hooks/useServerTable";
@@ -114,14 +116,16 @@ export default function RFQListPage() {
         header: "",
         cell: ({ row }) => (
           <>
-            <DeleteButton
-              onDelete={() => deleteMutation.mutateAsync(row.original.id)}
-              title="Delete RFQ"
-              description={`Are you sure you want to delete the RFQ "${row.original.title}"? This action cannot be undone.`}
-              itemLabel={`RFQ "${row.original.title}"`}
-              size="icon"
-              className="h-8 w-8 p-0"
-            />
+            <Permission permission={PERMISSIONS.RFQS_DELETE}>
+              <DeleteButton
+                onDelete={() => deleteMutation.mutateAsync(row.original.id)}
+                title="Delete RFQ"
+                description={`Are you sure you want to delete the RFQ "${row.original.title}"? This action cannot be undone.`}
+                itemLabel={`RFQ "${row.original.title}"`}
+                size="icon"
+                className="h-8 w-8 p-0"
+              />
+            </Permission>
             <Button
               variant="ghost"
               size="icon"
@@ -159,10 +163,12 @@ export default function RFQListPage() {
         <Download className="h-4 w-4" />
         <span className="hidden sm:inline">Export</span>
       </Button>
-      <Button size="sm" onClick={() => navigate("/rfqs/new")}>
-        <Plus className="mr-2 h-4 w-4" />
-        New RFQ
-      </Button>
+      <Permission permission={PERMISSIONS.RFQS_CREATE}>
+        <Button size="sm" onClick={() => navigate("/rfqs/new")}>
+          <Plus className="mr-2 h-4 w-4" />
+          New RFQ
+        </Button>
+      </Permission>
     </div>
   );
   return (

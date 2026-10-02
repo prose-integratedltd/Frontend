@@ -1,8 +1,8 @@
 import React, { useCallback } from "react";
 import { useAppSelector } from "@/store/hooks";
+import { usePermissions } from "@/hooks/usePermissions";
 import {
   selectDashboardFilters,
-  selectUserPermissions,
   selectUserRole,
 } from "../store/dashboardSelectors";
 
@@ -15,11 +15,12 @@ import { useDashboardQuery } from "@/hooks/useDashboardQuery";
 
 export const DashboardPage: React.FC = () => {
   const filters = useAppSelector(selectDashboardFilters);
-  const userPermissions = useAppSelector(selectUserPermissions);
+  const userId = useAppSelector((state) => state.auth.user?.id ?? "anonymous");
   const userRole = useAppSelector(selectUserRole);
+  const { hasAllPermissions } = usePermissions();
 
   const { data, isLoading, isFetching, isError, refetch } =
-    useDashboardQuery(filters);
+    useDashboardQuery(filters, userId);
 
   const lastUpdated = data?.meta?.generated_at;
 
@@ -74,9 +75,7 @@ export const DashboardPage: React.FC = () => {
           ) : (
             <div className="grid grid-cols-12 gap-3">
               {WIDGET_REGISTRY.map((widget) => {
-                const hasPermission = widget.requiredPermissions.every((p) =>
-                  userPermissions.includes(p),
-                );
+                const hasPermission = hasAllPermissions(widget.requiredPermissions);
                 const isRoleAllowed =
                   !widget.allowedRoles || widget.allowedRoles.includes(userRole[0]);
 

@@ -1,6 +1,8 @@
 import { type ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal, Eye, Edit, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -158,19 +160,23 @@ export const JobsTableColumns = (callbacks: {
             >
               <Eye className="h-4 w-4 text-muted-foreground" /> View Details
             </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => callbacks.onEdit(job)}
-              className="gap-2 cursor-pointer"
-            >
-              <Edit className="h-4 w-4 text-muted-foreground" /> Edit Job
-            </DropdownMenuItem>
+            <Permission permission={PERMISSIONS.JOBS_EDIT}>
+              <DropdownMenuItem
+                onClick={() => callbacks.onEdit(job)}
+                className="gap-2 cursor-pointer"
+              >
+                <Edit className="h-4 w-4 text-muted-foreground" /> Edit Job
+              </DropdownMenuItem>
+            </Permission>
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => callbacks.onDelete(job)}
-              className="gap-2 text-destructive focus:text-destructive cursor-pointer"
-            >
-              <Trash2 className="h-4 w-4" /> Delete Job
-            </DropdownMenuItem>
+            <Permission permission={PERMISSIONS.JOBS_DELETE}>
+              <DropdownMenuItem
+                onClick={() => callbacks.onDelete(job)}
+                className="gap-2 text-destructive focus:text-destructive cursor-pointer"
+              >
+                <Trash2 className="h-4 w-4" /> Delete Job
+              </DropdownMenuItem>
+            </Permission>
           </DropdownMenuContent>
         </DropdownMenu>
       );

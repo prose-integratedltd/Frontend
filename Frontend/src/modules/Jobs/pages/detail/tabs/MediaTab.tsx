@@ -5,6 +5,8 @@ import { UploadCloud, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -121,35 +123,37 @@ export function MediaTab({ jobId }: Props) {
     <div className="space-y-4">
       <h3 className="text-lg font-medium">Media</h3>
 
-      <Dropzone
-        onDrop={handleDrop}
-        accept={{ "image/*": [], "video/*": [] }}
-        multiple
-      >
-        {({ getRootProps, getInputProps, isDragActive }) => (
-          <div
-            {...getRootProps()}
-            className={`flex min-h-32 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
-              isDragActive
-                ? "border-primary bg-primary/5"
-                : "border-muted-foreground/25"
-            }`}
-          >
-            <input {...getInputProps()} />
-            <div className="space-y-2">
-              <UploadCloud className="mx-auto h-6 w-6 text-muted-foreground" />
-              <p className="text-sm font-medium">
-                {isDragActive
-                  ? "Drop files here..."
-                  : "Drag & drop images or video"}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                or click to browse
-              </p>
+      <Permission permission={PERMISSIONS.JOB_MEDIA_CREATE}>
+        <Dropzone
+          onDrop={handleDrop}
+          accept={{ "image/*": [], "video/*": [] }}
+          multiple
+        >
+          {({ getRootProps, getInputProps, isDragActive }) => (
+            <div
+              {...getRootProps()}
+              className={`flex min-h-32 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
+                isDragActive
+                  ? "border-primary bg-primary/5"
+                  : "border-muted-foreground/25"
+              }`}
+            >
+              <input {...getInputProps()} />
+              <div className="space-y-2">
+                <UploadCloud className="mx-auto h-6 w-6 text-muted-foreground" />
+                <p className="text-sm font-medium">
+                  {isDragActive
+                    ? "Drop files here..."
+                    : "Drag & drop images or video"}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  or click to browse
+                </p>
+              </div>
             </div>
-          </div>
-        )}
-      </Dropzone>
+          )}
+        </Dropzone>
+      </Permission>
 
       {isLoading ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -174,26 +178,30 @@ export function MediaTab({ jobId }: Props) {
               )}
 
               <div className="absolute inset-0 flex items-start justify-end gap-1 bg-black/0 p-1.5 opacity-0 transition-opacity group-hover:bg-black/30 group-hover:opacity-100">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button size="icon" variant="secondary" className="h-7 w-7">
-                      <Pencil className="h-3.5 w-3.5" />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-56">
-                    <CaptionEditor
-                      media={item}
-                      onSave={(caption) => {
-                        captionMutation.mutate({ id: item.id, caption });
-                      }}
-                    />
-                  </PopoverContent>
-                </Popover>
+                <Permission permission={PERMISSIONS.JOB_MEDIA_EDIT}>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button size="icon" variant="secondary" className="h-7 w-7">
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-56">
+                      <CaptionEditor
+                        media={item}
+                        onSave={(caption) => {
+                          captionMutation.mutate({ id: item.id, caption });
+                        }}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </Permission>
 
-                <DeleteButton
-                  onDelete={() => deleteMutation.mutateAsync(item.id)}
-                  itemLabel={`"${item.caption}"`}
-                />
+                <Permission permission={PERMISSIONS.JOB_MEDIA_DELETE}>
+                  <DeleteButton
+                    onDelete={() => deleteMutation.mutateAsync(item.id)}
+                    itemLabel={`"${item.caption}"`}
+                  />
+                </Permission>
               </div>
 
               {item.caption && (

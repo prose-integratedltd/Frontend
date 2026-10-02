@@ -16,8 +16,15 @@ import {
 import Icons from "../ui/icons";
 import type { NavChild, NavItem } from "./types";
 import { Link } from "react-router-dom";
+import { usePermissions } from "@/hooks/usePermissions";
 
 function NavSubItem({ child }: { child: NavChild }) {
+  const { can } = usePermissions();
+
+  if (child.permission && !can(child.permission)) {
+    return null;
+  }
+
   if (child.children) {
     return (
       <Collapsible className="group/collapsible">

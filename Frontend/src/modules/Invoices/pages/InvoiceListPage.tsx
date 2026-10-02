@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import { DataTable } from "@/components/data-table/DataTable";
 import { useServerTable } from "@/hooks/useServerTable";
 import { createInvoiceColumns } from "@/modules/Invoices/features/invoice.columns";
@@ -58,9 +60,11 @@ export default function InvoiceListPage() {
         <span className="hidden sm:inline">Refresh</span>
       </Button>
 
-      <Button size="sm" onClick={() => navigate("/invoices/new")}>
-        New invoice
-      </Button>
+      <Permission permission={PERMISSIONS.INVOICES_CREATE}>
+        <Button size="sm" onClick={() => navigate("/invoices/new")}>
+          New invoice
+        </Button>
+      </Permission>
     </div>
   );
 

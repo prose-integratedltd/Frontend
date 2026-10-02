@@ -12,6 +12,62 @@ export type InvoiceStatus =
   | "overdue"
   | "critical_overdue";
 
+export type InvoiceApprovalStatus =
+  | "not_started"
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "changes_requested";
+
+export type InvoiceApprovalStepStatus = "pending" | "waiting" | "approved" | "rejected";
+
+export interface InvoiceApprover {
+  id: number;
+  name: string;
+  email: string;
+}
+
+export interface InvoiceApprovalStep {
+  id: number;
+  workflow_version: number;
+  sequence: number;
+  approver: number;
+  approver_name: string;
+  status: InvoiceApprovalStepStatus;
+  assigned_by: number | null;
+  decided_by: number | null;
+  decided_by_name: string | null;
+  comment: string;
+  created_at: string;
+  decided_at: string | null;
+}
+
+export interface InvoiceApprovalEvent {
+  id: number;
+  step: number | null;
+  actor: number | null;
+  actor_name: string | null;
+  previous_approver: number | null;
+  previous_approver_name: string | null;
+  new_approver: number | null;
+  new_approver_name: string | null;
+  action: string;
+  comment: string;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface InvoiceApprovalWorkflow {
+  invoice_number: string;
+  approval_status: InvoiceApprovalStatus;
+  current_version: number;
+  steps: InvoiceApprovalStep[];
+  events: InvoiceApprovalEvent[];
+  can_configure?: boolean;
+  can_reassign?: boolean;
+  can_decide?: boolean;
+}
+
 export type InvoiceCurrency = "USD" | "NGN" | "EUR" | "GBP";
 
 /* =========================================================
@@ -27,6 +83,7 @@ export interface InvoiceApi {
   description: string;
 
   status: InvoiceStatus;
+  approval_status?: InvoiceApprovalStatus;
 
   created_at: string;
   submitted_at: string | null;
@@ -101,6 +158,7 @@ export interface Invoice {
   description: string;
 
   status: InvoiceStatus;
+  approval_status?: InvoiceApprovalStatus;
 
   created_at: string;
   submitted_at: string | null;

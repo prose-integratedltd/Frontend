@@ -2,6 +2,8 @@
 import { useEffect } from "react";
 
 import { DynamicForm } from "@/components/forms/DynamicForm";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import { JOB_CONFIG_MAP } from "@/modules/Jobs/forms/configs";
 import { useDirtyRegistry } from "../../../../../hooks/dirty-registry";
 import type { JobType } from "@/modules/Jobs/types";
@@ -29,15 +31,17 @@ export function OverviewTab({ jobId, job }: Props) {
   }
 
   return (
-    <DynamicForm
-      config={config}
-      initialData={job}
-      submitEndpoint={`/jobs/${jobId}/`}
-      submitMethod="PATCH"
-      queryKey={["jobs", jobId]}
-      onDirtyChange={(dirty) => setTabDirty("overview", dirty)}
-      submitLabel="Save Changes"
-      hideSubmitWhenClean
-    />
+    <Permission permission={PERMISSIONS.JOBS_EDIT}>
+      <DynamicForm
+        config={config}
+        initialData={job}
+        submitEndpoint={`/jobs/${jobId}/`}
+        submitMethod="PATCH"
+        queryKey={["jobs", jobId]}
+        onDirtyChange={(dirty) => setTabDirty("overview", dirty)}
+        submitLabel="Save Changes"
+        hideSubmitWhenClean
+      />
+    </Permission>
   );
 }

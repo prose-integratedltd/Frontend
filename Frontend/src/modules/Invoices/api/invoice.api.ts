@@ -17,6 +17,8 @@ import type {
   InvoiceListParams,
   InvoiceListItem,
   InvoiceSummaryResponse,
+  InvoiceApprovalWorkflow,
+  InvoiceApprover,
 } from "../types";
 
 import {
@@ -130,6 +132,74 @@ export const invoiceApi = {
     );
 
     return normalizeInvoice(response.data);
+  },
+
+  downloadPdf: async (invoiceNumber: string): Promise<Blob> => {
+    const response = await API.get<Blob>(
+      `/invoices/${invoiceNumber}/pdf/`,
+      { responseType: "blob" },
+    );
+    return response.data;
+  },
+
+  downloadExcel: async (invoiceNumber: string): Promise<Blob> => {
+    const response = await API.get<Blob>(
+      `/invoices/${invoiceNumber}/excel/`,
+      { responseType: "blob" },
+    );
+    return response.data;
+  },
+
+  approvalQueue: async (): Promise<Invoice[]> => {
+    const response = await API.get<InvoiceApi[]>("/invoices/approvals/");
+    return response.data.map(normalizeInvoice);
+  },
+
+  approvers: async (): Promise<InvoiceApprover[]> => {
+    const response = await API.get<InvoiceApprover[]>("/invoices/approvers/");
+    return response.data;
+  },
+
+  approvalWorkflow: async (invoiceNumber: string): Promise<InvoiceApprovalWorkflow> => {
+    const response = await API.get<InvoiceApprovalWorkflow>(
+      `/invoices/${invoiceNumber}/approval-workflow/`,
+    );
+    return response.data;
+  },
+
+  startApprovalWorkflow: async (
+    invoiceNumber: string,
+    approvers: number[],
+  ): Promise<InvoiceApprovalWorkflow> => {
+    const response = await API.post<InvoiceApprovalWorkflow>(
+      `/invoices/${invoiceNumber}/approval-workflow/`,
+      { approvers },
+    );
+    return response.data;
+  },
+
+  decideApproval: async (
+    invoiceNumber: string,
+    decision: "approve" | "reject",
+    comment: string,
+  ): Promise<InvoiceApprovalWorkflow> => {
+    const response = await API.post<InvoiceApprovalWorkflow>(
+      `/invoices/${invoiceNumber}/approval-decision/`,
+      { decision, comment },
+    );
+    return response.data;
+  },
+
+  reassignApproval: async (
+    invoiceNumber: string,
+    step: number,
+    approver: number,
+  ): Promise<InvoiceApprovalWorkflow> => {
+    const response = await API.post<InvoiceApprovalWorkflow>(
+      `/invoices/${invoiceNumber}/approval-reassign/`,
+      { step, approver },
+    );
+    return response.data;
   },
 
   /**

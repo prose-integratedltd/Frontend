@@ -1,6 +1,6 @@
 import { API } from "@/api";
 import type { PaginatedResponse } from "@/api/types";
-import type { Client } from "../types";
+import type { Client, ClientSummaryResponse } from "../types";
 
 export interface ClientFilters {
   search?: string;
@@ -14,6 +14,11 @@ export const clientApi = {
       params,
     });
 
+    return data;
+  },
+
+  summary: async (): Promise<ClientSummaryResponse> => {
+    const { data } = await API.get<ClientSummaryResponse>("/clients/summary/");
     return data;
   },
 

@@ -2,6 +2,8 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Plus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { API } from "@/api";
@@ -31,10 +33,12 @@ export default function WarehouseListPage() {
             <RefreshCw className="mr-2 h-4 w-4" />
             Refresh
           </Button>
-          <Button size="sm" onClick={() => navigate("/warehouse/new")}>
-            <Plus className="mr-2 h-4 w-4" />
-            New warehouse
-          </Button>
+          <Permission permission={PERMISSIONS.WAREHOUSE_CREATE}>
+            <Button size="sm" onClick={() => navigate("/warehouse/new")}>
+              <Plus className="mr-2 h-4 w-4" />
+              New warehouse
+            </Button>
+          </Permission>
         </div>
       </div>
 

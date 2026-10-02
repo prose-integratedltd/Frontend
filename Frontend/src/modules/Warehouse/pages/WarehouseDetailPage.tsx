@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { API } from "@/api";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 
 export default function WarehouseDetailPage() {
   const navigate = useNavigate();
@@ -41,9 +43,11 @@ export default function WarehouseDetailPage() {
           </h1>
           <p className="text-sm text-muted-foreground">Warehouse detail view.</p>
         </div>
-        <Button variant="outline" onClick={() => navigate(`/warehouse/${warehouseId}/edit`)}>
-          Edit warehouse
-        </Button>
+        <Permission permission={PERMISSIONS.WAREHOUSE_EDIT}>
+          <Button variant="outline" onClick={() => navigate(`/warehouse/${warehouseId}/edit`)}>
+            Edit warehouse
+          </Button>
+        </Permission>
       </div>
 
       <Card>

@@ -28,12 +28,12 @@ export function NavExpandableItem(props: {
   return <NavCollapsible {...props} />;
 }
 export function NavMain({ groups }: { groups: NavGroup[] }) {
-  const { hasPermission } = usePermissions();
+  const { can } = usePermissions();
   return (
     <div className="h-full flex flex-col justify-between py-2 overflow">
       {groups.map((group) => {
         const visibleItems = group.items.filter(
-          (item) => !item.permission || hasPermission(item.permission),
+          (item) => !item.permission || can(item.permission),
         );
 
         // Don't render empty groups

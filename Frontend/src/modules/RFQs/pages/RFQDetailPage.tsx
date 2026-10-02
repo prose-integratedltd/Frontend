@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { API } from "@/api";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 
 export default function RFQDetailPage() {
   const navigate = useNavigate();
@@ -41,9 +43,11 @@ export default function RFQDetailPage() {
           </h1>
           <p className="text-sm text-muted-foreground">RFQ detail view.</p>
         </div>
-        <Button variant="outline" onClick={() => navigate(`/rfqs/${rfqId}/edit`)}>
-          Edit RFQ
-        </Button>
+        <Permission permission={PERMISSIONS.RFQS_EDIT}>
+          <Button variant="outline" onClick={() => navigate(`/rfqs/${rfqId}/edit`)}>
+            Edit RFQ
+          </Button>
+        </Permission>
       </div>
 
       <Card>

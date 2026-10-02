@@ -104,13 +104,16 @@ export interface DashboardResponse {
     user_role: RoleType;
     user_permissions: string[];
   };
-  summary: {
-    active_jobs: KPIMetric;
-    revenue_mtd: KPIMetric;
-    completion_rate: KPIMetric;
-    uninvoiced_jobs: KPIMetric;
-    open_tickets: KPIMetric;
-  };
+  summary: Partial<
+    Record<
+      | "active_jobs"
+      | "revenue_mtd"
+      | "completion_rate"
+      | "uninvoiced_jobs"
+      | "open_tickets",
+      KPIMetric
+    >
+  >;
   charts: {
     revenue_trend: ChartTimeSeriesPoint[];
     department_workload: ChartWorkloadPoint[];

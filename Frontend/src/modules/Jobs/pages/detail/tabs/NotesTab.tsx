@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import { DynamicForm } from "@/components/forms/DynamicForm";
 import { noteConfig } from "@/modules/Jobs/forms/configs/note.config";
 import { DeleteButton } from "@/components/DeleteButton";
@@ -39,12 +41,14 @@ export function NotesTab({ jobId }: Props) {
     <div className="space-y-6">
       <div>
         <h3 className="text-lg font-medium mb-3">Add Note</h3>
-        <DynamicForm
-          config={noteConfig}
-          onSubmit={(data) =>
-            createMutation.mutateAsync(data as NoteCreatePayload)
-          }
-        />
+        <Permission permission={PERMISSIONS.JOB_NOTE_CREATE}>
+          <DynamicForm
+            config={noteConfig}
+            onSubmit={(data) =>
+              createMutation.mutateAsync(data as NoteCreatePayload)
+            }
+          />
+        </Permission>
       </div>
 
       <div className="space-y-3">
@@ -69,10 +73,12 @@ export function NotesTab({ jobId }: Props) {
                   {new Date(note.created_at).toLocaleString()}
                 </p>
               </div>
-              <DeleteButton
-                onDelete={() => deleteMutation.mutateAsync(note.id)}
-                itemLabel="this note"
-              />
+              <Permission permission={PERMISSIONS.JOB_NOTE_DELETE}>
+                <DeleteButton
+                  onDelete={() => deleteMutation.mutateAsync(note.id)}
+                  itemLabel="this note"
+                />
+              </Permission>
             </div>
           ))
         )}

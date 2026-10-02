@@ -5,6 +5,8 @@ import { FileText, Plus, Download } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import {
   Dialog,
   DialogContent,
@@ -83,24 +85,26 @@ export function DocumentsTab({ jobId }: Props) {
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-medium">Documents</h3>
 
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm" variant="outline">
-              <Plus className="mr-2 h-4 w-4" />
-              Upload Document
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Upload Document</DialogTitle>
-            </DialogHeader>
-            <DynamicForm
-              config={jobDocumentConfig}
-              onSubmit={handleSubmit}
-              isLoading={false}
-            />
-          </DialogContent>
-        </Dialog>
+        <Permission permission={PERMISSIONS.JOB_DOCUMENT_CREATE}>
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" variant="outline">
+                <Plus className="mr-2 h-4 w-4" />
+                Upload Document
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Upload Document</DialogTitle>
+              </DialogHeader>
+              <DynamicForm
+                config={jobDocumentConfig}
+                onSubmit={handleSubmit}
+                isLoading={false}
+              />
+            </DialogContent>
+          </Dialog>
+        </Permission>
       </div>
 
       {isLoading ? (
@@ -144,10 +148,12 @@ export function DocumentsTab({ jobId }: Props) {
                     <Download className="h-4 w-4" />
                   </a>
                 </Button>
-                <DeleteButton
-                  onDelete={() => deleteMutation.mutateAsync(doc.id)}
-                  itemLabel="this note"
-                />
+                <Permission permission={PERMISSIONS.JOB_DOCUMENT_DELETE}>
+                  <DeleteButton
+                    onDelete={() => deleteMutation.mutateAsync(doc.id)}
+                    itemLabel="this document"
+                  />
+                </Permission>
               </div>
             </div>
           ))}

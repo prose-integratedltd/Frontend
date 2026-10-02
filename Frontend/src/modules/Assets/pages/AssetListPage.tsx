@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { type ColumnDef } from "@tanstack/react-table";
 
 import { Button } from "@/components/ui/button";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import { DeleteButton } from "@/components/DeleteButton";
 import { DataTable } from "@/components/data-table";
 import { assetApi } from "../api";
@@ -147,14 +149,16 @@ export default function AssetListPage() {
         id: "actions",
         header: "",
         cell: ({ row }) => (
-          <DeleteButton
-            onDelete={() => deleteMutation.mutateAsync(row.original.id)}
-            title="Delete Asset"
-            description={`Are you sure you want to delete asset "${row.original.name}"? This action cannot be undone.`}
-            itemLabel={`asset "${row.original.name}"`}
-            size="icon"
-            className="h-8 w-8 p-0"
-          />
+          <Permission permission={PERMISSIONS.ASSETS_DELETE}>
+            <DeleteButton
+              onDelete={() => deleteMutation.mutateAsync(row.original.id)}
+              title="Delete Asset"
+              description={`Are you sure you want to delete asset "${row.original.name}"? This action cannot be undone.`}
+              itemLabel={`asset "${row.original.name}"`}
+              size="icon"
+              className="h-8 w-8 p-0"
+            />
+          </Permission>
         ),
       },
     ],
@@ -185,14 +189,16 @@ export default function AssetListPage() {
         <Download className="h-4 w-4" />
         <span className="hidden sm:inline">Export</span>
       </Button>
-      <Button
-        size="sm"
-        className="h-9 gap-1.5"
-        onClick={() => navigate("/assets/new/")}
-      >
-        <Plus className="h-4 w-4" />
-        Add Asset
-      </Button>
+      <Permission permission={PERMISSIONS.ASSETS_CREATE}>
+        <Button
+          size="sm"
+          className="h-9 gap-1.5"
+          onClick={() => navigate("/assets/new/")}
+        >
+          <Plus className="h-4 w-4" />
+          Add Asset
+        </Button>
+      </Permission>
     </div>
   );
 

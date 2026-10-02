@@ -5,6 +5,8 @@ import { Plus, Flag, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -114,25 +116,27 @@ export function TimeTab({ jobId }: Props) {
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-medium">Timeline</h3>
 
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm" variant="outline">
-              <Plus className="mr-2 h-4 w-4" />
-              Add Update
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Add Update</DialogTitle>
-            </DialogHeader>
-            <DynamicForm
-              config={updateLogConfig}
-              onSubmit={(data) =>
-                createMutation.mutateAsync(data as UpdateLogCreatePayload)
-              }
-            />
-          </DialogContent>
-        </Dialog>
+        <Permission permission={PERMISSIONS.JOB_UPDATE_CREATE}>
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" variant="outline">
+                <Plus className="mr-2 h-4 w-4" />
+                Add Update
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Add Update</DialogTitle>
+              </DialogHeader>
+              <DynamicForm
+                config={updateLogConfig}
+                onSubmit={(data) =>
+                  createMutation.mutateAsync(data as UpdateLogCreatePayload)
+                }
+              />
+            </DialogContent>
+          </Dialog>
+        </Permission>
       </div>
 
       {isLoading ? (
@@ -196,21 +200,25 @@ export function TimeTab({ jobId }: Props) {
                     <span className="text-sm text-muted-foreground">
                       Mark completed
                     </span>
-                    <Switch
-                      size="sm"
-                      checked={log.is_completed}
-                      disabled={updateCompletionMutation.isPending}
-                      onCheckedChange={(checked) =>
-                        updateCompletionMutation.mutate({
-                          logId: log.id,
-                          is_completed: checked,
-                        })
-                      }
-                    />
-                    <DeleteButton
-                      onDelete={() => deleteMutation.mutateAsync(log.id)}
-                      itemLabel={`"${log.title}"`}
-                    />
+                    <Permission permission={PERMISSIONS.JOB_UPDATE_EDIT}>
+                      <Switch
+                        size="sm"
+                        checked={log.is_completed}
+                        disabled={updateCompletionMutation.isPending}
+                        onCheckedChange={(checked) =>
+                          updateCompletionMutation.mutate({
+                            logId: log.id,
+                            is_completed: checked,
+                          })
+                        }
+                      />
+                    </Permission>
+                    <Permission permission={PERMISSIONS.JOB_UPDATE_DELETE}>
+                      <DeleteButton
+                        onDelete={() => deleteMutation.mutateAsync(log.id)}
+                        itemLabel={`"${log.title}"`}
+                      />
+                    </Permission>
                   </div>
                 </div>
               </li>

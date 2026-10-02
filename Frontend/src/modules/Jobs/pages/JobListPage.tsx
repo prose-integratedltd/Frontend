@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import { DataTable } from "@/components/data-table/DataTable";
 import { ActionModal } from "@/components/ActionModal";
 import { useServerTable } from "@/hooks/useServerTable";
@@ -109,7 +111,9 @@ export default function JobsList() {
         <span className="hidden sm:inline">Export</span>
       </Button>
 
-      <JobPopOver />
+      <Permission permission={PERMISSIONS.JOBS_CREATE}>
+        <JobPopOver />
+      </Permission>
     </div>
   );
 
@@ -125,7 +129,9 @@ export default function JobsList() {
         </p>
       </div>
 
-      <NewJobDialog open={open} onOpenChange={setJobCreationFormOpen} />
+      <Permission permission={PERMISSIONS.JOBS_CREATE}>
+        <NewJobDialog open={open} onOpenChange={setJobCreationFormOpen} />
+      </Permission>
 
       <DataTable
         manual

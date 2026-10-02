@@ -1,4 +1,5 @@
 import { JOB_TYPES } from "@/modules/Jobs/pages/job-types";
+import { PERMISSIONS } from "@/constants/permissions";
 import {
   LayoutDashboardIcon,
   BriefcaseIcon,
@@ -26,40 +27,51 @@ export const data = {
           title: "Dashboard",
           url: "/",
           icon: LayoutDashboardIcon,
-          permission: "view",
         },
         {
           title: "Reports",
           icon: BarChart3Icon,
-          permission: "reports.view_report",
+          permission: [
+            PERMISSIONS.REPORTS_VIEW,
+            PERMISSIONS.REPORT_DASHBOARD_VIEW,
+            PERMISSIONS.REPORT_TEMPLATE_VIEW,
+            PERMISSIONS.REPORT_SCHEDULE_VIEW,
+          ],
           children: [
             {
               title: "Dashboard",
               url: "/reports/dashboard",
+              permission: PERMISSIONS.REPORT_DASHBOARD_VIEW,
             },
             {
               title: "Summary",
               url: "/reports/summary/",
+              permission: PERMISSIONS.REPORTS_VIEW,
             },
             {
               title: "Builder",
               url: "/reports/builder",
+              permission: PERMISSIONS.REPORTS_CREATE,
             },
             {
               title: "Templates",
               url: "/reports/templates",
+              permission: PERMISSIONS.REPORT_TEMPLATE_VIEW,
             },
             {
               title: "Scheduled",
               url: "/reports/scheduled",
+              permission: PERMISSIONS.REPORT_SCHEDULE_VIEW,
             },
             {
               title: "View All",
               url: "/reports/",
+              permission: PERMISSIONS.REPORTS_VIEW,
             },
             {
               title: "Create",
               url: "/reports/new",
+              permission: PERMISSIONS.REPORTS_CREATE,
             },
           ],
         },
@@ -73,22 +85,26 @@ export const data = {
         {
           title: "Jobs",
           icon: BriefcaseIcon,
-          permission: "jobs.view_job",
+          permission: PERMISSIONS.JOBS_VIEW,
           children: [
             {
               title: "Summary",
               url: "/jobs/summary/",
+              permission: PERMISSIONS.JOBS_VIEW,
             },
             {
               title: "View All",
               url: "/jobs/",
+              permission: PERMISSIONS.JOBS_VIEW,
             },
             {
               title: "Create",
+              permission: PERMISSIONS.JOBS_CREATE,
               children: JOB_TYPES.map((type) => ({
                 title: type.label,
                 url: `/jobs/new/${type.value}`,
                 icon: type.icon,
+                permission: PERMISSIONS.JOBS_CREATE,
               })),
             },
           ],
@@ -97,19 +113,22 @@ export const data = {
         {
           title: "Tasks",
           icon: CheckSquareIcon,
-          permission: "tasks.view_task",
+          permission: PERMISSIONS.TASKS_VIEW,
           children: [
             {
               title: "Summary",
               url: "/tasks/summary/",
+              permission: PERMISSIONS.TASKS_VIEW,
             },
             {
               title: "View All",
               url: "/tasks/",
+              permission: PERMISSIONS.TASKS_VIEW,
             },
             {
               title: "Create",
               url: "/tasks/new",
+              permission: PERMISSIONS.TASKS_CREATE,
             },
           ],
         },
@@ -117,19 +136,22 @@ export const data = {
         {
           title: "Todos",
           icon: ListTodoIcon,
-          permission: "todos.view_task",
+          permission: PERMISSIONS.TODOS_VIEW,
           children: [
             {
               title: "Summary",
               url: "/todos/summary/",
+              permission: PERMISSIONS.TODOS_VIEW,
             },
             {
               title: "View All",
               url: "/todos/",
+              permission: PERMISSIONS.TODOS_VIEW,
             },
             {
               title: "Create",
               url: "/todos/new",
+              permission: PERMISSIONS.TODOS_VIEW,
             },
           ],
         },
@@ -137,19 +159,22 @@ export const data = {
         {
           title: "Tickets",
           icon: TicketIcon,
-          permission: "tickets.view_ticket",
+          permission: PERMISSIONS.TICKETS_VIEW,
           children: [
             {
               title: "Summary",
               url: "/tickets/summary/",
+              permission: PERMISSIONS.TICKETS_VIEW,
             },
             {
               title: "View All",
               url: "/tickets/",
+              permission: PERMISSIONS.TICKETS_VIEW,
             },
             {
               title: "Create",
               url: "/tickets/new",
+              permission: PERMISSIONS.TICKETS_CREATE,
             },
           ],
         },
@@ -163,19 +188,22 @@ export const data = {
         {
           title: "Quotations",
           icon: FileSignatureIcon,
-          permission: "quotations.view_quotation",
+          permission: PERMISSIONS.QUOTATIONS_VIEW,
           children: [
             {
               title: "Summary",
               url: "/quotations/summary/",
+              permission: PERMISSIONS.QUOTATIONS_VIEW,
             },
             {
               title: "View All",
               url: "/quotations/",
+              permission: PERMISSIONS.QUOTATIONS_VIEW,
             },
             {
               title: "Create",
               url: "/quotations/new",
+              permission: PERMISSIONS.QUOTATIONS_VIEW,
             },
           ],
         },
@@ -183,19 +211,22 @@ export const data = {
         {
           title: "RFQ",
           icon: FileQuestionIcon,
-          permission: "rfqs.view_rfq",
+          permission: PERMISSIONS.RFQS_VIEW,
           children: [
             {
               title: "Summary",
               url: "/rfqs/summary/",
+              permission: PERMISSIONS.RFQS_VIEW,
             },
             {
               title: "View All",
               url: "/rfqs/",
+              permission: PERMISSIONS.RFQS_VIEW,
             },
             {
               title: "Create",
               url: "/rfqs/new",
+              permission: PERMISSIONS.RFQS_CREATE,
             },
           ],
         },
@@ -203,19 +234,27 @@ export const data = {
         {
           title: "Invoices",
           icon: ReceiptIcon,
-          permission: "invoices.view_invoice",
+          permission: PERMISSIONS.INVOICES_VIEW,
           children: [
             {
               title: "Summary",
               url: "/invoices/summary/",
+              permission: PERMISSIONS.INVOICES_VIEW,
+            },
+            {
+              title: "Approvals",
+              url: "/invoices/approvals",
+              permission: PERMISSIONS.INVOICES_VIEW,
             },
             {
               title: "View All",
               url: "/invoices/",
+              permission: PERMISSIONS.INVOICES_VIEW,
             },
             {
               title: "Create",
               url: "/invoices/new",
+              permission: PERMISSIONS.INVOICES_CREATE,
             },
           ],
         },
@@ -229,19 +268,22 @@ export const data = {
         {
           title: "Clients",
           icon: UsersIcon,
-          permission: "clients.view_client",
+          permission: PERMISSIONS.CLIENTS_VIEW,
           children: [
             {
               title: "Summary",
-              url: "/clients/summary/",
+              url: "/clients/summary",
+              permission: PERMISSIONS.CLIENTS_VIEW,
             },
             {
               title: "View All",
               url: "/clients/",
+              permission: PERMISSIONS.CLIENTS_VIEW,
             },
             {
               title: "Create",
               url: "/clients/new",
+              permission: PERMISSIONS.CLIENTS_CREATE,
             },
           ],
         },
@@ -249,19 +291,22 @@ export const data = {
         {
           title: "Staffs",
           icon: ContactIcon,
-          permission: "staffs.view_staff",
+          permission: PERMISSIONS.STAFF_VIEW,
           children: [
             {
               title: "Summary",
               url: "/staff/summary/",
+              permission: PERMISSIONS.STAFF_VIEW,
             },
             {
               title: "View All",
               url: "/staff/",
+              permission: PERMISSIONS.STAFF_VIEW,
             },
             {
               title: "Create",
               url: "/staff/new",
+              permission: PERMISSIONS.STAFF_VIEW,
             },
           ],
         },
@@ -269,19 +314,22 @@ export const data = {
         {
           title: "Assets",
           icon: BoxesIcon,
-          permission: "assets.view_asset",
+          permission: PERMISSIONS.ASSETS_VIEW,
           children: [
             {
               title: "Summary",
               url: "/assets/summary/",
+              permission: PERMISSIONS.ASSETS_VIEW,
             },
             {
               title: "View All",
               url: "/assets/",
+              permission: PERMISSIONS.ASSETS_VIEW,
             },
             {
               title: "Create",
               url: "/assets/new",
+              permission: PERMISSIONS.ASSETS_CREATE,
             },
           ],
         },
