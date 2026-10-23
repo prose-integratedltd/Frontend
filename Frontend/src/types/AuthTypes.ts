@@ -1,4 +1,12 @@
-import type { RoleType } from "@/features/dashboard/types/dashboardContract";
+export type GroupType =
+  | "EXECUTIVE "
+  | "MANAGER"
+  | "FINANCE"
+  | "CUSTOMER_CARE"
+  | "WAREHOUSE"
+  | "TRANSPORT"
+  | "ADMIN";
+export type RoleType = "MANAGER" | "HOD" | "USER";
 
 export interface User {
   id: string;
@@ -7,10 +15,19 @@ export interface User {
   lastName: string;
   department: string;
   permissions: string[];
-  roles: RoleType[];
-  avatar?: string
-  is_staff?:boolean
-  is_superuser?: boolean
+  role: RoleType;
+  groups: GroupType[];
+  avatar?: string;
+  is_staff?: boolean;
+  is_superuser?: boolean;
+  passwordExpired?: boolean;
+  password_change_required?: boolean;
+  password_change_reason?: "first_login" | "expired" | null;
+  password_expiry_warning?: {
+    message?: string;
+    days_remaining?: number;
+    expiry_date?: string;
+  };
 }
 export interface LoginCredentials {
   email: string;
@@ -25,7 +42,7 @@ export interface AuthState {
   loginLoading: boolean;
   userLoading: boolean;
   error: ApiError | null;
-//   isAuthenticated: boolean;
+  //   isAuthenticated: boolean;
   initialized: boolean;
 }
 

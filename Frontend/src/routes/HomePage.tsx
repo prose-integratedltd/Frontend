@@ -4,11 +4,11 @@ import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
 
 export default function HomePage() {
   const user = useAppSelector((state) => state.auth.user);
-  const isManager = user?.roles.some(
+  const isInManagerGroup = user?.groups.some(
     (role) => role.trim().toLowerCase() === "manager",
   );
 
-  if (isManager || user?.department === "ADM" || user?.is_superuser) {
+  if (isInManagerGroup || user?.department === "ADM" || user?.is_superuser) {
     return <DashboardPage />;
   }
 

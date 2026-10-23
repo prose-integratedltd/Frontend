@@ -1,6 +1,9 @@
 import type { AxiosInstance } from "axios";
-
 import axiosRetry from "axios-retry";
+import { toast } from "sonner";
+
+let passwordChangeDetected = false;
+
 export const setupAuthInterceptor = (api: AxiosInstance) => {
   api.interceptors.response.use(
     (response) => response,
@@ -11,6 +14,7 @@ export const setupAuthInterceptor = (api: AxiosInstance) => {
       return Promise.reject(error);
     },
   );
+
   api.interceptors.request.use((config) => {
     const csrfToken = document.cookie
       .split("; ")
@@ -40,6 +44,46 @@ export const setupRetryInterceptor = (api: AxiosInstance) => {
       );
     },
   });
+};
+
+export const setupPasswordExpiredInterceptor = (api: AxiosInstance) => {
+  api.interceptors.response.use(
+    (response) => {
+      // Reset after a successful password-change request.
+      if (response.config.url?.includes("/change-password/")) {
+        passwordChangeDetected = false;
+      }
+
+      return response;
+    },
+    (error) => {
+      const response = error.response;
+      const data = response?.data;
+
+      if (
+        response?.status === 403 &&
+        data?.code === "password_change_required"
+      ) {
+        if (!passwordChangeDetected) {
+          passwordChangeDetected = true;
+
+          toast.warning(
+            data.reason === "expired"
+              ? "Your password has expired"
+              : "Password change required",
+            {
+              description: data.detail,
+              duration: Infinity,
+            },
+          );
+
+          window.dispatchEvent(new CustomEvent("password-change-required"));
+        }
+      }
+
+      return Promise.reject(error);
+    },
+  );
 };
 
 // 408 Request Timeout

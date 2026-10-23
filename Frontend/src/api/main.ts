@@ -1,5 +1,5 @@
 import axios from "axios";
-import { setupAuthInterceptor, setupRetryInterceptor } from "./interceptors";
+import { setupAuthInterceptor, setupPasswordExpiredInterceptor, setupRetryInterceptor } from "./interceptors";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_ENDPOINT,
@@ -10,4 +10,5 @@ const api = axios.create({
 
 setupAuthInterceptor(api);
 setupRetryInterceptor(api);
+setupPasswordExpiredInterceptor(api);
 export default api;

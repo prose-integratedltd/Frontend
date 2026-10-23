@@ -19,9 +19,10 @@ export function parseApiError(error: unknown): ApiError {
 
     // No response from server
     return {
-      message:
-        "Server is unreachable. Please check your connection or try again later.",
+      message: error.message
+        // "Server is unreachable. Please check your connection or try again later.",
     };
+
   }
 
   return {

@@ -1,11 +1,5 @@
-export type RoleType =
-  | "EXECUTIVE "
-  | "OPERATIONS_MANAGER"
-  | "FINANCE"
-  | "CUSTOMER_CARE"
-  | "WAREHOUSE"
-  | "TRANSPORT"
-  | "ADMIN";
+import type { RoleType } from "@/types/AuthTypes";
+
 
 export type JobType =
   | "SEA_CLEARING"

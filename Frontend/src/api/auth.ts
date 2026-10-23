@@ -35,6 +35,19 @@ export const resetPassword = (
     new_password_confirm: confirmPassword,
   });
 };
+
+export const changePassword = (
+  oldPassword: string,
+  newPassword: string,
+  newPasswordConfirm: string,
+) =>
+  API.post("/auth/me/change-password/", {
+    old_password: oldPassword,
+    new_password: newPassword,
+    new_password_confirm: newPasswordConfirm,
+  });
+
+
 export const logout = async () => {
   return await API.post("/auth/logout/");
 };
