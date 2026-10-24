@@ -304,8 +304,18 @@ export const data = {
               permission: PERMISSIONS.STAFF_VIEW,
             },
             {
-              title: "Create",
-              url: "/staff/new",
+              title: "Leave Schedule",
+              url: "/hr/leave-schedule",
+              permission: PERMISSIONS.STAFF_VIEW,
+            },
+            {
+              title: "Leave Approvals",
+              url: "/hr/leave-approvals",
+              permission: PERMISSIONS.STAFF_VIEW,
+            },
+            {
+              title: "Birthdays",
+              url: "/hr/birthdays",
               permission: PERMISSIONS.STAFF_VIEW,
             },
           ],

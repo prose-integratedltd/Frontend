@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -24,6 +25,7 @@ import { PerformanceMetric } from "@/features/account/components/PerformanceMetr
 import { PerformanceTrendChart } from "@/features/account/components/PerformanceTrendChart";
 import { RecentCompletions } from "@/features/account/components/RecentCompletions";
 import type { AccountPerformancePeriod } from "@/features/account/types/accountTypes";
+import { hrApi } from "@/modules/HR/api";
 
 const periodOptions: { value: AccountPerformancePeriod; label: string }[] = [
   { value: "day", label: "Daily" },
@@ -34,14 +36,26 @@ const periodOptions: { value: AccountPerformancePeriod; label: string }[] = [
 
 export default function Account() {
   const [period, setPeriod] = useState<AccountPerformancePeriod>("month");
+  const { staffId } = useParams<{ staffId: string }>();
+  const isStaffRoute = staffId !== undefined;
+  const parsedStaffId = staffId && /^\d+$/.test(staffId) ? Number(staffId) : undefined;
+  const targetUserId = parsedStaffId;
   const user = useAppSelector((state) => state.auth.user);
+  const staffQuery = useQuery({
+    queryKey: ["staff-performance-profile", targetUserId],
+    queryFn: () => hrApi.staff(targetUserId!),
+    enabled: isStaffRoute && Boolean(targetUserId),
+  });
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
-    queryKey: ["account-performance", period],
-    queryFn: () => getAccountPerformance(period),
+    queryKey: ["account-performance", period, targetUserId],
+    queryFn: () => getAccountPerformance(period, targetUserId),
     placeholderData: keepPreviousData,
+    enabled: !isStaffRoute || staffQuery.isSuccess,
   });
 
-  const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
+  const fullName = targetUserId
+    ? staffQuery.data?.full_name
+    : [user?.firstName, user?.lastName].filter(Boolean).join(" ");
   const metric = data?.metrics;
   const changeDirection =
     (metric?.completed_change ?? 0) > 0
@@ -55,13 +69,13 @@ export default function Account() {
       <header className="flex flex-col gap-5 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-300">
-            Account overview
+            {targetUserId ? "Staff performance" : "Account overview"}
           </p>
           <h1 className="mt-1 text-2xl font-semibold text-foreground sm:text-3xl">
             {fullName ? `${fullName}'s performance` : "Your performance"}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {user?.department ?? "Personal activity"} | {data?.period_label ?? "Task completion and workload"}
+            {(targetUserId ? staffQuery.data?.department : user?.department) ?? "Personal activity"} | {data?.period_label ?? "Task completion and workload"}
           </p>
         </div>
         <div className="flex items-center gap-2 self-start sm:self-auto">
@@ -91,7 +105,7 @@ export default function Account() {
         </div>
       </header>
 
-      {isError ? (
+      {((isStaffRoute && (!targetUserId || staffQuery.isError)) || isError) ? (
         <section className="flex flex-col items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-5 py-12 text-center">
           <AlertCircle className="size-7 text-destructive" aria-hidden="true" />
           <div>

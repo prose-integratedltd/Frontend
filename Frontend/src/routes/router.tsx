@@ -55,6 +55,11 @@ import ReportsTemplatesPage from "@/modules/Reports/pages/ReportsTemplatesPage";
 import ReportsScheduledPage from "@/modules/Reports/pages/ReportsScheduledPage";
 import Settings from "@/pages/Settings";
 import Account from "@/pages/Account";
+import StaffListPage from "@/modules/HR/pages/StaffListPage";
+import StaffSummaryPage from "@/modules/HR/pages/StaffSummaryPage";
+import LeaveSchedulePage from "@/modules/HR/pages/LeaveSchedulePage";
+import LeaveApprovalsPage from "@/modules/HR/pages/LeaveApprovalsPage";
+import BirthdayPage from "@/modules/HR/pages/BirthdayPage";
 import PermissionProtectedRoute from "@/components/auth/ProtectedRoute";
 import { PERMISSIONS } from "@/constants/permissions";
 import type { PermissionCode } from "@/constants/permissions";
@@ -108,6 +113,36 @@ export const router = createBrowserRouter([
             path: "account",
             element: <Account />,
             handle: { breadcrumb: "Account" },
+          },
+          {
+            path: "staff",
+            element: protectedPage(PERMISSIONS.STAFF_VIEW, <StaffListPage />),
+            handle: { breadcrumb: "Staff" },
+          },
+          {
+            path: "staff/summary",
+            element: protectedPage(PERMISSIONS.STAFF_VIEW, <StaffSummaryPage />),
+            handle: { breadcrumb: "Staff Summary" },
+          },
+          {
+            path: "staff/:staffId/performance",
+            element: protectedPage(PERMISSIONS.STAFF_VIEW, <Account />),
+            handle: { breadcrumb: "Staff Performance" },
+          },
+          {
+            path: "hr/leave-schedule",
+            element: protectedPage(PERMISSIONS.STAFF_VIEW, <LeaveSchedulePage />),
+            handle: { breadcrumb: "Leave Schedule" },
+          },
+          {
+            path: "hr/leave-approvals",
+            element: protectedPage(PERMISSIONS.STAFF_VIEW, <LeaveApprovalsPage />),
+            handle: { breadcrumb: "Leave Approvals" },
+          },
+          {
+            path: "hr/birthdays",
+            element: protectedPage(PERMISSIONS.STAFF_VIEW, <BirthdayPage />),
+            handle: { breadcrumb: "Birthdays" },
           },
           {
             path: "settings",

@@ -16,6 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchMe } from "@/features/auth/authThunks";
 import { useTheme } from "@/providers/theme-provider";
+import { LeaveRequestPanel } from "@/modules/HR/components/LeaveRequestPanel";
 
 type Profile = {
   id: number;
@@ -490,6 +491,8 @@ export default function Settings() {
           </div>
         </form>
       </section>
+
+      <LeaveRequestPanel />
 
       <section className="grid gap-6 border-b border-border pb-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10">
         <div>

@@ -41,7 +41,7 @@ export const PERMISSIONS = {
   CLIENTS_CREATE: "clients.add_client",
   CLIENTS_EDIT: "clients.change_client",
   CLIENTS_DELETE: "clients.delete_client",
-  STAFF_VIEW: "staffs.view_staff",
+  STAFF_VIEW: "hr.view_staff",
   ASSETS_VIEW: "assets.view_asset",
   ASSETS_CREATE: "assets.add_asset",
   ASSETS_EDIT: "assets.change_asset",

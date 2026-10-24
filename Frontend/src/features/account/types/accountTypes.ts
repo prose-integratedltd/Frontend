@@ -26,6 +26,11 @@ export interface AccountRecentCompletion {
 
 export interface AccountPerformanceResponse {
   period: AccountPerformancePeriod;
+  user: {
+    id: number;
+    full_name: string;
+    department: string | null;
+  };
   period_label: string;
   comparison_label: string;
   metrics: AccountPerformanceMetrics;

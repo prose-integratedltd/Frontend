@@ -6,10 +6,11 @@ import type {
 
 export async function getAccountPerformance(
   period: AccountPerformancePeriod,
+  userId?: number,
 ) {
   const { data } = await API.get<AccountPerformanceResponse>(
     "/auth/me/performance/",
-    { params: { period } },
+    { params: { period, ...(userId ? { user_id: userId } : {}) } },
   );
   return data;
 }
