@@ -308,10 +308,7 @@ export function useInvoiceDetailHook() {
   };
 
   const handleSaveCOD = () => {
-    if (
-      codParties.length === 0 ||
-      codParties.some((party) => !party.name.trim() || Number(party.amount) <= 0)
-    ) {
+    if (codParties.some((party) => !party.name.trim() || Number(party.amount) <= 0)) {
       toast.error("Add a name and positive amount for every third-party party.");
       return;
     }

@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/tooltip";
 import { Search, RotateCcw, Maximize2, Download, FilterX } from "lucide-react";
 import type { JobType } from "../../types/dashboardContract";
-import { NotificationMenu } from "@/components/notifications/NotificationMenu";
 
 export const DashboardHeader: React.FC<{
   onRefresh: () => void;
@@ -99,8 +98,6 @@ export const DashboardHeader: React.FC<{
               <SelectItem value="TRANSPORT">Transport</SelectItem>
             </SelectContent>
           </Select>
-
-          <NotificationMenu />
 
           {/* Action Toolbar */}
           <div className="mx-1 h-4 w-px bg-border" />

@@ -17,6 +17,8 @@ export type Currency = "USD" | "NGN" | "EUR" | "GBP";
 export interface RFQReference {
   id: number;
   username?: string;
+  first_name?: string;
+  last_name?: string;
 }
 
 export interface RFQ {
@@ -46,6 +48,7 @@ export interface RFQ {
   created_at: string;
   updated_at: string;
   created_by?: RFQReference;
+  updated_by?: RFQReference | null;
   can_generate_job?: boolean;
 }
 
@@ -63,6 +66,7 @@ export interface RFQListParams extends PaginatedParams {
 export interface RFQCreatePayload {
   title: string;
   description: string;
+  client?: number | null;
   job_type?: RFQJobType;
   status?: RFQStatus;
   priority?: RFQPriority;

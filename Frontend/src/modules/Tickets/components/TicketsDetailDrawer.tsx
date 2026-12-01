@@ -58,10 +58,12 @@ const formatDateTime = (date?: string | null) => {
   return isNaN(parsed.getTime()) ? "—" : parsed.toLocaleString();
 };
 
-const formatUserDisplayName = (user?: UserSummary | null) => {
+const formatUserDisplayName = (user?: UserSummary | number | null) => {
+  if (typeof user === "number") return "Unknown user";
   if (!user) return "Unassigned";
+  if (user.full_name?.trim()) return user.full_name.trim();
   const fullName = [user.first_name, user.last_name].filter(Boolean).join(" ");
-  return fullName ? `${fullName} (@${user.username})` : `@${user.username}`;
+  return fullName || user.username || "Unknown user";
 };
 
 const getStatusVariant = (status?: Status): BadgeVariant => {
@@ -264,15 +266,15 @@ export function TicketDetailsDrawer({
                 <div className="grid grid-cols-2 gap-5">
                   <Field
                     label="Created By"
-                    value={formatUserDisplayName(ticket.created_by)}
+                    value={formatUserDisplayName(ticket.created_by_info ?? ticket.created_by)}
                   />
                   <Field
                     label="Assigned To"
-                    value={formatUserDisplayName(ticket.assigned_to)}
+                    value={formatUserDisplayName(ticket.assigned_to_info ?? ticket.assigned_to)}
                   />
                   <Field
                     label="Requester Email"
-                    value={ticket.created_by.email}
+                    value={ticket.created_by_info?.email}
                   />
                 </div>
               </Section>
@@ -384,7 +386,7 @@ export function TicketDetailsDrawer({
                     variant="outline"
                     onClick={() => {
                       onOpenChange(false);
-                      navigate(`/tickets/${ticket.id}/activity`);
+                      navigate(`/tickets/${ticket.id}?tab=history`);
                     }}
                     className="gap-2"
                   >
@@ -395,7 +397,7 @@ export function TicketDetailsDrawer({
                   <Button
                     onClick={() => {
                       onOpenChange(false);
-                      navigate(`/tickets/${ticket.id}/edit`);
+                      navigate(`/tickets/${ticket.id}`);
                     }}
                     className="gap-2"
                   >

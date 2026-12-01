@@ -25,6 +25,7 @@ export const locationConfig: FormConfig = {
       name: "is_primary",
       label: "Primary Location",
       type: "switch",
+      defaultValue: false,
       dependencies: ["is_primary"],
       className: "sm:col-span-2",
     },

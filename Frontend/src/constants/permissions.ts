@@ -23,7 +23,10 @@ export const PERMISSIONS = {
   TASKS_CREATE: "tasks.add_task",
   TASKS_EDIT: "tasks.change_task",
   TASKS_DELETE: "tasks.delete_task",
-  TODOS_VIEW: "todos.view_task",
+  TODOS_VIEW: "todo.view_todo",
+  TODOS_CREATE: "todo.add_todo",
+  TODOS_EDIT: "todo.change_todo",
+  TODOS_DELETE: "todo.delete_todo",
   TICKETS_VIEW: "tickets.view_ticket",
   TICKETS_CREATE: "tickets.add_ticket",
   TICKETS_EDIT: "tickets.change_ticket",
@@ -59,6 +62,8 @@ export const PERMISSIONS = {
   REPORT_TEMPLATE_VIEW: "reporting.view_reporttemplate",
   REPORT_SCHEDULE_VIEW: "reporting.view_scheduledreport",
   REPORT_SCHEDULE_CREATE: "reporting.add_scheduledreport",
+  REPORT_SCHEDULE_EDIT: "reporting.change_scheduledreport",
+  REPORT_SCHEDULE_DELETE: "reporting.delete_scheduledreport",
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

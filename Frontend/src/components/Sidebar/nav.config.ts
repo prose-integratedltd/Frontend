@@ -139,18 +139,8 @@ export const data = {
           permission: PERMISSIONS.TODOS_VIEW,
           children: [
             {
-              title: "Summary",
-              url: "/todos/summary/",
-              permission: PERMISSIONS.TODOS_VIEW,
-            },
-            {
-              title: "View All",
+              title: "My Todos",
               url: "/todos/",
-              permission: PERMISSIONS.TODOS_VIEW,
-            },
-            {
-              title: "Create",
-              url: "/todos/new",
               permission: PERMISSIONS.TODOS_VIEW,
             },
           ],

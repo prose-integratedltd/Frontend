@@ -69,10 +69,10 @@ export default function Account() {
       <header className="flex flex-col gap-5 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-300">
-            {targetUserId ? "Staff performance" : "Account overview"}
+            {targetUserId ? "Staff performance" : "My Performance"}
           </p>
           <h1 className="mt-1 text-2xl font-semibold text-foreground sm:text-3xl">
-            {fullName ? `${fullName}'s performance` : "Your performance"}
+            {targetUserId ? `${fullName ?? "Staff member"}'s performance` : "My Performance"}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {(targetUserId ? staffQuery.data?.department : user?.department) ?? "Personal activity"} | {data?.period_label ?? "Task completion and workload"}

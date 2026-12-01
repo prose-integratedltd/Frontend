@@ -28,7 +28,7 @@ import { rfqApi } from "../../api/rfqs.api";
 // ============================================================================
 
 interface RFQDetailsDrawerProps {
-  rfqId: number | null;
+  rfqId: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -410,7 +410,9 @@ export function RFQDetailsDrawer({
                     variant="outline"
                     onClick={() => {
                       onOpenChange(false);
-                      navigate(`/rfqs/${rfq.id}/edit`);
+                      navigate(
+                        `/rfqs/${encodeURIComponent(rfq.rfq_id)}/edit`,
+                      );
                     }}
                     className="gap-2"
                   >

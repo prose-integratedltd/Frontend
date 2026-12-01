@@ -44,11 +44,11 @@ export default function Login() {
   };
 
   return (
-    <div className="flex items-center justify-center p-8 bg-background">
+    <div className="flex items-center justify-center p-8">
       <Card className="w-full max-w-md border-0 shadow-none sm:border sm:shadow-sm">
         <CardHeader className="space-y-1 px-0 sm:px-6">
-          <CardTitle className="text-2xl font-bold tracking-tight">
-            Welcome back
+          <CardTitle className="font-[Manrope] text-3xl font-extrabold tracking-tight">
+            Welcome
           </CardTitle>
           <CardDescription>
             Sign in to continue to your dashboard
@@ -58,7 +58,7 @@ export default function Login() {
         <CardContent className="px-0 sm:px-6">
           <form onSubmit={submit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Corporate Email</Label>
+              <Label htmlFor="email">Company Email</Label>
               <Input
                 id="email"
                 type="email"

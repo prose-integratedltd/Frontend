@@ -20,6 +20,46 @@ import { carHireJobConfig } from "../forms/configs/car-hire.config";
 import { letterDeliveryJobConfig } from "../forms/configs/letter-delivery.config";
 import { otherJobConfig } from "../forms/configs/other.config";
 
+type TransportFormValues = Record<string, unknown>;
+
+function coordinate(value: unknown) {
+  if (value === "" || value == null) return null;
+  return typeof value === "number" ? value.toFixed(6) : value;
+}
+
+function transformTransportForm(data: unknown) {
+  const values = data as TransportFormValues;
+  const {
+    pickup_city,
+    pickup_state,
+    pickup_latitude,
+    pickup_longitude,
+    delivery_city,
+    delivery_state,
+    delivery_latitude,
+    delivery_longitude,
+    ...jobData
+  } = values;
+
+  return {
+    ...jobData,
+    pickup_location_data: {
+      address: values.pickup_location,
+      city: pickup_city,
+      state: pickup_state,
+      latitude: coordinate(pickup_latitude),
+      longitude: coordinate(pickup_longitude),
+    },
+    delivery_location_data: {
+      address: values.delivery_location,
+      city: delivery_city,
+      state: delivery_state,
+      latitude: coordinate(delivery_latitude),
+      longitude: coordinate(delivery_longitude),
+    },
+  };
+}
+
 type JobType =
   | "sea"
   | "air"
@@ -152,6 +192,9 @@ export function NewJobDialog({
             config={config!}
             submitEndpoint="/jobs/"
             submitMethod="POST"
+            transformData={
+              jobType === "transport" ? transformTransportForm : undefined
+            }
             queryKey={["jobs"]}
             onSuccess={() => {
               handleClose(false);

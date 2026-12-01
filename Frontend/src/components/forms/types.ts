@@ -5,10 +5,10 @@ import type { QueryClient } from "@tanstack/react-query";
 import type { Accept } from "react-dropzone";
 
 export interface FieldComponentProps {
-  field: FormFieldConfig;
-  control: Control<any>;
-  register: UseFormRegister<any>;
-  options?: any[];
+  field: ResolvedFormFieldConfig;
+  control: Control<FieldValues>;
+  register: UseFormRegister<FieldValues>;
+  options?: FieldOption[];
   loadingOptions?: boolean;
   emptyOptionsMessage?: string;
 }
@@ -72,7 +72,7 @@ export interface FormFieldConfig<TValues extends FieldValues = FieldValues> {
 
   options?: FieldOption[];
 
-  defaultValue?: string | number | readonly string[] | undefined;
+  defaultValue?: boolean | string | number | readonly string[] | undefined;
 
   disabled?: boolean | ((values: Record<string, unknown>) => boolean);
 
@@ -108,6 +108,13 @@ export interface FormFieldConfig<TValues extends FieldValues = FieldValues> {
 
   fields?: FormFieldConfig<TValues>[];
 
+  placeFieldNames?: {
+    city?: string;
+    state?: string;
+    latitude?: string;
+    longitude?: string;
+  };
+
   maxItems?: number;
 
   minItems?: number;
@@ -116,6 +123,9 @@ export interface FormFieldConfig<TValues extends FieldValues = FieldValues> {
 
   onValueChange?: (value: unknown) => void;
 }
+
+export type ResolvedFormFieldConfig<TValues extends FieldValues = FieldValues> =
+  Omit<FormFieldConfig<TValues>, "disabled"> & { disabled?: boolean };
 
 export interface FormConfig<TValues extends FieldValues = FieldValues> {
   // id: string;

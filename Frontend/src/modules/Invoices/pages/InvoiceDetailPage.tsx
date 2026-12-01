@@ -457,7 +457,6 @@ function InvoiceDetailPageContent() {
                 onClick={handleSaveCOD}
                 disabled={
                   saveCodMutation.isPending ||
-                  codParties.length === 0 ||
                   codParties.some(
                     (party) => !party.name.trim() || Number(party.amount) <= 0,
                   )
@@ -586,7 +585,8 @@ function InvoiceDetailPageContent() {
 
                 {codParties.length === 0 && (
                   <div className="rounded-md border border-dashed p-4 text-center text-xs text-muted-foreground">
-                    No third-party charges added. Click "Add Party" to begin.
+                    No third-party charges added. Click "Add Party" to
+                    begin, or save to remove the COD setup.
                   </div>
                 )}
               </div>

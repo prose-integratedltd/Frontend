@@ -10,21 +10,25 @@ export const DASHBOARD_QUERY_KEY = "operational-dashboard";
 const fetchDashboard = async (
   filters: DashboardFilterState,
 ): Promise<DashboardResponse> => {
-  const response = await API.get<Partial<DashboardResponse> | null>("/dashboard/operations/", {
-    params: {
-      start_date: filters.dateRange.start,
-      end_date: filters.dateRange.end,
-      department: filters.department,
-      job_type: filters.jobType,
-      location: filters.location,
-      q: filters.searchQuery,
+  const response = await API.get<Partial<DashboardResponse> | null>(
+    "/dashboard/operations/",
+    {
+      params: {
+        start_date: filters.dateRange.start,
+        end_date: filters.dateRange.end,
+        department: filters.department,
+        job_type: filters.jobType,
+        location: filters.location,
+        q: filters.searchQuery,
+      },
     },
-  });
+  );
   const payload = response.data;
   return {
     meta: {
       generated_at: payload?.meta?.generated_at ?? "",
       execution_time_ms: payload?.meta?.execution_time_ms ?? 0,
+      operating_currency: payload?.meta?.operating_currency ?? "",
       user_role: payload?.meta?.user_role ?? "ADMIN",
       user_permissions: payload?.meta?.user_permissions ?? [],
     },
@@ -39,6 +43,7 @@ const fetchDashboard = async (
         IN_PROGRESS: 0,
         COMPLETED: 0,
         CANCELLED: 0,
+        OTHER: 0,
       },
     },
     tables: {

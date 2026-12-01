@@ -9,7 +9,7 @@ export async function getAccountPerformance(
   userId?: number,
 ) {
   const { data } = await API.get<AccountPerformanceResponse>(
-    "/auth/me/performance/",
+    "/performance/",
     { params: { period, ...(userId ? { user_id: userId } : {}) } },
   );
   return data;

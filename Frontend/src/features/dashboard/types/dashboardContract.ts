@@ -1,5 +1,6 @@
 import type { RoleType } from "@/types/AuthTypes";
 
+export type DashboardRole = RoleType | "ADMIN";
 
 export type JobType =
   | "SEA_CLEARING"
@@ -7,7 +8,7 @@ export type JobType =
   | "TRANSPORT"
   | "PACKING_MOVING"
   | "CAR_HIRE"
-  | "LETTER_dELIVERY"
+  | "LETTER_DELIVERY"
   | "OTHER";
 
 export type JobStatus =
@@ -16,20 +17,22 @@ export type JobStatus =
   | "IN_PROGRESS"
   | "DISPATCHED"
   | "COMPLETED"
-  | "CANCELLED";
+  | "CANCELLED"
+  | "OTHER";
 
-export type PriorityLevel = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+export type PriorityLevel = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | "URGENT";
 
 export interface KPIMetric {
   id: string;
   label: string;
+  category: string;
   value: number | string;
   unit?: string;
-  changePct: number;
+  changePct: number | null;
   trendDirection: "up" | "down" | "neutral";
   comparisonPeriod: string;
   status: "normal" | "warning" | "critical";
-  sparkline: number[];
+  sparkline?: number[];
 }
 
 export interface RecentJobSummary {
@@ -61,6 +64,7 @@ export interface AlertItem {
     | "MAINTENANCE_DUE"
     | "UNINVOICED_JOB"
     | "OVERDUE_RFQ"
+    | "OVERDUE_TICKET"
     | "DELAYED_DELIVERY";
   title: string;
   description: string;
@@ -81,33 +85,23 @@ export interface ActivityFeedItem {
 export interface ChartTimeSeriesPoint {
   date: string;
   revenue: number;
-  target: number;
   jobs_completed: number;
 }
 
 export interface ChartWorkloadPoint {
   department: string;
   active_jobs: number;
-  capacity: number;
 }
 
 export interface DashboardResponse {
   meta: {
     generated_at: string;
     execution_time_ms: number;
-    user_role: RoleType;
+    operating_currency: string;
+    user_role: DashboardRole;
     user_permissions: string[];
   };
-  summary: Partial<
-    Record<
-      | "active_jobs"
-      | "revenue_mtd"
-      | "completion_rate"
-      | "uninvoiced_jobs"
-      | "open_tickets",
-      KPIMetric
-    >
-  >;
+  summary: Record<string, KPIMetric>;
   charts: {
     revenue_trend: ChartTimeSeriesPoint[];
     department_workload: ChartWorkloadPoint[];

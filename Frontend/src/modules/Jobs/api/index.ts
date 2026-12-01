@@ -1,4 +1,5 @@
 export * from "./deliveryLocation.api";
+export * from "./pickupLocation.api";
 export * from "./item.api";
 export * from "./job.api";
 export * from "./jobDocument.api";

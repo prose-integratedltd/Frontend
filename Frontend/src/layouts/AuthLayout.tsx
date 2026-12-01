@@ -1,15 +1,26 @@
 import { Outlet } from "react-router-dom";
-import logo from "@/assets/logo.png";
-import GlobalLogisticsScene from "@/components/auth/globe/GlobalLogisticsScene";
+import auth from "@/assets/auth.png";
 
 export default function AuthLayout() {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-2">
-      <div className="hidden lg:block">
-        <GlobalLogisticsScene logoUrl={logo} spinning={true} />
-      </div>
+      <div
+        className="hidden lg:block bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${auth})` }}
+      />
 
-      <Outlet />
+       <div className="relative flex min-h-screen items-center justify-center bg-background overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-[0.5]"
+          style={{
+            backgroundImage: `radial-gradient(#3B82F6 1px, transparent 1px)`,
+            backgroundSize: "24px 24px",
+          }}
+        />
+        <div className="relative z-10 w-full">
+          <Outlet />
+        </div>
+      </div>
     </div>
   );
 }

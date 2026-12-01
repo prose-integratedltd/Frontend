@@ -9,7 +9,7 @@ export const selectFullscreen = createSelector([selectDasboardState], (uiState) 
 export const selectActiveLayoutProfile = createSelector([selectDasboardState], (uiState) => uiState.activeLayoutProfile)
 
 export const selectUserPermissions = (state: RootState) => state.auth.user?.permissions ?? []
-export const selectUserRole = (state: RootState) => state.auth.user?.roles ?? ['ADMIN']
+export const selectUserRole = (state: RootState) => state.auth.user?.role ?? "ADMIN";
 
 export const selectCriticalAlertsCount = (data?: DashboardResponse):number=>{
     return data?.alerts?.filter((a)=>a.priority === 'CRITICAL').length ?? 0;

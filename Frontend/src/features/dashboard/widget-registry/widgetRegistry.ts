@@ -1,6 +1,9 @@
 import type React from "react";
 import type { PermissionCode } from "@/constants/permissions";
-import type { DashboardResponse, RoleType } from "../types/dashboardContract";
+import type {
+  DashboardResponse,
+  DashboardRole,
+} from "../types/dashboardContract";
 import { KPIGrid } from "../components/kpi/KPIGrid";
 import { RevenueTrendChart } from "../components/charts/RevenueTrendChart";
 import { AlertsPanel } from "../components/alerts/AlertsPanel";
@@ -12,7 +15,7 @@ export interface WidgetDefinition {
   id: string;
   title: string;
   requiredPermissions: PermissionCode[];
-  allowedRoles?: RoleType[];
+  allowedRoles?: DashboardRole[];
   gridSpan: {
     cols: 1 | 2 | 3 | 4 | 6 | 8 | 12;
     rows?: number;
@@ -30,17 +33,16 @@ export const WIDGET_REGISTRY: WidgetDefinition[] = [
   },
   {
     id: "revenue_trend_chart",
-    title: "Financial Revenue vs Target Trend",
+    title: "Paid Revenue Trend",
     requiredPermissions: [],
-    allowedRoles: [],
     gridSpan: { cols: 8 },
     component: RevenueTrendChart,
   },
   {
     id: "dept_workload_chart",
-    title: "Departmental Capacity vs Active Workload",
+    title: "Active Jobs by Department",
     requiredPermissions: [],
-    gridSpan: { cols: 6, },
+    gridSpan: { cols: 6 },
     component: DepartmentWorkloadChart,
   },
   {
@@ -50,15 +52,15 @@ export const WIDGET_REGISTRY: WidgetDefinition[] = [
     gridSpan: { cols: 6 },
     component: AlertsPanel,
   },
-  
+
   {
     id: "recent_jobs_table",
-    title: "Active Freight & Logistics Operations",
+    title: "Recently Created Jobs",
     requiredPermissions: [],
     gridSpan: { cols: 12 },
     component: RecentJobsTable,
   },
-  
+
   {
     id: "audit_activity_feed",
     title: "System Operational Audit Feed",

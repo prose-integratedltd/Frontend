@@ -41,10 +41,10 @@ export default function RFQListPage() {
   });
   const queryClient = useQueryClient();
 
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const openDrawer = (id: number) => {
-    setSelectedId(id);
+  const openDrawer = (rfqId: string) => {
+    setSelectedId(rfqId);
   };
 
   const closeDrawer = () => {
@@ -52,7 +52,7 @@ export default function RFQListPage() {
   };
 
   const deleteMutation = useMutation({
-    mutationFn: (taskId: number) => rfqApi.delete(taskId),
+    mutationFn: (rfqId: string) => rfqApi.delete(rfqId),
     onSuccess: () => {
       toast.success("Task deleted successfully.");
       queryClient.invalidateQueries({ queryKey: ["rfqs-list"] });
@@ -73,7 +73,9 @@ export default function RFQListPage() {
           <button
             type="button"
             className="font-medium text-left text-foreground hover:text-primary"
-            onClick={() => navigate(`/rfqs/${row.original.id}`)}
+            onClick={() =>
+              navigate(`/rfqs/${encodeURIComponent(row.original.rfq_id)}`)
+            }
           >
             {row.getValue("rfq_id")}
           </button>
@@ -118,7 +120,9 @@ export default function RFQListPage() {
           <>
             <Permission permission={PERMISSIONS.RFQS_DELETE}>
               <DeleteButton
-                onDelete={() => deleteMutation.mutateAsync(row.original.id)}
+                onDelete={() =>
+                  deleteMutation.mutateAsync(row.original.rfq_id)
+                }
                 title="Delete RFQ"
                 description={`Are you sure you want to delete the RFQ "${row.original.title}"? This action cannot be undone.`}
                 itemLabel={`RFQ "${row.original.title}"`}
@@ -129,7 +133,7 @@ export default function RFQListPage() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => openDrawer(row.original.id)}
+              onClick={() => openDrawer(row.original.rfq_id)}
             >
               <Eye className="h-4 w-4" />
             </Button>
@@ -137,7 +141,7 @@ export default function RFQListPage() {
         ),
       },
     ],
-    [navigate],
+    [deleteMutation, navigate],
   );
   const renderActions = () => (
     <div className="flex items-center gap-2">
@@ -214,7 +218,7 @@ export default function RFQListPage() {
             rfqId={selectedId}
             open
             onOpenChange={(open) => {
-              if (!open) setSelectedId(null);
+              if (!open) closeDrawer();
             }}
           />
         )}

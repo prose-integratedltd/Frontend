@@ -72,6 +72,19 @@ function PlacesInput({
 
 export function PlacesAutocompleteField({ field, control }: FieldComponentProps) {
   const { setValue } = useFormContext();
+  const names = field.placeFieldNames ?? {
+    city: "city",
+    state: "state",
+    latitude: "latitude",
+    longitude: "longitude",
+  };
+
+  const clearPlaceFields = () => {
+    if (names.city) setValue(names.city, "", { shouldDirty: true });
+    if (names.state) setValue(names.state, "", { shouldDirty: true });
+    if (names.latitude) setValue(names.latitude, "", { shouldDirty: true });
+    if (names.longitude) setValue(names.longitude, "", { shouldDirty: true });
+  };
 
   return (
     <Controller
@@ -80,14 +93,17 @@ export function PlacesAutocompleteField({ field, control }: FieldComponentProps)
       render={({ field: controller }) => (
         <PlacesInput
           value={controller.value}
-          onChange={controller.onChange}
+          onChange={(value) => {
+            controller.onChange(value);
+            clearPlaceFields();
+          }}
           placeholder={field.placeholder}
           disabled={field.disabled}
           onPlaceSelect={(place) => {
-            setValue("city", place.city, { shouldDirty: true });
-            setValue("state", place.state, { shouldDirty: true });
-            setValue("latitude", place.lat, { shouldDirty: true });
-            setValue("longitude", place.lng, { shouldDirty: true });
+            if (names.city) setValue(names.city, place.city, { shouldDirty: true });
+            if (names.state) setValue(names.state, place.state, { shouldDirty: true });
+            if (names.latitude) setValue(names.latitude, place.lat, { shouldDirty: true });
+            if (names.longitude) setValue(names.longitude, place.lng, { shouldDirty: true });
           }}
         />
       )}

@@ -1,11 +1,5 @@
 import { memo } from "react";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import {
   ChartContainer,
@@ -16,21 +10,21 @@ import {
 
 import type { DashboardResponse } from "../../types/dashboardContract";
 
-const chartConfig = {
-  revenue: {
-    label: "Actual Revenue",
-    color: "#2563eb",
-  },
-  target: {
-    label: "Target Revenue",
-    color: "#94a3b8",
-  },
-} satisfies ChartConfig;
+const createChartConfig = (currency: string) =>
+  ({
+    revenue: {
+      label: `Paid Revenue (${currency})`,
+      color: "#2563eb",
+    },
+  }) satisfies ChartConfig;
 
 export const RevenueTrendChart = memo(
   ({ data }: { data: DashboardResponse }) => {
     return (
-      <ChartContainer config={chartConfig} className="h-64 w-full">
+      <ChartContainer
+        config={createChartConfig(data.meta.operating_currency)}
+        className="h-64 w-full"
+      >
         <AreaChart
           accessibilityLayer
           data={data.charts.revenue_trend}
@@ -49,11 +43,7 @@ export const RevenueTrendChart = memo(
             tickMargin={8}
           />
 
-          <YAxis
-            tickLine={false}
-            axisLine={false}
-            tickMargin={8}
-          />
+          <YAxis tickLine={false} axisLine={false} tickMargin={8} />
 
           <ChartTooltip
             cursor={false}
@@ -68,19 +58,10 @@ export const RevenueTrendChart = memo(
             stroke="var(--color-revenue)"
             strokeWidth={2}
           />
-
-          <Area
-            dataKey="target"
-            type="monotone"
-            fill="none"
-            stroke="var(--color-target)"
-            strokeWidth={2}
-            strokeDasharray="5 5"
-          />
         </AreaChart>
       </ChartContainer>
     );
-  }
+  },
 );
 
 RevenueTrendChart.displayName = "RevenueTrendChart";

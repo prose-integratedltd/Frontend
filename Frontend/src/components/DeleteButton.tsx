@@ -36,6 +36,7 @@ export function DeleteButton({
         type="button"
         size={size}
         variant="ghost"
+        aria-label="Delete"
         disabled={disabled}
         className={className}
         onClick={() => setOpen(true)}

@@ -70,6 +70,10 @@ export function buildZodSchema(fields: FormFieldConfig[]) {
         validator = z.string().nullable();
         break;
 
+      case "hidden":
+        validator = z.union([z.string(), z.number()]);
+        break;
+
       case "multiselect":
         validator = field.validation?.required
           ? z

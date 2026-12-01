@@ -10,7 +10,7 @@ const jobTypeField: FormFieldConfig = {
 
 export const transportJobConfig: FormConfig = {
   title: "New Transportation Job",
-  columns:3,
+  columns: 3,
 
   description: "Create a transportation job and capture delivery details.",
 
@@ -26,9 +26,14 @@ export const transportJobConfig: FormConfig = {
     {
       name: "pickup_location",
       label: "Pickup Location",
-      type: "textarea",
-      placeholder: "Enter pickup address",
-      rows: 3,
+      type: "places",
+      placeholder: "Search for a pickup address...",
+      placeFieldNames: {
+        city: "pickup_city",
+        state: "pickup_state",
+        latitude: "pickup_latitude",
+        longitude: "pickup_longitude",
+      },
       validation: {
         required: true,
       },
@@ -37,13 +42,32 @@ export const transportJobConfig: FormConfig = {
     {
       name: "delivery_location",
       label: "Delivery Location",
-      type: "textarea",
-      placeholder: "Enter delivery address",
-      rows: 3,
+      type: "places",
+      placeholder: "Search for a delivery address...",
+      placeFieldNames: {
+        city: "delivery_city",
+        state: "delivery_state",
+        latitude: "delivery_latitude",
+        longitude: "delivery_longitude",
+      },
       validation: {
         required: true,
       },
     },
+    ...[
+      "pickup_city",
+      "pickup_state",
+      "pickup_latitude",
+      "pickup_longitude",
+      "delivery_city",
+      "delivery_state",
+      "delivery_latitude",
+      "delivery_longitude",
+    ].map((name) => ({
+      name,
+      label: "",
+      type: "hidden" as const,
+    })),
 
     {
       name: "pickup_date",

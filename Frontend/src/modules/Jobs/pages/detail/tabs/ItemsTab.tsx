@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { type ColumnDef } from "@tanstack/react-table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MapPin, Plus, Trash2 } from "lucide-react";
+import { MapPin, Plus, Trash2, Truck } from "lucide-react";
 import { toast } from "sonner";
 
 import { useDirtyRegistry } from "../../../../../hooks/dirty-registry";
@@ -27,8 +27,13 @@ import type {
   DeliveryLocationCreatePayload,
   Item,
   ItemCreatedPayLoad,
+  PickupLocationCreatePayload,
 } from "@/modules/Jobs/types";
-import { deliveryLocationApi, itemApi } from "@/modules/Jobs/api";
+import {
+  deliveryLocationApi,
+  itemApi,
+  pickupLocationApi,
+} from "@/modules/Jobs/api";
 
 interface Props {
   jobId: number | string;
@@ -43,12 +48,18 @@ type ItemRow = {
   pending: boolean;
 };
 
+type ItemLocationTarget = {
+  itemId: number;
+  type: "pickup" | "delivery";
+};
+
 export function ItemsTab({ jobId }: Props) {
   const { setTabDirty } = useDirtyRegistry();
   const queryClient = useQueryClient();
 
   const [addItemOpen, setAddItemOpen] = useState(false);
-  const [locationItemId, setLocationItemId] = useState<number | null>(null);
+  const [locationTarget, setLocationTarget] =
+    useState<ItemLocationTarget | null>(null);
   const [pendingItems, setPendingItems] = useState<ItemCreatedPayLoad[]>([]);
 
   const { data: existingItems = [], isLoading } = useQuery({
@@ -85,13 +96,30 @@ export function ItemsTab({ jobId }: Props) {
   });
 
   const addLocationMutation = useMutation({
-    mutationFn: (payload: DeliveryLocationCreatePayload) =>
-      deliveryLocationApi.create(jobId, payload),
+    mutationFn: ({
+      target,
+      payload,
+    }: {
+      target: ItemLocationTarget;
+      payload: DeliveryLocationCreatePayload | PickupLocationCreatePayload;
+    }) =>
+      target.type === "pickup"
+        ? pickupLocationApi.create(jobId, {
+            ...(payload as PickupLocationCreatePayload),
+            item: target.itemId,
+          })
+        : deliveryLocationApi.create(jobId, {
+            ...(payload as DeliveryLocationCreatePayload),
+            item: target.itemId,
+          }),
     onSuccess: () => {
       toast.success("Location added.");
-      setLocationItemId(null);
+      setLocationTarget(null);
       queryClient.invalidateQueries({
         queryKey: ["jobs", jobId, "locations"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["jobs", jobId, "pickup-locations"],
       });
     },
     onError: () => toast.error("Failed to add location"),
@@ -103,10 +131,10 @@ export function ItemsTab({ jobId }: Props) {
   };
 
   const handleAddLocation = (data: unknown) => {
-    if (locationItemId === null) return;
+    if (!locationTarget) return;
     addLocationMutation.mutate({
-      ...(data as DeliveryLocationCreatePayload),
-      item: locationItemId,
+      target: locationTarget,
+      payload: data as DeliveryLocationCreatePayload,
     });
   };
 
@@ -168,10 +196,37 @@ export function ItemsTab({ jobId }: Props) {
                   title={
                     isPending
                       ? "Save items before adding a location"
+                      : "Add pickup location"
+                  }
+                  disabled={isPending}
+                  onClick={() =>
+                    setLocationTarget({
+                      itemId: Number(row.original.id),
+                      type: "pickup",
+                    })
+                  }
+                >
+                  <Truck
+                    className={`h-4 w-4 ${
+                      isPending ? "text-muted-foreground/40" : ""
+                    }`}
+                  />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  title={
+                    isPending
+                      ? "Save items before adding a location"
                       : "Add delivery location"
                   }
                   disabled={isPending}
-                  onClick={() => setLocationItemId(Number(row.original.id))}
+                  onClick={() =>
+                    setLocationTarget({
+                      itemId: Number(row.original.id),
+                      type: "delivery",
+                    })
+                  }
                 >
                   <MapPin
                     className={`h-4 w-4 ${
@@ -213,7 +268,7 @@ export function ItemsTab({ jobId }: Props) {
         },
       },
     ],
-    [],
+    [deleteMutation],
   );
 
   return (
@@ -270,12 +325,16 @@ export function ItemsTab({ jobId }: Props) {
       {/* Add Location Modal */}
       <Permission permission={PERMISSIONS.JOB_LOCATION_CREATE}>
         <Dialog
-          open={locationItemId !== null}
-          onOpenChange={(open) => !open && setLocationItemId(null)}
+          open={locationTarget !== null}
+          onOpenChange={(open) => !open && setLocationTarget(null)}
         >
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Add Delivery Location</DialogTitle>
+              <DialogTitle>
+                Add{" "}
+                {locationTarget?.type === "pickup" ? "Pickup" : "Delivery"}{" "}
+                Location
+              </DialogTitle>
             </DialogHeader>
             <DynamicForm config={locationConfig} onSubmit={handleAddLocation} />
           </DialogContent>

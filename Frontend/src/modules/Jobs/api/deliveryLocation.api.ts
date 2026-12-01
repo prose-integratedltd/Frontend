@@ -10,7 +10,7 @@ export const deliveryLocationApi = {
   create: async (
     jobId: number | string,
     payload: DeliveryLocationCreatePayload,
-  ): Promise<Location> => {
+  ): Promise<DeliveryLocation> => {
     const { data } = await API.post(
       `/jobs/${jobId}/delivery-locations/`,
       payload,
@@ -22,7 +22,7 @@ export const deliveryLocationApi = {
     jobId: number | string,
     locationId: number,
     payload: Partial<DeliveryLocationCreatePayload>,
-  ): Promise<Location> => {
+  ): Promise<DeliveryLocation> => {
     const { data } = await API.patch(
       `/jobs/${jobId}/delivery-locations/${locationId}/`,
       payload,

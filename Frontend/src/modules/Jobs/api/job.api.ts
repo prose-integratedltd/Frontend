@@ -21,6 +21,17 @@ export const jobApi = {
     return data;
   },
 
+  getByJobId: async (jobId: string): Promise<JobDetail> => {
+    const result = await jobApi.list({ search: jobId, page_size: 100 });
+    const job = result.results.find((item) => item.job_id === jobId);
+
+    if (!job) {
+      throw new Error(`Job "${jobId}" was not found.`);
+    }
+
+    return jobApi.get(job.id);
+  },
+
   create: async (payload: JobCreatePayload): Promise<JobDetail> => {
     const { data } = await API.post("/jobs/", payload);
     return data;

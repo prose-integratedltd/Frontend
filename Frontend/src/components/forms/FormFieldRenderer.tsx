@@ -53,7 +53,7 @@ const FIELD_COMPONENTS = {
 
 const SELF_LABELED = new Set(["checkbox", "switch"]);
 
-export function FormFieldRenderer({ field, layout = "vertical" }: Props) {
+export function FormFieldRenderer({ field }: Props) {
   const queryClient = useQueryClient();
   const {
     control,
@@ -81,6 +81,13 @@ export function FormFieldRenderer({ field, layout = "vertical" }: Props) {
 
   const Component =
     FIELD_COMPONENTS[field.type as keyof typeof FIELD_COMPONENTS] ?? TextField;
+  const resolvedField = {
+    ...field,
+    disabled:
+      typeof field.disabled === "function"
+        ? field.disabled(values)
+        : field.disabled,
+  };
 
   const visible = useMemo(() => {
     if (field.type === "hidden") return true;
@@ -109,7 +116,7 @@ export function FormFieldRenderer({ field, layout = "vertical" }: Props) {
 
   const input = (
     <Component
-      field={field}
+      field={resolvedField}
       control={control}
       register={register}
       options={options}

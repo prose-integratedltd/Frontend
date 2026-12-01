@@ -97,13 +97,13 @@ export default function TicketListPage() {
       {
         accessorKey: "created_by",
         header: "Created By",
-        cell: ({ row }) => row.original.created_by?.username ?? "—",
+        cell: ({ row }) => row.original.created_by_info?.username ?? "—",
         enableSorting: true,
       },
       {
         accessorKey: "assigned_to",
         header: "Assigned To",
-        cell: ({ row }) => row.original.assigned_to?.username ?? "Unassigned",
+        cell: ({ row }) => row.original.assigned_to_info?.username ?? "Unassigned",
         enableSorting: true,
       },
       {

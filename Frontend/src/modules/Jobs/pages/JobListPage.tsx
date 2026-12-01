@@ -74,10 +74,10 @@ export default function JobsList() {
     () =>
       JobsTableColumns({
         onView: (job) => {
-          navigate(`/jobs/${job.id}`);
+          navigate(`/jobs/${encodeURIComponent(job.job_id)}`);
         },
         onEdit: (job) => {
-          navigate(`/jobs/${job.id}`);
+          navigate(`/jobs/${encodeURIComponent(job.job_id)}`);
         },
         onDelete: (job) => {
           setJobToDelete(job);

@@ -5,6 +5,8 @@ import type {
   PaginatedResponse,
   TicketStatisticsResponse,
   TimeRangeOption,
+  TicketComment,
+  TicketActivity,
 } from "../types";
 
 export const ticketApi = {
@@ -41,6 +43,41 @@ export const ticketApi = {
    */
   update: async (id: number, payload: Partial<Ticket>): Promise<Ticket> => {
     const { data } = await API.patch<Ticket>(`/tickets/${id}/`, payload);
+    return data;
+  },
+
+  listComments: async (
+    ticketId: number,
+    page: number,
+  ): Promise<PaginatedResponse<TicketComment>> => {
+    const { data } = await API.get<PaginatedResponse<TicketComment>>(
+      "/ticket-comments/",
+      { params: { ticket: ticketId, ordering: "created_at", page } },
+    );
+    return data;
+  },
+
+  addComment: async (payload: {
+    ticket: number;
+    comment: string;
+    is_internal: boolean;
+  }): Promise<TicketComment> => {
+    const { data } = await API.post<TicketComment>("/ticket-comments/", payload);
+    return data;
+  },
+
+  listActivities: async (ticketId: number): Promise<PaginatedResponse<TicketActivity>> => {
+    const { data } = await API.get<PaginatedResponse<TicketActivity>>(
+      "/ticket-activities/",
+      { params: { ticket: ticketId, ordering: "-timestamp" } },
+    );
+    return data;
+  },
+
+  assign: async (ticketId: number, assigned_to: number | null): Promise<Ticket> => {
+    const { data } = await API.patch<Ticket>(`/tickets/${ticketId}/`, {
+      assigned_to,
+    });
     return data;
   },
 

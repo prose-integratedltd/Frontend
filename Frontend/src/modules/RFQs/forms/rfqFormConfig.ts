@@ -1,4 +1,5 @@
 import type { FormConfig } from "@/components/forms/types";
+import { clientField } from "@/modules/Jobs/forms/configs/common-fields";
 
 export function createRFQFormConfig(): FormConfig {
   return {
@@ -9,6 +10,11 @@ export function createRFQFormConfig(): FormConfig {
     successMessage: "RFQ created successfully.",
     errorMessage: "Unable to save RFQ right now.",
     fields: [
+      {
+        ...clientField,
+        label: "Client",
+        validation: {},
+      },
       {
         name: "title",
         label: "Title",

@@ -77,7 +77,7 @@ export const DashboardPage: React.FC = () => {
               {WIDGET_REGISTRY.map((widget) => {
                 const hasPermission = hasAllPermissions(widget.requiredPermissions);
                 const isRoleAllowed =
-                  !widget.allowedRoles || widget.allowedRoles.includes(userRole[0]);
+                  !widget.allowedRoles || widget.allowedRoles.includes(userRole);
 
                 if (!isRoleAllowed) return null;
 

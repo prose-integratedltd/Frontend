@@ -10,8 +10,12 @@ import {
 } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { deliveryLocationApi, itemApi } from "@/modules/Jobs/api";
-import type { DeliveryLocation } from "@/modules/Jobs/types";
+import {
+  deliveryLocationApi,
+  itemApi,
+  pickupLocationApi,
+} from "@/modules/Jobs/api";
+import type { DeliveryLocation, PickupLocation } from "@/modules/Jobs/types";
 
 interface Props {
   jobId: number | string;
@@ -25,30 +29,46 @@ export function LocationsTab({ jobId }: Props) {
     queryFn: () => deliveryLocationApi.list(jobId),
   });
 
+  const { data: pickupLocations, isLoading: pickupLocationsLoading } = useQuery({
+    queryKey: ["jobs", jobId, "pickup-locations"],
+    queryFn: () => pickupLocationApi.list(jobId),
+  });
+
   const { data: activeItem, isLoading: itemLoading } = useQuery({
     queryKey: ["jobs", jobId, "items", activeItemId],
     queryFn: () => itemApi.get(jobId, activeItemId!),
     enabled: activeItemId !== null,
   });
 
+  const allLocations = [
+    ...(pickupLocations ?? []).map((location: PickupLocation) => ({
+      ...location,
+      locationType: "Pickup",
+    })),
+    ...(locations ?? []).map((location: DeliveryLocation) => ({
+      ...location,
+      locationType: "Delivery",
+    })),
+  ];
+
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-medium">Delivery Locations</h3>
+      <h3 className="text-lg font-medium">Pickup & Delivery Locations</h3>
 
-      {isLoading ? (
+      {isLoading || pickupLocationsLoading ? (
         <div className="space-y-2">
           <Skeleton className="h-16 w-full" />
           <Skeleton className="h-16 w-full" />
         </div>
-      ) : !locations?.length ? (
+      ) : !allLocations.length ? (
         <p className="text-center text-muted-foreground py-6">
-          No delivery locations yet.
+          No pickup or delivery locations yet.
         </p>
       ) : (
         <div className="space-y-2">
-          {locations.map((loc: DeliveryLocation) => (
+          {allLocations.map((loc) => (
             <div
-              key={loc.id}
+              key={`${loc.locationType}-${loc.id}`}
               className="flex items-start justify-between rounded-lg border p-3"
             >
               <div className="flex gap-3">
@@ -58,7 +78,12 @@ export function LocationsTab({ jobId }: Props) {
                   <p className="text-sm text-muted-foreground">
                     {[loc.city, loc.state].filter(Boolean).join(", ")}
                   </p>
-                  {loc.is_primary && <Badge className="mt-1">Primary</Badge>}
+                  <Badge variant="outline" className="mt-1">
+                    {loc.locationType}
+                  </Badge>
+                  {Boolean("is_primary" in loc && loc.is_primary) && (
+                    <Badge className="mt-1">Primary</Badge>
+                  )}
                 </div>
               </div>
 

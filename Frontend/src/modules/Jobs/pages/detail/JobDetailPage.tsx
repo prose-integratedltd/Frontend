@@ -1,5 +1,5 @@
 // src/features/jobs/detail/JobDetailPage.tsx
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useBlocker } from "react-router-dom";
 
@@ -44,7 +44,7 @@ function JobDetailPageInner({ jobId }: { jobId: string }) {
   const [activeTab, setActiveTab] = useState("overview");
   const { data: job, isLoading } = useQuery({
     queryKey: ["jobs", jobId],
-    queryFn: () => jobApi.get(Number(jobId)),
+    queryFn: () => jobApi.getByJobId(jobId),
   });
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -57,12 +57,6 @@ function JobDetailPageInner({ jobId }: { jobId: string }) {
     ([key]) => key !== "invoice" || job?.status === "completed",
   );
 
-  useEffect(() => {
-    if (!tabEntries.some(([key]) => key === activeTab)) {
-      setActiveTab(tabEntries[0]?.[0] ?? "overview");
-    }
-  }, [activeTab, tabEntries]);
-
   if (isLoading || !job) {
     return (
       <div className="container mx-auto max-w-6xl py-6 space-y-4">
@@ -72,9 +66,14 @@ function JobDetailPageInner({ jobId }: { jobId: string }) {
     );
   }
 
+  const internalJobId = String(job.id);
+  const visibleActiveTab = tabEntries.some(([key]) => key === activeTab)
+    ? activeTab
+    : (tabEntries[0]?.[0] ?? "overview");
+
   return (
     <div className="container mx-auto py-6">
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
+      <Tabs value={visibleActiveTab} onValueChange={setActiveTab}>
         <TabsList className="mx-auto flex w-fit">
           {tabEntries.map(([key, label]) => (
             <TabsTrigger key={key} value={key}>
@@ -86,25 +85,25 @@ function JobDetailPageInner({ jobId }: { jobId: string }) {
           ))}
         </TabsList>
         <TabsContent value="overview">
-          <OverviewTab jobId={jobId} job={job} />
+          <OverviewTab jobId={internalJobId} job={job} />
         </TabsContent>
         <TabsContent value="items">
-          <ItemsTab jobId={jobId} />
+          <ItemsTab jobId={internalJobId} />
         </TabsContent>
         <TabsContent value="timeline">
-          <TimeTab jobId={jobId} />
+          <TimeTab jobId={internalJobId} />
         </TabsContent>
         <TabsContent value="notes">
-          <NotesTab jobId={jobId} />
+          <NotesTab jobId={internalJobId} />
         </TabsContent>
         <TabsContent value="documents">
-          <DocumentsTab jobId={jobId} />
+          <DocumentsTab jobId={internalJobId} />
         </TabsContent>
         <TabsContent value="media">
-          <MediaTab jobId={jobId} />
+          <MediaTab jobId={internalJobId} />
         </TabsContent>
         <TabsContent value="locations">
-          <LocationsTab jobId={jobId} />
+          <LocationsTab jobId={internalJobId} />
         </TabsContent>
         {job.status === "completed" && (
           <TabsContent value="invoice">

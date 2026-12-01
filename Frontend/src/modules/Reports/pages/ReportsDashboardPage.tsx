@@ -5,6 +5,7 @@ import {
   BarChart3,
   CalendarRange,
   CheckCircle2,
+  Download,
   FileText,
   Plus,
   RefreshCw,
@@ -13,6 +14,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Permission } from "@/components/auth/Permission";
+import { PERMISSIONS } from "@/constants/permissions";
 import { reportsApi } from "../api";
 import type { ReportSummaryResponse } from "../types";
 
@@ -22,6 +25,7 @@ export default function ReportsDashboardPage() {
   const { data, isLoading, refetch, isFetching } = useQuery<ReportSummaryResponse>({
     queryKey: ["reports-summary-dashboard"],
     queryFn: reportsApi.summary,
+    staleTime: 30_000,
   });
 
   const metrics = useMemo(
@@ -69,10 +73,12 @@ export default function ReportsDashboardPage() {
             <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
             Refresh
           </Button>
-          <Button size="sm" onClick={() => navigate("/reports/builder")}>
-            <Plus className="mr-2 h-4 w-4" />
-            New report
-          </Button>
+          <Permission permission={PERMISSIONS.REPORTS_CREATE}>
+            <Button size="sm" onClick={() => navigate("/reports/builder")}>
+              <Plus className="mr-2 h-4 w-4" />
+              New report
+            </Button>
+          </Permission>
         </div>
       </div>
 
@@ -82,7 +88,9 @@ export default function ReportsDashboardPage() {
             <CardHeader className="flex items-center justify-between gap-4 pb-4">
               <div>
                 <CardTitle className="text-sm font-medium text-muted-foreground">{metric.label}</CardTitle>
-                <p className="mt-2 text-3xl font-semibold text-foreground">{metric.value}</p>
+                <p className="mt-2 text-3xl font-semibold text-foreground">
+                  {isLoading ? "—" : metric.value.toLocaleString()}
+                </p>
               </div>
               <div className="rounded-xl bg-muted p-3 text-muted-foreground">
                 <metric.icon className="h-6 w-6" />
@@ -92,28 +100,47 @@ export default function ReportsDashboardPage() {
         ))}
       </div>
 
+      {!data && !isLoading && (
+        <Card>
+          <CardContent className="flex items-center justify-between gap-4 py-4">
+            <p role="alert" className="text-sm text-destructive">
+              Could not load reporting metrics.
+            </p>
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              Try again
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       <div className="grid gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle>Quick actions</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
-            <Button variant="secondary" className="h-20 justify-start" onClick={() => navigate("/reports/builder")}>
-              <FileText className="mr-3 h-5 w-5" />
-              Build custom report
-            </Button>
-            <Button variant="secondary" className="h-20 justify-start" onClick={() => navigate("/reports/templates")}>
-              <Sparkles className="mr-3 h-5 w-5" />
-              View templates
-            </Button>
-            <Button variant="secondary" className="h-20 justify-start" onClick={() => navigate("/reports/scheduled")}>
-              <CalendarRange className="mr-3 h-5 w-5" />
-              Scheduled reports
-            </Button>
-            <Button variant="secondary" className="h-20 justify-start" onClick={() => navigate("/reports")}>
-              <BarChart3 className="mr-3 h-5 w-5" />
-              Report history
-            </Button>
+            <Permission permission={PERMISSIONS.REPORTS_CREATE}>
+              <Button variant="secondary" className="h-20 justify-start" onClick={() => navigate("/reports/builder?type=invoice")}>
+                <FileText className="mr-3 h-5 w-5" />
+                Invoice report
+              </Button>
+              <Button variant="secondary" className="h-20 justify-start" onClick={() => navigate("/reports/builder?type=job")}>
+                <BarChart3 className="mr-3 h-5 w-5" />
+                Job report
+              </Button>
+            </Permission>
+            <Permission permission={PERMISSIONS.REPORT_SCHEDULE_VIEW}>
+              <Button variant="secondary" className="h-20 justify-start" onClick={() => navigate("/reports/scheduled")}>
+                <CalendarRange className="mr-3 h-5 w-5" />
+                Scheduled reports
+              </Button>
+            </Permission>
+            <Permission permission={PERMISSIONS.REPORT_TEMPLATE_VIEW}>
+              <Button variant="secondary" className="h-20 justify-start" onClick={() => navigate("/reports/templates")}>
+                <Sparkles className="mr-3 h-5 w-5" />
+                View templates
+              </Button>
+            </Permission>
           </CardContent>
         </Card>
 
@@ -124,22 +151,41 @@ export default function ReportsDashboardPage() {
           <CardContent>
             {isLoading ? (
               <p className="text-sm text-muted-foreground">Loading recent activity…</p>
+            ) : !data ? (
+              <p className="text-sm text-muted-foreground">
+                Recent reports are unavailable. Use Refresh to try again.
+              </p>
             ) : data?.recent_reports.length ? (
               <div className="space-y-3">
                 {data.recent_reports.slice(0, 5).map((report) => (
                   <div key={report.id} className="rounded-xl border p-3">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="font-medium text-foreground">{report.title}</p>
+                      <button
+                        type="button"
+                        className="truncate text-left font-medium text-foreground hover:text-primary"
+                        onClick={() => navigate(`/reports/${report.id}`)}
+                      >
+                        {report.title}
+                      </button>
                       <Badge variant={report.status === "completed" ? "default" : report.status === "failed" ? "destructive" : "secondary"}>
                         {report.status}
                       </Badge>
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {report.report_type} • {report.format.toUpperCase()}
+                      {report.report_type.replaceAll("_", " ")} • {report.format.toUpperCase()} • {report.record_count.toLocaleString()} records
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {report.generated_at ? new Date(report.generated_at).toLocaleString() : "—"}
                     </p>
+                    {report.status === "completed" && (
+                      <a
+                        href={reportsApi.downloadUrl(report.id)}
+                        className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        Download
+                      </a>
+                    )}
                   </div>
                 ))}
               </div>

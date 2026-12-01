@@ -58,6 +58,7 @@ export const TICKET_CATEGORY_MAP: Record<Category, string> = {
 export interface UserSummary {
   id: number;
   username: string;
+  full_name?: string;
   email?: string;
   first_name?: string;
   last_name?: string;
@@ -71,8 +72,11 @@ export interface Ticket {
   category: Category;
   priority: Priority;
   status: Status;
-  created_by: UserSummary;
-  assigned_to: UserSummary | null;
+  created_by: number;
+  created_by_info?: UserSummary;
+  assigned_to: number | null;
+  assigned_to_info?: UserSummary | null;
+  assignment_options?: TicketAssignmentOptions | null;
   created_at: string;
   updated_at: string;
   resolved_at: string | null;
@@ -91,7 +95,8 @@ export interface Ticket {
 export interface TicketComment {
   id: number;
   ticket: number;
-  user: UserSummary;
+  user: number;
+  user_info?: UserSummary | null;
   comment: string;
   created_at: string;
   is_internal: boolean;
@@ -109,12 +114,18 @@ export interface TicketAttachment {
 export interface TicketActivity {
   id: number;
   ticket: number;
-  user: UserSummary;
+  user: number;
+  user_info?: UserSummary | null;
   action: Action;
   description: string;
   timestamp: string;
   old_value: string | null;
   new_value: string | null;
+}
+
+export interface TicketAssignmentOptions {
+  can_assign: boolean;
+  assignees: UserSummary[];
 }
 
 export interface TicketAssignmentRule {

@@ -14,6 +14,9 @@ const getCategoryIcon = (category: AlertItem['category']) => {
       return <FileWarning className="h-4 w-4 text-amber-500 shrink-0" />;
     case 'DELAYED_DELIVERY':
       return <Truck className="h-4 w-4 text-amber-600 shrink-0" />;
+    case 'OVERDUE_RFQ':
+    case 'OVERDUE_TICKET':
+      return <Clock className="h-4 w-4 text-amber-600 shrink-0" />;
     case 'MAINTENANCE_DUE':
     default:
       return <AlertCircle className="h-4 w-4 text-destructive shrink-0" />;
@@ -71,7 +74,7 @@ export const AlertsPanel = memo(({ data }: { data: DashboardResponse }) => {
                 className="h-auto p-0 text-[10px] text-primary uppercase font-bold hover:underline"
                 onClick={() => window.location.href = alert.action_url!}
               >
-                Resolve SLA &rarr;
+                View item &rarr;
               </Button>
             )}
           </div>

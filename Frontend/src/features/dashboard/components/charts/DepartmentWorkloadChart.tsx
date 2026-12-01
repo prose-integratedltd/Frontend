@@ -31,10 +31,6 @@ const chartConfig = {
     label: "Active Jobs",
     color: "hsl(var(--chart-1))",
   },
-  capacity: {
-    label: "Max Capacity",
-    color: "hsl(var(--chart-2))",
-  },
 } satisfies ChartConfig;
 
 export const DepartmentWorkloadChart = memo(
@@ -46,7 +42,7 @@ export const DepartmentWorkloadChart = memo(
             Department Workload
           </CardTitle>
           <CardDescription className="text-xs">
-            Active jobs vs. maximum capacity per department
+            Current active jobs by department
           </CardDescription>
         </CardHeader>
 
@@ -94,12 +90,6 @@ export const DepartmentWorkloadChart = memo(
                 maxBarSize={32}
               />
 
-              <Bar
-                dataKey="capacity"
-                fill="var(--color-capacity)"
-                radius={4}
-                maxBarSize={32}
-              />
             </BarChart>
           </ChartContainer>
         </CardContent>

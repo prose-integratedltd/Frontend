@@ -89,7 +89,7 @@ export function NavUser({ user }: { user: User }) {
                   navigate("/account");
                 }}>
                 <BadgeCheckIcon />
-                Account
+                My Performance
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {

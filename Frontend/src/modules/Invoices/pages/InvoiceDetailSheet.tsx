@@ -47,6 +47,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { formatCurrency } from "@/utils/formatters";
+import { toast } from "sonner";
 
 import { invoiceApi } from "../api";
 
@@ -236,22 +237,37 @@ export function InvoiceDetailSheet({
    */
 
   useEffect(() => {
-    if (!cod) {
-      setCodPercentage(7);
-      setCodParties([]);
+    if (codLoading) {
       return;
     }
 
-    setCodPercentage(Number(cod.percentage) || 0);
+    if (!cod) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setCodPercentage((current) => (current === 7 ? current : 7));
+      setCodParties((current) => (current.length === 0 ? current : []));
+      return;
+    }
 
-    setCodParties(
-      codPartiesData.map((party, index) => ({
-        ...party,
-        amount: Number(party.amount) || 0,
-        order: party.order ?? index,
-      })),
+    if (codPartiesLoading) {
+      return;
+    }
+
+    const nextPercentage = Number(cod.percentage) || 0;
+    const nextParties = codPartiesData.map((party, index) => ({
+      ...party,
+      amount: Number(party.amount) || 0,
+      order: party.order ?? index,
+    }));
+
+    setCodPercentage((current) =>
+      current === nextPercentage ? current : nextPercentage,
     );
-  }, [cod]);
+    setCodParties((current) =>
+      JSON.stringify(current) === JSON.stringify(nextParties)
+        ? current
+        : nextParties,
+    );
+  }, [cod, codLoading, codPartiesData, codPartiesLoading]);
 
   /*
    * --------------------------------------------------------------------------
@@ -428,6 +444,15 @@ export function InvoiceDetailSheet({
    */
 
   const handleSaveCOD = () => {
+    if (
+      codParties.some(
+        (party) => !party.name.trim() || Number(party.amount) <= 0,
+      )
+    ) {
+      toast.error("Add a name and positive amount for every third-party party.");
+      return;
+    }
+
     const payload: SaveCODPayload = {
       percentage: codPercentage,
 
@@ -884,7 +909,7 @@ export function InvoiceDetailSheet({
                     {codParties.length === 0 && (
                       <div className="rounded-md border border-dashed p-4 text-center text-xs text-muted-foreground">
                         No third-party charges added. Click "Add Party" to
-                        begin.
+                        begin, or save to remove the COD setup.
                       </div>
                     )}
                   </div>
