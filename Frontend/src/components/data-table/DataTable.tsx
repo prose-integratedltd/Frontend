@@ -1,3 +1,4 @@
+import type { KeyboardEvent, MouseEvent } from "react";
 import {
   useReactTable,
   getCoreRowModel,
@@ -38,6 +39,7 @@ export function DataTable<TData>({
   sorting,
   onPaginationChange,
   onSortingChange,
+  onRowClick,
 
   toolbar,
   actions,
@@ -169,9 +171,32 @@ export function DataTable<TData>({
                 {table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}
+                    tabIndex={onRowClick ? 0 : undefined}
                     className={cn(
                       "transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted",
+                      onRowClick && "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     )}
+                    onClick={(event: MouseEvent<HTMLTableRowElement>) => {
+                      if (!onRowClick) return;
+                      const target = event.target;
+                      if (
+                        target instanceof Element &&
+                        target.closest("a, button, input, select, textarea, [role='button']")
+                      ) {
+                        return;
+                      }
+                      onRowClick(row.original);
+                    }}
+                    onKeyDown={(event: KeyboardEvent<HTMLTableRowElement>) => {
+                      if (
+                        onRowClick &&
+                        event.target === event.currentTarget &&
+                        (event.key === "Enter" || event.key === " ")
+                      ) {
+                        event.preventDefault();
+                        onRowClick(row.original);
+                      }
+                    }}
                   >
                     {row.getVisibleCells().map((cell) => (
                       <TableCell key={cell.id} className="py-3 text-sm">

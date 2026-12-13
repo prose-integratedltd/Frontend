@@ -14,6 +14,7 @@ import {
   FileSignatureIcon,
   FileQuestionIcon,
   Settings2Icon,
+  WarehouseIcon,
 } from "lucide-react";
 
 
@@ -165,6 +166,103 @@ export const data = {
               title: "Create",
               url: "/tickets/new",
               permission: PERMISSIONS.TICKETS_CREATE,
+            },
+          ],
+        },
+
+        {
+          title: "Warehouse",
+          icon: WarehouseIcon,
+          permission: [
+            PERMISSIONS.WAREHOUSE_VIEW,
+            PERMISSIONS.WAREHOUSE_CREATE,
+          ],
+          children: [
+            {
+              title: "Overview",
+              url: "/warehouse",
+              permission: PERMISSIONS.WAREHOUSE_VIEW,
+            },
+            {
+              title: "Reports",
+              url: "/warehouse/reports",
+              permission: PERMISSIONS.WAREHOUSE_VIEW,
+            },
+            {
+              title: "Operations",
+              permission: PERMISSIONS.WAREHOUSE_VIEW,
+              children: [
+                {
+                  title: "Inventory",
+                  url: "/warehouse/operations/inventory",
+                  permission: PERMISSIONS.WAREHOUSE_VIEW,
+                },
+                {
+                  title: "Batches",
+                  url: "/warehouse/operations/batches",
+                  permission: PERMISSIONS.WAREHOUSE_VIEW,
+                },
+                {
+                  title: "Locations",
+                  url: "/warehouse/operations/locations",
+                  permission: PERMISSIONS.WAREHOUSE_VIEW,
+                },
+                {
+                  title: "Location types",
+                  url: "/warehouse/operations/location-types",
+                  permission: PERMISSIONS.WAREHOUSE_VIEW,
+                },
+                {
+                  title: "Products",
+                  url: "/warehouse/operations/products",
+                  permission: PERMISSIONS.WAREHOUSE_VIEW,
+                },
+                {
+                  title: "Inbound shipments",
+                  url: "/warehouse/operations/inbound",
+                  permission: PERMISSIONS.WAREHOUSE_VIEW,
+                },
+                {
+                  title: "Receiving lines",
+                  url: "/warehouse/operations/receiving-lines",
+                  permission: PERMISSIONS.WAREHOUSE_VIEW,
+                },
+                {
+                  title: "Outbound orders",
+                  url: "/warehouse/operations/outbound",
+                  permission: PERMISSIONS.WAREHOUSE_VIEW,
+                },
+                {
+                  title: "Order lines",
+                  url: "/warehouse/operations/order-lines",
+                  permission: PERMISSIONS.WAREHOUSE_VIEW,
+                },
+                {
+                  title: "Picking tasks",
+                  url: "/warehouse/operations/picking",
+                  permission: PERMISSIONS.WAREHOUSE_VIEW,
+                },
+                {
+                  title: "Stock movements",
+                  url: "/warehouse/operations/movements",
+                  permission: PERMISSIONS.WAREHOUSE_VIEW,
+                },
+                {
+                  title: "Product categories",
+                  url: "/warehouse/operations/categories",
+                  permission: PERMISSIONS.WAREHOUSE_VIEW,
+                },
+                {
+                  title: "Transport companies",
+                  url: "/warehouse/operations/transport",
+                  permission: PERMISSIONS.WAREHOUSE_VIEW,
+                },
+              ],
+            },
+            {
+              title: "Create warehouse",
+              url: "/warehouse/new",
+              permission: PERMISSIONS.WAREHOUSE_CREATE,
             },
           ],
         },

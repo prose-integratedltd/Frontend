@@ -9,6 +9,7 @@ import type {
 export interface DataTableProps<TData> {
   data: TData[];
   columns: ColumnDef<TData>[];
+  onRowClick?: (row: TData) => void;
 
   loading?: boolean;
   error?: Error | null;

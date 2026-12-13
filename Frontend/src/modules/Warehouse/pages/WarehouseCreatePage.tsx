@@ -1,66 +1,54 @@
-import { useState } from "react";
-import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { API } from "@/api";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { WarehouseForm, type WarehouseFormValues } from "../components/WarehouseForm";
+import { warehouseApi } from "../api/warehouse.api";
 
 export default function WarehouseCreatePage() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: "", location: "", status: "active" });
+  const queryClient = useQueryClient();
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    await API.post("/warehouse/warehouses/", form);
-    navigate("/warehouse");
-  };
+  const create = useMutation({
+    mutationFn: (values: WarehouseFormValues) => warehouseApi.createWarehouse(values),
+    onSuccess: async (warehouse) => {
+      toast.success("Warehouse created successfully.");
+      await queryClient.invalidateQueries({ queryKey: ["warehouse-dashboard"] });
+      await queryClient.invalidateQueries({ queryKey: ["warehouses-list"] });
+      navigate(`/warehouse/${warehouse.id}`);
+    },
+    onError: (error) => {
+      toast.error("Unable to create warehouse.", {
+        description: error instanceof Error ? error.message : "Check the details and try again.",
+      });
+    },
+  });
 
   return (
-    <div className="container mx-auto py-6 space-y-6">
-      <div className="flex flex-col gap-2">
-        <Button variant="ghost" className="w-fit px-0" onClick={() => navigate("/warehouse")}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to warehouses
-        </Button>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Create warehouse</h1>
+    <div className="container mx-auto space-y-6 py-6">
+      <Button variant="ghost" className="-ml-3 w-fit" onClick={() => navigate("/warehouse")}>
+        <ArrowLeft className="mr-2 h-4 w-4" />
+        Back to warehouses
+      </Button>
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Create warehouse</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Add a facility before setting up locations and inventory.
+        </p>
       </div>
-
       <Card>
         <CardHeader>
-          <CardTitle>Warehouse details</CardTitle>
+          <CardTitle>Facility information</CardTitle>
+          <CardDescription>Name, code, location, and operational status.</CardDescription>
         </CardHeader>
         <CardContent>
-          <form className="grid gap-4" onSubmit={handleSubmit}>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Name</label>
-              <input
-                className="w-full rounded-md border border-input bg-background px-3 py-2"
-                value={form.name}
-                onChange={(event) => setForm({ ...form, name: event.target.value })}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Location</label>
-              <input
-                className="w-full rounded-md border border-input bg-background px-3 py-2"
-                value={form.location}
-                onChange={(event) => setForm({ ...form, location: event.target.value })}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Status</label>
-              <select
-                className="w-full rounded-md border border-input bg-background px-3 py-2"
-                value={form.status}
-                onChange={(event) => setForm({ ...form, status: event.target.value })}
-              >
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-              </select>
-            </div>
-            <Button type="submit">Create warehouse</Button>
-          </form>
+          <WarehouseForm
+            submitLabel="Create warehouse"
+            submitting={create.isPending}
+            onSubmit={(values) => create.mutate(values)}
+          />
         </CardContent>
       </Card>
     </div>
