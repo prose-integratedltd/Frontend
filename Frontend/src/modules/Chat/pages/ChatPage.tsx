@@ -129,14 +129,14 @@ function ChatPage() {
   return (
     <div className="container mx-auto h-[calc(100vh-7rem)] min-h-[32rem] py-4">
       <div className="grid h-full overflow-hidden rounded-lg border md:grid-cols-[16rem_1fr]">
-        <aside className="border-b bg-muted/20 md:border-b-0 md:border-r">
-          <div className="border-b px-4 py-3">
+        <aside className="flex min-h-0 flex-col border-b bg-muted/20 md:border-b-0 md:border-r">
+          <div className="shrink-0 border-b px-4 py-3">
             <h1 className="font-semibold">Chat</h1>
             <p className="text-xs text-muted-foreground">
               General, department, and job conversations
             </p>
           </div>
-          <ScrollArea className="h-[calc(100%-4.5rem)] p-2">
+          <ScrollArea className="min-h-0 flex-1 p-2">
             {roomsQuery.isLoading ? (
               <p className="p-3 text-sm text-muted-foreground">Loading chats…</p>
             ) : roomsQuery.isError ? (
