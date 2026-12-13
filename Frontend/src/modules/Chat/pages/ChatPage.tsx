@@ -2,6 +2,11 @@ import { useMemo, useState, type KeyboardEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MessageCircle, Reply, Send } from "lucide-react";
 
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
@@ -176,9 +181,15 @@ function ChatPage() {
                   <div className="space-y-4">
                     {messages.map((message) => (
                       <article key={message.id} className="group flex gap-3">
-                        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium">
-                          {message.sender_name.slice(0, 1).toUpperCase()}
-                        </div>
+                          <Avatar className="size-8">
+                            <AvatarImage
+                              src={message.sender_avatar ?? undefined}
+                              alt={message.sender_name}
+                            />
+                            <AvatarFallback className="text-xs font-medium">
+                              {message.sender_name.slice(0, 1).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-baseline gap-2">
                             <span className="text-sm font-medium">

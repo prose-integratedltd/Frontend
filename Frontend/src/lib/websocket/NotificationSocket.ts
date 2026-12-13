@@ -3,6 +3,7 @@ import type {
   Notification,
   NotificationSocketEvent,
 } from "@/features/notifications/types";
+import notificationSound from "@/assets/notification.mp3";
 import { toast } from "sonner";
 import {
   notificationReadUpdated,
@@ -19,6 +20,7 @@ class NotificationSocket {
   private readonly maxReconnectAttempts = 10;
   private readonly reconnectDelay = 3000;
   private isConnecting = false;
+  private notificationAudio: HTMLAudioElement | null = null;
 
   async connect(dispatch: AppDispatch): Promise<void> {
     this.dispatch = dispatch;
@@ -152,6 +154,7 @@ class NotificationSocket {
 
   private handleNotificationCreated(notification: Notification) {
     this.dispatch?.(notificationReceived(notification));
+    this.playNotificationSound();
 
     const options = { description: notification.message };
     switch (notification.level) {
@@ -167,6 +170,18 @@ class NotificationSocket {
       default:
         toast.info(notification.title, options);
     }
+  }
+
+  private playNotificationSound() {
+    if (typeof Audio === "undefined") {
+      return;
+    }
+
+    this.notificationAudio ??= new Audio(notificationSound);
+    this.notificationAudio.currentTime = 0;
+    void this.notificationAudio.play().catch(() => {
+      // Browsers can block audio until the user interacts with the page.
+    });
   }
 
   private isSocketEvent(data: unknown): data is NotificationSocketEvent {

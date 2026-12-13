@@ -22,6 +22,7 @@ export interface ChatMessage {
   room: number;
   sender: number | null;
   sender_name: string;
+  sender_avatar: string | null;
   message_type: "text" | "file" | "image" | "system";
   body: string;
   sent_at: string;

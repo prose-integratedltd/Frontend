@@ -45,8 +45,17 @@ class MockWebSocket {
 }
 
 describe("NotificationSocket", () => {
+  const playNotificationSound = vi.fn().mockResolvedValue(undefined);
+
   beforeEach(() => {
     vi.stubGlobal("WebSocket", MockWebSocket);
+    vi.stubGlobal(
+      "Audio",
+      class {
+        currentTime = 0;
+        play = playNotificationSound;
+      },
+    );
     vi.clearAllMocks();
     store.dispatch(clearNotificationState());
   });
@@ -111,5 +120,6 @@ describe("NotificationSocket", () => {
     expect(store.getState().notification.items.map(({ id }) => id)).toEqual([
       102, 101,
     ]);
+    expect(playNotificationSound).toHaveBeenCalledTimes(2);
   });
 });
