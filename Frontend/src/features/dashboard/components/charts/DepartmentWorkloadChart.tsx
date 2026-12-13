@@ -1,25 +1,9 @@
-import { memo } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-} from "recharts";
-
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { memo, useMemo } from "react";
+import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts";
 
 import {
   type ChartConfig,
   ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
@@ -28,74 +12,80 @@ import type { DashboardResponse } from "../../types/dashboardContract";
 
 const chartConfig = {
   active_jobs: {
-    label: "Active Jobs",
-    color: "hsl(var(--chart-1))",
+    label: "Active jobs",
+    color: "#0f766e",
   },
 } satisfies ChartConfig;
 
+const ROW_HEIGHT = 36;
+
 export const DepartmentWorkloadChart = memo(
   ({ data }: { data: DashboardResponse }) => {
-    return (
-      <Card className="rounded-lg">
-        <CardHeader className="p-4 pb-2">
-          <CardTitle className="text-sm font-medium">
-            Department Workload
-          </CardTitle>
-          <CardDescription className="text-xs">
-            Current active jobs by department
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="pt-0">
-          <ChartContainer config={chartConfig} className="h-64 w-full">
-            <BarChart
-              accessibilityLayer
-              data={data.charts.department_workload}
-              margin={{
-                left: 0,
-                right: 12,
-                top: 8,
-                bottom: 0,
-              }}
-              barGap={4}
-            >
-              <CartesianGrid vertical={false} />
-
-              <XAxis
-                dataKey="department"
-                tickLine={false}
-                axisLine={false}
-                tickMargin={8}
-                interval={0}
-                angle={-35}
-              />
-
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-                tickMargin={8}
-              />
-
-              <ChartTooltip
-                cursor={false}
-                content={<ChartTooltipContent indicator="dashed" />}
-              />
-
-              <ChartLegend content={<ChartLegendContent />} />
-
-              <Bar
-                dataKey="active_jobs"
-                fill="var(--color-active_jobs)"
-                radius={4}
-                maxBarSize={32}
-              />
-
-            </BarChart>
-          </ChartContainer>
-        </CardContent>
-      </Card>
+    const rows = useMemo(
+      () =>
+        [...(data.charts.department_workload ?? [])].sort(
+          (a, b) => b.active_jobs - a.active_jobs,
+        ),
+      [data.charts.department_workload],
     );
-  }
+
+    if (rows.length === 0) {
+      return (
+        <div className="flex h-40 items-center justify-center text-sm text-muted-foreground">
+          No active jobs in any department.
+        </div>
+      );
+    }
+
+    return (
+      <ChartContainer
+        config={chartConfig}
+        className="aspect-auto w-full"
+        style={{ height: Math.max(180, rows.length * ROW_HEIGHT + 16) }}
+      >
+        <BarChart
+          accessibilityLayer
+          data={rows}
+          layout="vertical"
+          margin={{ left: 0, right: 28, top: 4, bottom: 4 }}
+        >
+          <CartesianGrid horizontal={false} strokeDasharray="3 3" />
+
+          <XAxis type="number" hide />
+
+          <YAxis
+            dataKey="department"
+            type="category"
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+            width={76}
+            interval={0}
+          />
+
+          <ChartTooltip
+            cursor={false}
+            content={<ChartTooltipContent indicator="line" />}
+          />
+
+          <Bar
+            dataKey="active_jobs"
+            fill="var(--color-active_jobs)"
+            radius={[0, 4, 4, 0]}
+            maxBarSize={18}
+            isAnimationActive={false}
+          >
+            <LabelList
+              dataKey="active_jobs"
+              position="right"
+              offset={8}
+              className="fill-foreground text-xs tabular-nums"
+            />
+          </Bar>
+        </BarChart>
+      </ChartContainer>
+    );
+  },
 );
 
 DepartmentWorkloadChart.displayName = "DepartmentWorkloadChart";

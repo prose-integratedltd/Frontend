@@ -1,32 +1,71 @@
-import { Activity, Clock } from "lucide-react";
+import {
+  Briefcase,
+  ClipboardList,
+  FileText,
+  Receipt,
+  Ticket,
+  Truck,
+  type LucideIcon,
+} from "lucide-react";
 import { memo } from "react";
-import type { DashboardResponse } from "../../types/dashboardContract";
+import type {
+  ActivityFeedItem,
+  DashboardResponse,
+} from "../../types/dashboardContract";
+import { formatDateTime } from "../../utils/format";
+
+const ENTITY_ICON: Record<ActivityFeedItem["entity_type"], LucideIcon> = {
+  JOB: Briefcase,
+  DOCUMENT: FileText,
+  RFQ: ClipboardList,
+  TICKET: Ticket,
+  ASSET: Truck,
+  INVOICE: Receipt,
+};
 
 export const AuditActivityFeed = memo(
   ({ data }: { data: DashboardResponse }) => {
+    const activities = data.activities ?? [];
+
+    if (activities.length === 0) {
+      return (
+        <div className="py-8 text-center text-sm text-muted-foreground">
+          No recent activity to show.
+        </div>
+      );
+    }
+
     return (
-      <div className="space-y-2 text-xs">
-        {data.activities.map((act) => (
-          <div
-            key={act.id}
-            className="flex items-start justify-between border-b border-border/40 pb-1.5"
-          >
-            <div className="flex items-center gap-2">
-              <Activity className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-              <span className="font-bold">{act.actor}</span>
-              <span className="text-muted-foreground">{act.action}</span>
-              <span className="text-primary font-bold">{act.id}</span>
-              <span className="text-muted-foreground/80">
-                - {act.description}
+      <ul className="divide-y divide-border/60">
+        {activities.map((act) => {
+          const Icon = ENTITY_ICON[act.entity_type] ?? Briefcase;
+          return (
+            <li
+              key={`${act.id}-${act.timestamp}`}
+              className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0"
+            >
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                <Icon className="h-3.5 w-3.5" />
               </span>
-            </div>
-            <div className="flex items-center text-[10px] text-muted-foreground/70 shrink-0">
-              <Clock className="h-3 w-3 mr-1" />
-              {act.timestamp}
-            </div>
-          </div>
-        ))}
-      </div>
+
+              <div className="min-w-0 flex-1 text-sm">
+                <p className="leading-snug">
+                  <span className="font-medium">{act.actor}</span>{" "}
+                  <span className="text-muted-foreground">{act.action}</span>{" "}
+                  <span className="font-medium text-primary">{act.id}</span>
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {act.description}
+                </p>
+              </div>
+
+              <time className="shrink-0 pt-0.5 text-xs tabular-nums text-muted-foreground">
+                {formatDateTime(act.timestamp, act.timestamp)}
+              </time>
+            </li>
+          );
+        })}
+      </ul>
     );
   },
 );

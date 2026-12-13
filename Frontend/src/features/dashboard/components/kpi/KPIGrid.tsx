@@ -13,14 +13,14 @@ export const KPIGrid = memo(({ data }: { data: DashboardResponse }) => {
 
   if (groups.length === 0) {
     return (
-      <div className="col-span-full rounded-md border border-border/70 px-3 py-4 text-sm text-muted-foreground">
+      <div className="py-6 text-center text-sm text-muted-foreground">
         KPI summary is unavailable.
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+    <div className="grid grid-cols-1 gap-x-10 gap-y-8 xl:grid-cols-2">
       {groups.map(([category, metrics]) => (
         <KPICard key={category} category={category} metrics={metrics} />
       ))}

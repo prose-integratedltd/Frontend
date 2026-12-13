@@ -23,47 +23,47 @@ export interface WidgetDefinition {
   component: React.ComponentType<{ data: DashboardResponse }>;
 }
 
+// Spans are chosen so every row fills the 12-column grid:
+// 12 / 8 + 4 / 8 + 4 / 12
 export const WIDGET_REGISTRY: WidgetDefinition[] = [
   {
     id: "kpi_summary_grid",
-    title: "Operational Key Performance Indicators",
+    title: "Key performance indicators",
     requiredPermissions: [],
     gridSpan: { cols: 12 },
     component: KPIGrid,
   },
   {
     id: "revenue_trend_chart",
-    title: "Paid Revenue Trend",
+    title: "Paid revenue trend",
     requiredPermissions: [],
     gridSpan: { cols: 8 },
     component: RevenueTrendChart,
   },
   {
     id: "dept_workload_chart",
-    title: "Active Jobs by Department",
+    title: "Active jobs by department",
     requiredPermissions: [],
-    gridSpan: { cols: 6 },
+    gridSpan: { cols: 4 },
     component: DepartmentWorkloadChart,
   },
   {
-    id: "alerts_panel",
-    title: "Critical Operational Alerts",
-    requiredPermissions: [],
-    gridSpan: { cols: 6 },
-    component: AlertsPanel,
-  },
-
-  {
     id: "recent_jobs_table",
-    title: "Recently Created Jobs",
+    title: "Recently created jobs",
     requiredPermissions: [],
-    gridSpan: { cols: 12 },
+    gridSpan: { cols: 8 },
     component: RecentJobsTable,
   },
-
+  {
+    id: "alerts_panel",
+    title: "Operational alerts",
+    requiredPermissions: [],
+    gridSpan: { cols: 4 },
+    component: AlertsPanel,
+  },
   {
     id: "audit_activity_feed",
-    title: "System Operational Audit Feed",
+    title: "Audit activity",
     requiredPermissions: [],
     gridSpan: { cols: 12 },
     component: AuditActivityFeed,

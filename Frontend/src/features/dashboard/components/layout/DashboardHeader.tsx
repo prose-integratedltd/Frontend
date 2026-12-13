@@ -20,7 +20,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Search, RotateCcw, Maximize2, Download, FilterX } from "lucide-react";
+import { Search, RotateCw, Maximize2, Download, FilterX } from "lucide-react";
 import type { JobType } from "../../types/dashboardContract";
 
 export const DashboardHeader: React.FC<{
@@ -30,6 +30,13 @@ export const DashboardHeader: React.FC<{
   const dispatch = useAppDispatch();
   const filters = useAppSelector(selectDashboardFilters);
 
+  const hasActiveFilters = Boolean(
+    filters.searchQuery ||
+      filters.department ||
+      filters.jobType ||
+      filters.location,
+  );
+
   const handleSearchChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       dispatch(setFilters({ searchQuery: e.target.value }));
@@ -38,22 +45,24 @@ export const DashboardHeader: React.FC<{
   );
 
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4 py-2">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* Global ERP Context Search */}
-        <div className="relative w-72">
-          <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+    <header className="sticky top-0 z-20 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-3">
+        <div className="relative w-full sm:w-80">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+          />
           <Input
             type="search"
-            placeholder="Search Jobs, AWB, BL, RFQ, Assets..."
-            className="h-8 rounded border-border pl-8 text-xs focus-visible:ring-1 focus-visible:ring-ring rounded-lg"
+            aria-label="Search jobs, AWB, BL, RFQs and assets"
+            placeholder="Search jobs, AWB, BL, RFQ, assets"
+            className="h-9 rounded-md pl-8 text-sm"
             value={filters.searchQuery || ""}
             onChange={handleSearchChange}
           />
         </div>
 
-        {/* Global Operational Filters */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Select
             value={filters.department || "ALL"}
             onValueChange={(val) =>
@@ -62,11 +71,14 @@ export const DashboardHeader: React.FC<{
               )
             }
           >
-            <SelectTrigger className="h-8 w-40 rounded-lg text-xs">
+            <SelectTrigger
+              aria-label="Filter by department"
+              className="h-9 w-44 rounded-md text-sm"
+            >
               <SelectValue placeholder="Department" />
             </SelectTrigger>
-            <SelectContent className="rounded-none text-xs">
-              <SelectItem value="ALL">All Departments</SelectItem>
+            <SelectContent className="text-sm">
+              <SelectItem value="ALL">All departments</SelectItem>
               <SelectItem value="ADM">Administration</SelectItem>
               <SelectItem value="TRN">Transport</SelectItem>
               <SelectItem value="WRH">Warehouse</SelectItem>
@@ -88,54 +100,50 @@ export const DashboardHeader: React.FC<{
               )
             }
           >
-            <SelectTrigger className="h-8 w-40 rounded-lg text-xs">
-              <SelectValue placeholder="Job Type" />
+            <SelectTrigger
+              aria-label="Filter by job type"
+              className="h-9 w-40 rounded-md text-sm"
+            >
+              <SelectValue placeholder="Job type" />
             </SelectTrigger>
-            <SelectContent className="rounded-none text-xs">
-              <SelectItem value="ALL">All Job Types</SelectItem>
-              <SelectItem value="SEA_CLEARING">Sea Clearing</SelectItem>
-              <SelectItem value="AIR_CLEARING">Air Clearing</SelectItem>
+            <SelectContent className="text-sm">
+              <SelectItem value="ALL">All job types</SelectItem>
+              <SelectItem value="SEA_CLEARING">Sea clearing</SelectItem>
+              <SelectItem value="AIR_CLEARING">Air clearing</SelectItem>
               <SelectItem value="TRANSPORT">Transport</SelectItem>
             </SelectContent>
           </Select>
 
-          {/* Action Toolbar */}
-          <div className="mx-1 h-4 w-px bg-border" />
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-9 gap-1.5 px-2.5 text-sm text-muted-foreground"
+            onClick={() => dispatch(resetFilters())}
+            disabled={!hasActiveFilters}
+          >
+            <FilterX className="h-3.5 w-3.5" />
+            Clear filters
+          </Button>
+
+          <div className="mx-1 hidden h-5 w-px bg-border sm:block" />
 
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="outline"
                 size="icon"
-                className="h-8 w-8 rounded-lg border-border"
-                onClick={() => dispatch(resetFilters())}
-              >
-                <FilterX className="h-3.5 w-3.5" />
-                <span className="sr-only">Reset Filters</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="rounded-lg text-xs">
-              Reset Filters
-            </TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                className="h-8 w-8 rounded-lg border-border"
+                className="h-9 w-9 rounded-md"
                 onClick={onRefresh}
                 disabled={isFetching}
               >
-                <RotateCcw
+                <RotateCw
                   className={`h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`}
                 />
-                <span className="sr-only">Refresh Data</span>
+                <span className="sr-only">Refresh data</span>
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="bottom" className="rounded-lg text-xs">
-              Refresh Data
+            <TooltipContent side="bottom" className="text-xs">
+              Refresh data
             </TooltipContent>
           </Tooltip>
 
@@ -144,24 +152,21 @@ export const DashboardHeader: React.FC<{
               <Button
                 variant="outline"
                 size="icon"
-                className="h-8 w-8 rounded-lg border-border"
+                className="h-9 w-9 rounded-md"
                 onClick={() => dispatch(toggleFullscreen())}
               >
                 <Maximize2 className="h-3.5 w-3.5" />
-                <span className="sr-only">Toggle Fullscreen</span>
+                <span className="sr-only">Toggle fullscreen</span>
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="bottom" className="rounded-lg text-xs">
-              Toggle Fullscreen
+            <TooltipContent side="bottom" className="text-xs">
+              Toggle fullscreen
             </TooltipContent>
           </Tooltip>
 
-          <Button
-            variant="default"
-            size="sm"
-            className="h-8 rounded-lg px-3 text-xs"
-          >
-            <Download className="mr-1.5 h-3.5 w-3.5" /> Export Data
+          <Button size="sm" className="h-9 gap-1.5 rounded-md px-3 text-sm">
+            <Download className="h-3.5 w-3.5" />
+            Export data
           </Button>
         </div>
       </div>

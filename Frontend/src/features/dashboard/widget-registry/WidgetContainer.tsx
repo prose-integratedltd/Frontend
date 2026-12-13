@@ -14,15 +14,13 @@ export const WidgetContainer = memo(
     }
 
     return (
-      <Card className="rounded-lg border-border/80 bg-background shadow-sm flex flex-coloverflow-hidden">
-        <CardHeader className="p-2.5 px-3.5 border-border/60 flex flex-row items-center justify-between">
-          <CardTitle className="text-xs font-bold tracking-tight text-foreground/90 uppercase">
+      <Card className="flex h-full flex-col rounded-lg border-border bg-background shadow-none">
+        <CardHeader className="border-b border-border/60 px-4 py-3">
+          <CardTitle className="text-sm font-semibold text-foreground">
             {title}
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-2 flex-1 overflow-auto ">
-          {children}
-        </CardContent>
+        <CardContent className="min-w-0 flex-1 p-4">{children}</CardContent>
       </Card>
     );
   },
