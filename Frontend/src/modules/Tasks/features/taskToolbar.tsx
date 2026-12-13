@@ -29,10 +29,6 @@ export function TaskToolbar({ filters, setFilters, clearFilters }: TaskToolbarPr
   const [searchTerm, setSearchTerm] = useState((filters.search as string) || "");
 
   useEffect(() => {
-    setSearchTerm((filters.search as string) || "");
-  }, [filters.search]);
-
-  useEffect(() => {
     const handler = setTimeout(() => {
       if (searchTerm !== (filters.search || "")) {
         setFilters({ search: searchTerm || undefined });
@@ -42,8 +38,8 @@ export function TaskToolbar({ filters, setFilters, clearFilters }: TaskToolbarPr
     return () => clearTimeout(handler);
   }, [searchTerm, setFilters, filters.search]);
 
-  const hasActiveFilters = Object.entries(filters).some(
-    ([_, value]) => value !== undefined && value !== null && value !== "",
+  const hasActiveFilters = Object.values(filters).some(
+    (value) => value !== undefined && value !== null && value !== "",
   );
 
   return (

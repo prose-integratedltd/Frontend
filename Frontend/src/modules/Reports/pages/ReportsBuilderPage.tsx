@@ -12,12 +12,15 @@ import {
 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
+import type { PaginatedResponse } from "@/api/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { clientApi } from "@/modules/Clients/api";
+import { hrApi } from "@/modules/HR/api";
 import { reportsApi } from "../api";
 import {
   REPORT_FORMATS,
@@ -27,6 +30,22 @@ import {
   type ReportPreview,
   type ReportType,
 } from "../types";
+
+const fetchAllPages = async <T,>(
+  fetchPage: (page: number) => Promise<PaginatedResponse<T>>,
+) => {
+  const results: T[] = [];
+  let page = 1;
+  let response: PaginatedResponse<T>;
+
+  do {
+    response = await fetchPage(page);
+    results.push(...response.results);
+    page += 1;
+  } while (response.next);
+
+  return results;
+};
 
 const initialForm: ReportGenerationPayload = {
   report_type: "invoice",
@@ -92,6 +111,24 @@ export default function ReportsBuilderPage() {
     user_id: templateValue("user_id"),
     ...formOverrides,
   };
+
+  const isStaffReport =
+    form.report_type === "staff" || form.report_type === "performance";
+  const clientsQuery = useQuery({
+    queryKey: ["report-builder-clients"],
+    queryFn: () =>
+      fetchAllPages((page) => clientApi.list({ page, page_size: 100 })),
+  });
+  const staffQuery = useQuery({
+    queryKey: ["report-builder-staff"],
+    queryFn: () =>
+      fetchAllPages((page) =>
+        hrApi.listStaff({ page: String(page), page_size: "100" }),
+      ),
+    enabled: isStaffReport,
+  });
+  const clients = clientsQuery.data?.filter((client) => client.is_active) ?? [];
+  const staff = staffQuery.data?.filter((member) => member.is_active) ?? [];
 
   const statusQuery = useQuery({
     queryKey: ["report-generation-status", activeReportId],
@@ -329,17 +366,35 @@ export default function ReportsBuilderPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="client">
-                    {isClientReport ? "Client ID (required)" : "Client ID"}
+                    Client{isClientReport ? " (required)" : ""}
                   </Label>
-                  <Input
+                  <select
                     id="client"
-                    type="number"
-                    min="1"
+                    className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm"
                     required={isClientReport}
                     value={form.client}
                     onChange={(event) => updateForm("client", event.target.value)}
-                    placeholder="All clients"
-                  />
+                  >
+                    <option value="">
+                      {clientsQuery.isPending
+                        ? "Loading clients…"
+                        : clientsQuery.isError
+                          ? "Clients unavailable"
+                          : isClientReport
+                            ? "Choose a client"
+                            : "All clients"}
+                    </option>
+                    {clients.map((client) => (
+                      <option key={client.id} value={client.id}>
+                        {client.client_name}
+                      </option>
+                    ))}
+                  </select>
+                  {clientsQuery.isError && (
+                    <p role="alert" className="text-xs text-destructive">
+                      Could not load client options.
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -379,28 +434,49 @@ export default function ReportsBuilderPage() {
                 </div>
               </div>
 
-              {(form.report_type === "staff" || form.report_type === "performance") && (
+              {isStaffReport && (
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="created-by">Created by (user ID)</Label>
-                    <Input
+                    <Label htmlFor="created-by">Created by</Label>
+                    <select
                       id="created-by"
-                      type="number"
-                      min="1"
+                      className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm"
                       value={form.created_by}
                       onChange={(event) => updateForm("created_by", event.target.value)}
-                    />
+                    >
+                      <option value="">
+                        {staffQuery.isPending ? "Loading staff…" : "All staff"}
+                      </option>
+                      {staff.map((member) => (
+                        <option key={member.id} value={member.id}>
+                          {member.full_name || member.email}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="user-id">Staff member (user ID)</Label>
-                    <Input
+                    <Label htmlFor="user-id">Staff member</Label>
+                    <select
                       id="user-id"
-                      type="number"
-                      min="1"
+                      className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm"
                       value={form.user_id}
                       onChange={(event) => updateForm("user_id", event.target.value)}
-                    />
+                    >
+                      <option value="">
+                        {staffQuery.isPending ? "Loading staff…" : "All staff"}
+                      </option>
+                      {staff.map((member) => (
+                        <option key={member.id} value={member.id}>
+                          {member.full_name || member.email}
+                        </option>
+                      ))}
+                    </select>
                   </div>
+                  {staffQuery.isError && (
+                    <p role="alert" className="text-xs text-destructive md:col-span-2">
+                      Could not load staff options.
+                    </p>
+                  )}
                 </div>
               )}
 

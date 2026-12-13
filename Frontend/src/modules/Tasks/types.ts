@@ -1,4 +1,5 @@
-interface UserTask {
+export interface TaskUser {
+  id: number;
   username: string;
 }
 
@@ -15,9 +16,9 @@ export interface Task {
   title: string;
   description: string;
 
-  assigned_by: UserTask;
-  assigned_to: UserTask;
-  created_by: UserTask | null;
+  assigned_by: TaskUser;
+  assigned_to: TaskUser;
+  created_by: TaskUser | null;
 
   status: TaskStatus;
   expected_duration: string;
@@ -35,24 +36,16 @@ export interface Task {
 export interface TaskCreatePayload {
   title: string;
   description: string;
-
-  assigned_by: number;
   assigned_to: number;
-
-  status?: TaskStatus;
-
   expected_duration: string;
   proposed_start_date: string;
-
-  actual_start_datetime?: string | null;
-  completed_datetime?: string | null;
-
-  created_by?: number | null;
 }
 
-export interface TaskUpdatePayload extends Partial<
-  Omit<TaskCreatePayload, "assigned_by" | "created_by">
-> {}
+export interface TaskUpdatePayload {
+  status: TaskStatus;
+  actual_start_datetime: string | null;
+  completed_datetime: string | null;
+}
 
 export interface TaskListParams {
   page?: number;
@@ -62,10 +55,10 @@ export interface TaskListParams {
   ordering?: string;
 
   status?: TaskStatus;
-  assigned_by?: UserTask;
-  assigned_to?: UserTask;
+  assigned_by__username?: string;
+  assigned_to__username?: string;
   is_overdue?: boolean;
-  created_by?: UserTask;
+  created_by__username?: string;
 }
 
 export interface TaskSummaryUserStats {

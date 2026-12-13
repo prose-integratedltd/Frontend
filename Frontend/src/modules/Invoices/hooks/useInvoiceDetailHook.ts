@@ -12,15 +12,7 @@ import { jobDocumentApi } from "@/modules/Jobs/api/jobDocument.api";
 import type { DocumentType } from "@/modules/Jobs/types/document.types";
 import type { InvoiceCODParty, SaveCODPayload } from "@/modules/Invoices/types";
 import { useAppSelector } from "@/store/hooks";
-
-function downloadBlob(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  URL.revokeObjectURL(url);
-}
+import { downloadBlob } from "@/modules/Invoices/utils/downloadBlob";
 
 export function useInvoiceDetailHook() {
   const navigate = useNavigate();

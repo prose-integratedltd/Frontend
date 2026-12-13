@@ -63,7 +63,7 @@ const notificationSlice = createSlice({
           (item) => item.id === notification.id,
         );
         if (index !== -1) {
-          state.items[index] == notification;
+          state.items[index] = notification;
         }
       }
       if (

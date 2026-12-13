@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DynamicForm } from "@/components/forms/DynamicForm";
 import { rfqApi } from "@/modules/RFQs/api/rfqs.api";
-import { createRFQFormConfig } from "@/modules/RFQs/forms/rfqFormConfig";
+import {
+  createRFQFormConfig,
+  transformRFQFormData,
+} from "@/modules/RFQs/forms/rfqFormConfig";
 import type { RFQ } from "@/modules/RFQs/types";
 
 export default function RFQEditPage() {
@@ -75,6 +78,7 @@ export default function RFQEditPage() {
         initialData={{ ...rfq }}
         submitEndpoint={`/rfqs/${encodeURIComponent(rfq.rfq_id)}/`}
         submitMethod="PATCH"
+        transformData={transformRFQFormData}
         queryKey={["rfqs"]}
         onSuccess={() => {
           queryClient.invalidateQueries({ queryKey: ["rfqs-list"] });

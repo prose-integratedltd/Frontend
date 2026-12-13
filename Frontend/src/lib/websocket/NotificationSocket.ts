@@ -1,5 +1,9 @@
 import type { AppDispatch } from "@/store";
-import type { NotificationSocketEvent } from "@/features/notifications/types";
+import type {
+  Notification,
+  NotificationSocketEvent,
+} from "@/features/notifications/types";
+import { toast } from "sonner";
 import {
   notificationReadUpdated,
   notificationReceived,
@@ -111,7 +115,7 @@ class NotificationSocket {
         break;
 
       case "notification.created":
-        this.dispatch?.(notificationReceived(data.data.notification));
+        this.handleNotificationCreated(data.data.notification);
         break;
 
       case "notification.read":
@@ -143,6 +147,25 @@ class NotificationSocket {
       case "connection.error":
         console.error("Notification websocket error:", data.data.message);
         break;
+    }
+  }
+
+  private handleNotificationCreated(notification: Notification) {
+    this.dispatch?.(notificationReceived(notification));
+
+    const options = { description: notification.message };
+    switch (notification.level) {
+      case "success":
+        toast.success(notification.title, options);
+        break;
+      case "warning":
+        toast.warning(notification.title, options);
+        break;
+      case "error":
+        toast.error(notification.title, options);
+        break;
+      default:
+        toast.info(notification.title, options);
     }
   }
 

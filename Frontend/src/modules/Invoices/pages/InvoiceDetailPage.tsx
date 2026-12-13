@@ -10,12 +10,12 @@ import {
   Send,
   ShieldCheck,
   Trash,
-  Trash2,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Permission } from "@/components/auth/Permission";
+import { DeleteButton } from "@/components/DeleteButton";
 import { PERMISSIONS } from "@/constants/permissions";
 import {
   DropdownMenu,
@@ -193,7 +193,6 @@ function InvoiceDetailPageContent() {
                   Download PDF
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  disabled={invoice.approval_status !== "approved"}
                   onClick={handleDownloadExcel}
                 >
                   Download Excel
@@ -203,22 +202,15 @@ function InvoiceDetailPageContent() {
 
             {invoice.status === "draft" && (
               <Permission permission={PERMISSIONS.INVOICES_DELETE}>
-                <Button
-                  size="sm"
-                  variant="destructive"
+                <DeleteButton
+                  onDelete={() => deleteMutation.mutateAsync()}
+                  title="Delete"
+                  description={`Are you sure you want to delete draft invoice "${invoice.invoice_number}"? This action cannot be undone.`}
+                  itemLabel={`draft invoice "${invoice.invoice_number}"`}
+                  size="default"
                   disabled={deleteMutation.isPending}
-                  onClick={() => {
-                    if (
-                      confirm(
-                        "Are you sure you want to delete this draft invoice?",
-                      )
-                    ) {
-                      deleteMutation.mutate();
-                    }
-                  }}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                  
+                />
               </Permission>
             )}
           </div>
@@ -412,6 +404,22 @@ function InvoiceDetailPageContent() {
                   )}
                 </TableBody>
               </Table>
+            </div>
+            <div className="ml-auto w-full max-w-sm space-y-2 border-t pt-3 text-sm">
+              <div className="flex justify-between gap-4">
+                <span className="text-muted-foreground">Subtotal</span>
+                <span>{formatCurrency(invoice.subtotal, invoice.currency)}</span>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-muted-foreground">
+                  Tax (VAT {Number(invoice.vat_rate) * 100}%)
+                </span>
+                <span>{formatCurrency(invoice.vat_amount, invoice.currency)}</span>
+              </div>
+              <div className="flex justify-between gap-4 border-t pt-2 font-semibold">
+                <span>Total</span>
+                <span>{formatCurrency(invoice.amount, invoice.currency)}</span>
+              </div>
             </div>
           </div>
 
@@ -633,29 +641,46 @@ function InvoiceDetailPageContent() {
             </Permission>
           </div>
           {jobDocsData?.documents && jobDocsData.documents.length > 0 ? (
-            <div className="space-y-2">
+            <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
               {jobDocsData.documents.map((doc) => (
                 <div
                   key={doc.id}
-                  className="flex items-center justify-between rounded-md border p-3 transition-colors hover:bg-muted/40"
+                  className="flex items-start justify-between gap-4 rounded-md border p-3 transition-colors hover:bg-muted/40"
                 >
-                  <div className="flex items-center gap-3">
-                    <Paperclip className="h-4 w-4 text-muted-foreground" />
-                    <div>
-                      <p className="text-sm font-medium">
-                        {doc.name || doc.file_name}
+                  <div className="flex min-w-0 items-start gap-3">
+                    <Paperclip className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                    <div className="min-w-0 space-y-1">
+                      <p className="break-words text-sm font-medium">
+                        {doc.title}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {doc.file_type || "Document"}
+                        {DOCUMENT_TYPES.find(
+                          (type) => type.value === doc.document_type,
+                        )?.label ?? doc.document_type}
+                        {" · "}Job #{doc.job}
+                      </p>
+                      {doc.description && (
+                        <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+                          {doc.description}
+                        </p>
+                      )}
+                      <p className="text-xs text-muted-foreground">
+                        Uploaded {new Date(doc.uploaded_at).toLocaleString()}
+                        {" · "}
+                        {doc.uploaded_by
+                          ? `User #${doc.uploaded_by}`
+                          : "Uploader unavailable"}
                       </p>
                     </div>
                   </div>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => window.open(doc.file_url, "_blank")}
-                  >
-                    View
+                  <Button size="sm" variant="ghost" asChild>
+                    <a
+                      href={doc.file}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open
+                    </a>
                   </Button>
                 </div>
               ))}

@@ -1,6 +1,13 @@
 import { API } from "@/api";
 import type { PaginatedResponse } from "@/api/types";
-import type { Task, TaskCreatePayload, TaskListParams, TaskSummaryResponse } from "../types";
+import type {
+  Task,
+  TaskCreatePayload,
+  TaskListParams,
+  TaskSummaryResponse,
+  TaskUpdatePayload,
+  TaskUser,
+} from "../types";
 
 
 export const taskApi = {
@@ -19,8 +26,13 @@ export const taskApi = {
     return data;
   },
 
-  update: async (id: number, payload: Partial<Task>): Promise<Task> => {
+  update: async (id: number, payload: TaskUpdatePayload): Promise<Task> => {
     const { data } = await API.patch(`/tasks/${id}/`, payload);
+    return data;
+  },
+
+  assignees: async (): Promise<TaskUser[]> => {
+    const { data } = await API.get<TaskUser[]>("/tasks/assignees/");
     return data;
   },
 

@@ -233,6 +233,16 @@ export interface InvoiceListParams extends PaginatedParams {
 
   status?: InvoiceStatus;
   client?: number;
+  currency?: InvoiceCurrency;
+  job_type?: string;
+  job_id?: string;
+  department?: string;
+  created_after?: string;
+  created_before?: string;
+  due_after?: string;
+  due_before?: string;
+  min_amount?: string;
+  max_amount?: string;
 }
 
 /* =========================================================
@@ -289,12 +299,14 @@ export interface SaveCODPayload {
  * ========================================================= */
 
 export interface JobDocument {
-  id: number | string;
-  name?: string;
-  file_name?: string;
-  file_type?: string;
-  file_url: string;
-  uploaded_at?: string;
+  id: number;
+  job: number;
+  file: string;
+  title: string;
+  description: string | null;
+  document_type: string;
+  uploaded_by: number | null;
+  uploaded_at: string;
 }
 
 /* =========================================================

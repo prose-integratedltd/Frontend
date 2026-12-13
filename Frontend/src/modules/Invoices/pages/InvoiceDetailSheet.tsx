@@ -1,19 +1,10 @@
-import { useEffect, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import {
-  Edit2,
-  Trash2,
-  Send,
-  CheckCircle2,
   Download,
   FileText,
   ShieldCheck,
   Paperclip,
-  Save,
-  Plus,
-  Trash,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 
 import {
   Sheet,
@@ -37,7 +28,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 
 import {
   DropdownMenu,
@@ -47,15 +38,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { formatCurrency } from "@/utils/formatters";
-import { toast } from "sonner";
+import { DOCUMENT_TYPES } from "@/modules/Jobs/types";
 
 import { invoiceApi } from "../api";
+import { downloadBlob } from "../utils/downloadBlob";
 
-import type {
-  InvoiceCODParty,
-  InvoiceStatus,
-  SaveCODPayload,
-} from "../types";
+import type { InvoiceStatus } from "../types";
 
 const statusStyles: Record<InvoiceStatus, string> = {
   draft: "bg-status-draft-bg text-status-draft",
@@ -83,33 +71,6 @@ export function InvoiceDetailSheet({
   open,
   onOpenChange,
 }: InvoiceDetailSheetProps) {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-
-  /*
-   * --------------------------------------------------------------------------
-   * COD EDITING STATE
-   * --------------------------------------------------------------------------
-   *
-   * We deliberately use the existing InvoiceCODParty type.
-   *
-   * The backend response contains:
-   *
-   * {
-   *   id,
-   *   name,
-   *   amount,
-   *   order,
-   *   cod
-   * }
-   *
-   * For newly-created parties, id/cod are simply omitted.
-   */
-
-  const [codPercentage, setCodPercentage] = useState<number>(7);
-
-  const [codParties, setCodParties] = useState<InvoiceCODParty[]>([]);
-
   /*
    * --------------------------------------------------------------------------
    * INVOICE
@@ -184,6 +145,16 @@ export function InvoiceDetailSheet({
     enabled: Boolean(invoiceNumber) && open,
   });
 
+  const handleDownloadExcel = async () => {
+    if (!invoice) return;
+    try {
+      const workbook = await invoiceApi.downloadExcel(invoice.invoice_number);
+      downloadBlob(workbook, `INV ${invoice.invoice_number}.xlsx`);
+    } catch {
+      toast.error("Unable to download the invoice spreadsheet.");
+    }
+  };
+
   /*
    * --------------------------------------------------------------------------
    * COD PARTIES
@@ -226,251 +197,10 @@ export function InvoiceDetailSheet({
     enabled: Boolean(invoice?.job_id) && open,
   });
 
-  /*
-   * --------------------------------------------------------------------------
-   * HYDRATE COD EDITING STATE
-   * --------------------------------------------------------------------------
-   *
-   * API data -> local editable state.
-   *
-   * We don't mutate React Query's cached objects directly.
-   */
-
-  useEffect(() => {
-    if (codLoading) {
-      return;
-    }
-
-    if (!cod) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setCodPercentage((current) => (current === 7 ? current : 7));
-      setCodParties((current) => (current.length === 0 ? current : []));
-      return;
-    }
-
-    if (codPartiesLoading) {
-      return;
-    }
-
-    const nextPercentage = Number(cod.percentage) || 0;
-    const nextParties = codPartiesData.map((party, index) => ({
-      ...party,
-      amount: Number(party.amount) || 0,
-      order: party.order ?? index,
-    }));
-
-    setCodPercentage((current) =>
-      current === nextPercentage ? current : nextPercentage,
-    );
-    setCodParties((current) =>
-      JSON.stringify(current) === JSON.stringify(nextParties)
-        ? current
-        : nextParties,
-    );
-  }, [cod, codLoading, codPartiesData, codPartiesLoading]);
-
-  /*
-   * --------------------------------------------------------------------------
-   * MUTATIONS
-   * --------------------------------------------------------------------------
-   */
-
-  const submitMutation = useMutation({
-    mutationFn: () => {
-      if (!invoiceNumber) {
-        throw new Error("Invoice number is required");
-      }
-
-      return invoiceApi.submit(invoiceNumber);
-    },
-
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ["invoices", invoiceNumber],
-        }),
-
-        queryClient.invalidateQueries({
-          queryKey: ["invoices-list"],
-        }),
-      ]);
-    },
-  });
-
-  const payMutation = useMutation({
-    mutationFn: () => {
-      if (!invoiceNumber) {
-        throw new Error("Invoice number is required");
-      }
-
-      return invoiceApi.markAsPaid(invoiceNumber);
-    },
-
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ["invoices", invoiceNumber],
-        }),
-
-        queryClient.invalidateQueries({
-          queryKey: ["invoices-list"],
-        }),
-      ]);
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: () => {
-      if (!invoiceNumber) {
-        throw new Error("Invoice number is required");
-      }
-
-      return invoiceApi.delete(invoiceNumber);
-    },
-
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: ["invoices-list"],
-      });
-
-      onOpenChange(false);
-    },
-  });
-
-  const saveCodMutation = useMutation({
-    mutationFn: (payload: SaveCODPayload) => {
-      if (!invoiceNumber) {
-        throw new Error("Invoice number is required");
-      }
-
-      return invoiceApi.saveCOD(invoiceNumber, payload);
-    },
-
-    onSuccess: async () => {
-      /*
-       * saveCOD() causes the backend to recalculate:
-       *
-       * - InvoiceCOD
-       * - InvoiceCODParty
-       * - InvoiceLineItem
-       *
-       * Therefore all three queries need invalidation.
-       */
-
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ["invoices", invoiceNumber],
-        }),
-
-        queryClient.invalidateQueries({
-          queryKey: ["invoice-line-items", invoiceNumber],
-        }),
-
-        queryClient.invalidateQueries({
-          queryKey: ["invoice-cod", invoiceNumber],
-        }),
-
-        queryClient.invalidateQueries({
-          queryKey: ["invoice-cod-parties", invoiceNumber],
-        }),
-
-        queryClient.invalidateQueries({
-          queryKey: ["invoices-list"],
-        }),
-      ]);
-    },
-  });
-
-  /*
-   * --------------------------------------------------------------------------
-   * COD CALCULATIONS
-   * --------------------------------------------------------------------------
-   */
-
-  const thirdPartyTotal = codParties.reduce(
-    (total, party) => total + (Number(party.amount) || 0),
-    0,
-  );
-
-  const calculatedCodAmount = (thirdPartyTotal * (codPercentage || 0)) / 100;
-
+  const codPercentage = Number(cod?.percentage) || 0;
+  const thirdPartyTotal = Number(cod?.third_party_total) || 0;
+  const calculatedCodAmount = Number(cod?.cod_amount) || 0;
   const calculatedTotal = thirdPartyTotal + calculatedCodAmount;
-
-  /*
-   * --------------------------------------------------------------------------
-   * COD PARTY HANDLERS
-   * --------------------------------------------------------------------------
-   */
-
-  const handleAddParty = () => {
-    setCodParties((current) => [
-      ...current,
-
-      {
-        name: "",
-        amount: 0,
-        order: current.length,
-      },
-    ]);
-  };
-
-  const handleRemoveParty = (index: number) => {
-    setCodParties((current) =>
-      current.filter((_, partyIndex) => partyIndex !== index),
-    );
-  };
-
-  const handlePartyChange = (
-    index: number,
-    field: "name" | "amount",
-    value: string | number,
-  ) => {
-    setCodParties((current) =>
-      current.map((party, partyIndex) =>
-        partyIndex === index
-          ? {
-              ...party,
-              [field]: value,
-            }
-          : party,
-      ),
-    );
-  };
-
-  /*
-   * --------------------------------------------------------------------------
-   * SAVE COD
-   * --------------------------------------------------------------------------
-   */
-
-  const handleSaveCOD = () => {
-    if (
-      codParties.some(
-        (party) => !party.name.trim() || Number(party.amount) <= 0,
-      )
-    ) {
-      toast.error("Add a name and positive amount for every third-party party.");
-      return;
-    }
-
-    const payload: SaveCODPayload = {
-      percentage: codPercentage,
-
-      parties: codParties.map((party, index) => ({
-        ...(party.id !== undefined
-          ? {
-              id: party.id,
-            }
-          : {}),
-
-        name: party.name,
-        amount: Number(party.amount) || 0,
-        order: index,
-      })),
-    };
-
-    saveCodMutation.mutate(payload);
-  };
 
   /*
    * --------------------------------------------------------------------------
@@ -544,50 +274,13 @@ export function InvoiceDetailSheet({
                       </DropdownMenuItem>
 
                       <DropdownMenuItem
-                        onClick={() =>
-                          window.open(
-                            `/api/invoices/${invoice.invoice_number}/excel/`,
-                          )
-                        }
+                        onClick={handleDownloadExcel}
                       >
                         Download Excel
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
 
-                  {invoice.status !== "paid" && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        onOpenChange(false);
-
-                        navigate(`/invoices/${invoice.invoice_number}/edit`);
-                      }}
-                    >
-                      <Edit2 className="mr-2 h-4 w-4" />
-                      Edit
-                    </Button>
-                  )}
-
-                  {invoice.status === "draft" && (
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      disabled={deleteMutation.isPending}
-                      onClick={() => {
-                        if (
-                          confirm(
-                            "Are you sure you want to delete this draft invoice?",
-                          )
-                        ) {
-                          deleteMutation.mutate();
-                        }
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  )}
                 </div>
               </div>
 
@@ -601,40 +294,6 @@ export function InvoiceDetailSheet({
                 Client: {invoice.client_name || "N/A"}
               </SheetDescription>
             </SheetHeader>
-
-            {/* ---------------------------------------------------------------- */}
-            {/* QUICK ACTIONS                                                    */}
-            {/* ---------------------------------------------------------------- */}
-
-            <div className="flex flex-wrap gap-2">
-              {invoice.status === "draft" && (
-                <Button
-                  size="sm"
-                  className="bg-blue-600 text-white hover:bg-blue-700"
-                  onClick={() => submitMutation.mutate()}
-                  disabled={submitMutation.isPending}
-                >
-                  <Send className="mr-2 h-4 w-4" />
-
-                  {submitMutation.isPending
-                    ? "Submitting..."
-                    : "Submit Invoice"}
-                </Button>
-              )}
-
-              {invoice.status !== "paid" && invoice.status !== "cancelled" && (
-                <Button
-                  size="sm"
-                  className="bg-emerald-600 text-white hover:bg-emerald-700"
-                  onClick={() => payMutation.mutate()}
-                  disabled={payMutation.isPending}
-                >
-                  <CheckCircle2 className="mr-2 h-4 w-4" />
-
-                  {payMutation.isPending ? "Processing..." : "Mark as Paid"}
-                </Button>
-              )}
-            </div>
 
             {/* ---------------------------------------------------------------- */}
             {/* TABS                                                              */}
@@ -806,110 +465,42 @@ export function InvoiceDetailSheet({
                     </h4>
 
                     <p className="text-xs text-muted-foreground">
-                      Configure third-party agency charges and COD commission
-                      percentage.
+                      View third-party charges and COD commission details.
                     </p>
                   </div>
-
-                  <Button
-                    size="sm"
-                    onClick={handleSaveCOD}
-                    disabled={saveCodMutation.isPending}
-                  >
-                    <Save className="mr-2 h-4 w-4" />
-
-                    {saveCodMutation.isPending ? "Saving..." : "Save & Sync"}
-                  </Button>
                 </div>
-
-                {/* Percentage */}
 
                 <div className="space-y-3 rounded-lg border bg-muted/20 p-3">
-                  <div className="w-48">
-                    <label className="text-xs font-medium text-muted-foreground">
-                      Agency COD %
-                    </label>
-
-                    <div className="mt-1 flex items-center gap-2">
-                      <Input
-                        type="number"
-                        step="0.001"
-                        value={codPercentage}
-                        onChange={(event) =>
-                          setCodPercentage(Number(event.target.value) || 0)
-                        }
-                        className="bg-background"
-                      />
-
-                      <span className="text-sm font-semibold">%</span>
-                    </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-muted-foreground">
+                      Agency COD
+                    </span>
+                    <span className="text-sm font-semibold">
+                      {cod ? `${codPercentage}%` : "Not configured"}
+                    </span>
                   </div>
                 </div>
 
-                {/* Parties */}
-
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h5 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Third-Party Parties
-                    </h5>
-
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={handleAddParty}
-                    >
-                      <Plus className="mr-1 h-3.5 w-3.5" />
-                      Add Party
-                    </Button>
-                  </div>
-
+                <div className="space-y-2">
+                  <h5 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Third-Party Parties
+                  </h5>
                   <div className="space-y-2">
-                    {codParties.map((party, index) => (
+                    {codPartiesData.map((party) => (
                       <div
-                        key={party.id ?? `new-party-${index}`}
-                        className="flex items-center gap-2 rounded-md border bg-background p-2"
+                        key={party.id}
+                        className="flex items-center justify-between gap-3 rounded-md border bg-background p-3"
                       >
-                        <Input
-                          placeholder="Party Name (e.g. NAFDAC, NAHCO)"
-                          value={party.name}
-                          onChange={(event) =>
-                            handlePartyChange(index, "name", event.target.value)
-                          }
-                          className="flex-1"
-                        />
-
-                        <Input
-                          type="number"
-                          step="0.01"
-                          placeholder="Amount"
-                          value={party.amount === 0 ? "" : party.amount}
-                          onChange={(event) =>
-                            handlePartyChange(
-                              index,
-                              "amount",
-                              Number(event.target.value) || 0,
-                            )
-                          }
-                          className="w-36"
-                        />
-
-                        <Button
-                          type="button"
-                          size="icon"
-                          variant="ghost"
-                          className="h-9 w-9 text-destructive"
-                          onClick={() => handleRemoveParty(index)}
-                        >
-                          <Trash className="h-4 w-4" />
-                        </Button>
+                        <span className="text-sm font-medium">{party.name}</span>
+                        <span className="text-sm">
+                          {formatCurrency(party.amount, invoice.currency)}
+                        </span>
                       </div>
                     ))}
 
-                    {codParties.length === 0 && (
+                    {codPartiesData.length === 0 && (
                       <div className="rounded-md border border-dashed p-4 text-center text-xs text-muted-foreground">
-                        No third-party charges added. Click "Add Party" to
-                        begin, or save to remove the COD setup.
+                        No third-party charges configured.
                       </div>
                     )}
                   </div>
@@ -958,32 +549,47 @@ export function InvoiceDetailSheet({
                 </h4>
 
                 {jobDocsData?.documents && jobDocsData.documents.length > 0 ? (
-                  <div className="space-y-2">
+                  <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
                     {jobDocsData.documents.map((doc) => (
                       <div
                         key={doc.id}
-                        className="flex items-center justify-between rounded-md border p-3 transition-colors hover:bg-muted/40"
+                        className="flex items-start justify-between gap-4 rounded-md border p-3 transition-colors hover:bg-muted/40"
                       >
-                        <div className="flex items-center gap-3">
-                          <Paperclip className="h-4 w-4 text-muted-foreground" />
-
-                          <div>
-                            <p className="text-sm font-medium">
-                              {doc.name || doc.file_name}
+                        <div className="flex min-w-0 items-start gap-3">
+                          <Paperclip className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                          <div className="min-w-0 space-y-1">
+                            <p className="break-words text-sm font-medium">
+                              {doc.title}
                             </p>
-
                             <p className="text-xs text-muted-foreground">
-                              {doc.file_type || "Document"}
+                              {DOCUMENT_TYPES.find(
+                                (type) => type.value === doc.document_type,
+                              )?.label ?? doc.document_type}
+                              {" · "}Job #{doc.job}
+                            </p>
+                            {doc.description && (
+                              <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+                                {doc.description}
+                              </p>
+                            )}
+                            <p className="text-xs text-muted-foreground">
+                              Uploaded{" "}
+                              {new Date(doc.uploaded_at).toLocaleString()}
+                              {" · "}
+                              {doc.uploaded_by
+                                ? `User #${doc.uploaded_by}`
+                                : "Uploader unavailable"}
                             </p>
                           </div>
                         </div>
-
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => window.open(doc.file_url, "_blank")}
-                        >
-                          View
+                        <Button size="sm" variant="ghost" asChild>
+                          <a
+                            href={doc.file}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Open
+                          </a>
                         </Button>
                       </div>
                     ))}

@@ -3,7 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DynamicForm } from "@/components/forms/DynamicForm";
-import { createRFQFormConfig } from "@/modules/RFQs/forms/rfqFormConfig";
+import {
+  createRFQFormConfig,
+  transformRFQFormData,
+} from "@/modules/RFQs/forms/rfqFormConfig";
 import { useDirtyRegistry } from "@/hooks/dirty-registry";
 
 export default function RFQCreatePage() {
@@ -38,6 +41,7 @@ export default function RFQCreatePage() {
         config={createRFQFormConfig()}
         submitEndpoint="/rfqs/"
         submitMethod="POST"
+        transformData={transformRFQFormData}
         queryKey="rfqs-list"
         onDirtyChange={handleDirtyChange}
         onSuccess={() => {

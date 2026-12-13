@@ -1,9 +1,22 @@
 export type NotificationIconName =
   | "Job"
+  | "Ticket"
   | "Invoice"
-  | "User"
   | "RFQ"
-  | "Report";
+  | "Asset"
+  | "Warehouse"
+  | "Chat"
+  | "User"
+  | "Report"
+  | "Task"
+  | "Comment"
+  | "Info"
+  | "CheckCircle"
+  | "Clock"
+  | "Lock"
+  | "Shield"
+  | "Mail"
+  | "System";
 
 export type NotificationLevel = "info" | "success" | "warning" | "error";
 
@@ -38,7 +51,7 @@ export interface Notification {
   created_at: string;
 
   actor?: NotificationActor | null;
-  icon?: NotificationIconName;
+  icon?: NotificationIconName | null;
 }
 
 export interface NotificationState {

@@ -12,7 +12,10 @@ import { useBlocker, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { rfqApi } from "@/modules/RFQs/api/rfqs.api";
 import type { RFQ, RFQReference } from "@/modules/RFQs/types";
-import { createRFQFormConfig } from "@/modules/RFQs/forms/rfqFormConfig";
+import {
+  createRFQFormConfig,
+  transformRFQFormData,
+} from "@/modules/RFQs/forms/rfqFormConfig";
 import { jobApi } from "@/modules/Jobs/api";
 import { DirtyProvider, useDirtyRegistry } from "@/hooks/dirty-registry";
 import { Permission } from "@/components/auth/Permission";
@@ -319,6 +322,7 @@ export function RFQFormTab({ rfq }: { rfq: RFQ }) {
           initialData={{ ...rfq }}
           submitEndpoint={`/rfqs/${encodeURIComponent(rfq.rfq_id)}/`}
           submitMethod="PATCH"
+          transformData={transformRFQFormData}
           queryKey={["rfqs", rfq.rfq_id]}
           onDirtyChange={(dirty) => setTabDirty("overview", dirty)}
           onSuccess={() => {

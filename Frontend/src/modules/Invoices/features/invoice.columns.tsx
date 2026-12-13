@@ -22,8 +22,10 @@ const statusStyles: Record<InvoiceStatus, string> = {
 
 export function createInvoiceColumns({
   onView,
+  onInvoiceClick,
 }: {
   onView?: (invoice: InvoiceListItem) => void;
+  onInvoiceClick?: (invoice: InvoiceListItem) => void;
 } = {}): ColumnDef<InvoiceListItem>[] {
   return [
     {
@@ -33,7 +35,7 @@ export function createInvoiceColumns({
         <button
           type="button"
           className="font-medium text-left text-foreground hover:text-primary"
-          onClick={() => onView?.(row.original)}
+          onClick={() => onInvoiceClick?.(row.original)}
         >
           {row.getValue("invoice_number")}
         </button>
@@ -42,7 +44,18 @@ export function createInvoiceColumns({
     {
       accessorKey: "client_name",
       header: "Client",
-      cell: ({ row }) => row.getValue("client_name") || "—",
+      cell: ({ row }) => {
+        const clientName = String(row.getValue("client_name") || "—");
+
+        return (
+          <div
+            className="w-56 max-w-full whitespace-normal break-words"
+            title={clientName}
+          >
+            {clientName}
+          </div>
+        );
+      },
     },
     {
       accessorKey: "description",

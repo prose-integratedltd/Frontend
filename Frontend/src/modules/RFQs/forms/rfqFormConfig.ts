@@ -1,5 +1,22 @@
+import { format } from "date-fns";
 import type { FormConfig } from "@/components/forms/types";
 import { clientField } from "@/modules/Jobs/forms/configs/common-fields";
+
+export function transformRFQFormData(data: unknown): unknown {
+  if (typeof data !== "object" || data === null || Array.isArray(data)) {
+    return data;
+  }
+
+  const transformed = { ...(data as Record<string, unknown>) };
+  for (const field of ["deadline", "expected_delivery_date"]) {
+    const value = transformed[field];
+    if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      transformed[field] = format(value, "yyyy-MM-dd");
+    }
+  }
+
+  return transformed;
+}
 
 export function createRFQFormConfig(): FormConfig {
   return {
