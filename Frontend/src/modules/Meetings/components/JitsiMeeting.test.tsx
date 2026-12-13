@@ -5,6 +5,7 @@ import { JitsiMeeting } from "./JitsiMeeting";
 
 describe("JitsiMeeting", () => {
   afterEach(() => {
+    vi.useRealTimers();
     delete window.JitsiMeetExternalAPI;
     document
       .querySelectorAll('script[src*="external_api.js"]')
@@ -81,6 +82,43 @@ describe("JitsiMeeting", () => {
     });
 
     expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(screen.getByText("Could not load Jitsi Meet.")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Could not load Jitsi Meet. Check that the Jitsi service is running and accessible from this browser.",
+      ),
+    ).toBeTruthy();
+    expect(script?.isConnected).toBe(false);
+  });
+
+  it("shows an error instead of loading forever when the Jitsi script times out", async () => {
+    vi.useFakeTimers();
+    render(
+      <JitsiMeeting
+        ticket={{
+          domain: "meet.unresponsive.test",
+          room: "prose-room",
+          token: "secret-token",
+          expires_at: "2026-10-24T18:00:00Z",
+        }}
+        displayName="Alex Organizer"
+        onClose={vi.fn()}
+      />,
+    );
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(20_000);
+    });
+
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Timed out loading Jitsi Meet. Check that the Jitsi service is running and accessible from this browser.",
+      ),
+    ).toBeTruthy();
+    expect(
+      document.querySelector(
+        'script[src*="meet.unresponsive.test/external_api.js"]',
+      ),
+    ).toBeNull();
   });
 });

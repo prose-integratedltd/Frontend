@@ -30,32 +30,55 @@ interface JitsiMeetingProps {
   onClose: () => void;
 }
 
+const JITSI_SCRIPT_LOAD_TIMEOUT_MS = 20_000;
+const jitsiApiLoads = new Map<string, Promise<void>>();
+
 function loadJitsiApi(domain: string): Promise<void> {
   if (window.JitsiMeetExternalAPI) return Promise.resolve();
   const scriptUrl = `https://${domain}/external_api.js`;
-  const existingScript = document.querySelector<HTMLScriptElement>(
+  const pendingLoad = jitsiApiLoads.get(scriptUrl);
+  if (pendingLoad) return pendingLoad;
+
+  const staleScript = document.querySelector<HTMLScriptElement>(
     `script[src="${scriptUrl}"]`,
   );
+  staleScript?.remove();
 
-  if (existingScript) {
-    return new Promise((resolve, reject) => {
-      existingScript.addEventListener("load", () => resolve(), { once: true });
-      existingScript.addEventListener(
-        "error",
-        () => reject(new Error("Could not load Jitsi Meet.")),
-        { once: true },
-      );
-    });
-  }
-
-  return new Promise((resolve, reject) => {
+  const scriptLoad = new Promise<void>((resolve, reject) => {
     const script = document.createElement("script");
     script.src = scriptUrl;
     script.async = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Could not load Jitsi Meet."));
+    const timeout = window.setTimeout(() => {
+      script.remove();
+      reject(
+        new Error(
+          "Timed out loading Jitsi Meet. Check that the Jitsi service is running and accessible from this browser.",
+        ),
+      );
+    }, JITSI_SCRIPT_LOAD_TIMEOUT_MS);
+    script.onload = () => {
+      window.clearTimeout(timeout);
+      resolve();
+    };
+    script.onerror = () => {
+      window.clearTimeout(timeout);
+      script.remove();
+      reject(
+        new Error(
+          "Could not load Jitsi Meet. Check that the Jitsi service is running and accessible from this browser.",
+        ),
+      );
+    };
     document.head.appendChild(script);
   });
+
+  const trackedLoad = scriptLoad.finally(() => {
+    if (jitsiApiLoads.get(scriptUrl) === trackedLoad) {
+      jitsiApiLoads.delete(scriptUrl);
+    }
+  });
+  jitsiApiLoads.set(scriptUrl, trackedLoad);
+  return trackedLoad;
 }
 
 export function JitsiMeeting({
