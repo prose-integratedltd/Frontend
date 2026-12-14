@@ -11,7 +11,7 @@ import {
   TicketIcon,
   BoxesIcon,
   ContactIcon,
-  FileSignatureIcon,
+  // FileSignatureIcon,
   FileQuestionIcon,
   Settings2Icon,
   WarehouseIcon,
