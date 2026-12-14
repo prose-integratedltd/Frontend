@@ -25,8 +25,10 @@ class MockWebSocket {
   onmessage: ((event: MessageEvent) => void) | null = null;
   onerror: ((event: Event) => void) | null = null;
   onclose: ((event: CloseEvent) => void) | null = null;
+  url: string;
 
-  constructor() {
+  constructor(url: string) {
+    this.url = url;
     MockWebSocket.latest = this;
   }
 
@@ -63,6 +65,18 @@ describe("NotificationSocket", () => {
   afterEach(() => {
     NotificationSocket.disconnect();
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("uses the frontend origin for the notification socket when no URL is configured", async () => {
+    vi.stubEnv("VITE_WS_URL", "");
+
+    const connecting = NotificationSocket.connect(store.dispatch);
+    const socket = MockWebSocket.latest;
+
+    expect(socket.url).toBe("ws://localhost:3000/ws/notifications/");
+    socket.open();
+    await connecting;
   });
 
   it("toasts new notifications and updates unread state", async () => {

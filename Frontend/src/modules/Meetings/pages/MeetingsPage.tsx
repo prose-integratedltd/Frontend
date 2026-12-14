@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CalendarClock,
@@ -30,8 +30,31 @@ function formatMeetingTime(value: string) {
   return new Date(value).toLocaleString();
 }
 
-function canDeleteMeeting(meeting: Meeting) {
-  return !["scheduled", "live"].includes(meeting.status);
+const MEETING_JOIN_EARLY_WINDOW_MS = 15 * 60 * 1000;
+
+function getMeetingStatus(meeting: Meeting, now: number): Meeting["status"] {
+  if (
+    meeting.status === "scheduled" &&
+    Date.parse(meeting.ends_at) <= now
+  ) {
+    return "expired";
+  }
+  return meeting.status;
+}
+
+function canDeleteMeeting(status: Meeting["status"]) {
+  return !["scheduled", "live"].includes(status);
+}
+
+function canJoinMeeting(meeting: Meeting, now: number) {
+  const startsAt = Date.parse(meeting.starts_at);
+  const endsAt = Date.parse(meeting.ends_at);
+
+  return (
+    ["scheduled", "live"].includes(meeting.status) &&
+    startsAt - MEETING_JOIN_EARLY_WINDOW_MS <= now &&
+    now <= endsAt
+  );
 }
 
 export default function MeetingsPage() {
@@ -54,7 +77,26 @@ export default function MeetingsPage() {
   const [joiningMeeting, setJoiningMeeting] = useState<Meeting | null>(null);
   const [joinTicket, setJoinTicket] = useState<JoinToken | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
-  const meetings = meetingsQuery.data ?? [];
+  const [now, setNow] = useState(() => Date.now());
+  const meetings = useMemo(() => meetingsQuery.data ?? [], [meetingsQuery.data]);
+  useEffect(() => {
+    const boundaries = meetings
+      .filter((meeting) => ["scheduled", "live"].includes(meeting.status))
+      .flatMap((meeting) => [
+        Date.parse(meeting.starts_at) - MEETING_JOIN_EARLY_WINDOW_MS,
+        Date.parse(meeting.ends_at),
+      ])
+      .filter((boundary) => Number.isFinite(boundary) && boundary > now);
+    const nextBoundary = Math.min(...boundaries);
+    if (!Number.isFinite(nextBoundary)) return;
+
+    const timeout = window.setTimeout(
+      () => setNow(Date.now()),
+      Math.min(nextBoundary - now, 2_147_483_647),
+    );
+    return () => window.clearTimeout(timeout);
+  }, [meetings, now]);
+
   const users = useMemo(
     () =>
       (usersQuery.data ?? []).filter(
@@ -323,10 +365,11 @@ export default function MeetingsPage() {
               const canRespond =
                 !isOrganizer(meeting) &&
                 participant?.invitation_status === "invited";
-              const canDelete = canDeleteMeeting(meeting);
+              const status = getMeetingStatus(meeting, now);
+              const canDelete = canDeleteMeeting(status);
               const canJoin =
                 participant?.invitation_status !== "declined" &&
-                ["scheduled", "live"].includes(meeting.status);
+                canJoinMeeting(meeting, now);
               return (
                 <Card key={meeting.public_id}>
                   <CardContent className="flex flex-col justify-between gap-4 py-4 sm:flex-row sm:items-center">
@@ -345,7 +388,7 @@ export default function MeetingsPage() {
                           ? "Organizer"
                           : `Organized by ${meeting.organizer_name}`}
                         {" · "}
-                        {meeting.status}
+                        {status}
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-wrap gap-2">
@@ -396,18 +439,19 @@ export default function MeetingsPage() {
                           Join
                         </Button>
                       )}
-                      {isOrganizer(meeting) &&
-                        canDelete && (
-                          <DeleteButton
-                            size="sm"
-                            title="Delete expired meeting?"
-                            itemLabel={`expired meeting "${meeting.title}"`}
-                            disabled={deleteMutation.isPending}
-                            onDelete={() =>
-                              deleteMutation.mutateAsync(meeting.public_id)
-                            }
-                          />
-                        )}
+                      {canDelete && (
+                        <DeleteButton
+                          size="sm"
+                          title="Delete expired meeting?"
+                          itemLabel={`expired meeting "${meeting.title}"`}
+                          disabled={
+                            !isOrganizer(meeting) || deleteMutation.isPending
+                          }
+                          onDelete={() =>
+                            deleteMutation.mutateAsync(meeting.public_id)
+                          }
+                        />
+                      )}
                       {isOrganizer(meeting) &&
                         ["scheduled", "live"].includes(meeting.status) && (
                           <Button

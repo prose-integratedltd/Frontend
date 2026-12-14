@@ -11,6 +11,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import MeetingsPage from "./MeetingsPage";
 import { meetingsApi } from "../api/meetings.api";
 
+const currentUser = vi.hoisted(() => ({
+  id: "1",
+  firstName: "Alex",
+  lastName: "Organizer",
+}));
+
 vi.mock("../api/meetings.api", () => ({
   meetingsApi: {
     list: vi.fn(),
@@ -24,11 +30,7 @@ vi.mock("../api/meetings.api", () => ({
 }));
 
 vi.mock("@/store/hooks", () => ({
-  useAppSelector: () => ({
-    id: "1",
-    firstName: "Alex",
-    lastName: "Organizer",
-  }),
+  useAppSelector: () => currentUser,
 }));
 
 vi.mock("../components/JitsiMeeting", () => ({
@@ -41,8 +43,8 @@ const meeting = {
   description: "Weekly update",
   organizer: 1,
   organizer_name: "Alex Organizer",
-  starts_at: "2027-10-24T17:00:00Z",
-  ends_at: "2027-10-24T18:00:00Z",
+  starts_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+  ends_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
   status: "scheduled" as const,
   related_object: null,
   participants: [
@@ -68,6 +70,9 @@ function renderPage() {
 
 describe("MeetingsPage", () => {
   beforeEach(() => {
+    currentUser.id = "1";
+    currentUser.firstName = "Alex";
+    currentUser.lastName = "Organizer";
     vi.mocked(meetingsApi.list).mockResolvedValue([meeting]);
     vi.mocked(meetingsApi.users).mockResolvedValue([
       { id: 1, name: "Alex Organizer", department: "IT" },
@@ -211,13 +216,73 @@ describe("MeetingsPage", () => {
     },
   );
 
-  it("does not show delete for meetings whose status is still scheduled", async () => {
+  it("does not show delete for scheduled meetings that have not expired", async () => {
     vi.mocked(meetingsApi.list).mockResolvedValue([
-      { ...meeting, ends_at: "2026-10-24T18:00:00Z" },
+      {
+        ...meeting,
+        ends_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      },
     ]);
     renderPage();
 
     expect(await screen.findByRole("button", { name: "Cancel" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+  });
+
+  it("does not show Join for a scheduled meeting that has already ended", async () => {
+    const now = Date.now();
+    vi.mocked(meetingsApi.list).mockResolvedValue([
+      {
+        ...meeting,
+        starts_at: new Date(now - 2 * 60 * 60 * 1000).toISOString(),
+        ends_at: new Date(now - 60 * 60 * 1000).toISOString(),
+      },
+    ]);
+    renderPage();
+
+    expect(await screen.findByText("Project sync")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Join" })).toBeNull();
+    expect(await screen.findByText(/· expired$/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
+  });
+
+  it("does not show Join before the 15-minute join window", async () => {
+    const now = Date.now();
+    vi.mocked(meetingsApi.list).mockResolvedValue([
+      {
+        ...meeting,
+        starts_at: new Date(now + 30 * 60 * 1000).toISOString(),
+        ends_at: new Date(now + 90 * 60 * 1000).toISOString(),
+      },
+    ]);
+    renderPage();
+
+    expect(await screen.findByText("Project sync")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Join" })).toBeNull();
+  });
+
+  it("shows expired meeting delete disabled for participants", async () => {
+    currentUser.id = "2";
+    currentUser.firstName = "Sam";
+    currentUser.lastName = "Participant";
+    vi.mocked(meetingsApi.list).mockResolvedValue([
+      {
+        ...meeting,
+        status: "expired",
+        participants: [
+          ...meeting.participants,
+          {
+            id: 2,
+            name: "Sam Participant",
+            role: "participant",
+            invitation_status: "accepted",
+          },
+        ],
+      },
+    ]);
+    renderPage();
+
+    const deleteButton = await screen.findByRole("button", { name: "Delete" });
+    expect(deleteButton.hasAttribute("disabled")).toBe(true);
   });
 });

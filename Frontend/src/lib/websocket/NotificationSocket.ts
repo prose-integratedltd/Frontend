@@ -45,7 +45,11 @@ class NotificationSocket {
 
     return new Promise<void>((resolve, reject) => {
       try {
-        const wsUrl = `${import.meta.env.VITE_WS_URL}/ws/notifications/`;
+        const configuredWsUrl = import.meta.env.VITE_WS_URL;
+        const wsBaseUrl = configuredWsUrl
+          ? configuredWsUrl.replace(/^http/, "ws")
+          : `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}`;
+        const wsUrl = `${wsBaseUrl.replace(/\/$/, "")}/ws/notifications/`;
         this.socket = new WebSocket(wsUrl);
 
         const socket = this.socket;

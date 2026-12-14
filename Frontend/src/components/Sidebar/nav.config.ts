@@ -273,28 +273,28 @@ export const data = {
       groupName: "Finance & Sales",
       groupColour: "green",
       items: [
-        {
-          title: "Quotations",
-          icon: FileSignatureIcon,
-          permission: PERMISSIONS.QUOTATIONS_VIEW,
-          children: [
-            {
-              title: "Summary",
-              url: "/quotations/summary/",
-              permission: PERMISSIONS.QUOTATIONS_VIEW,
-            },
-            {
-              title: "View All",
-              url: "/quotations/",
-              permission: PERMISSIONS.QUOTATIONS_VIEW,
-            },
-            {
-              title: "Create",
-              url: "/quotations/new",
-              permission: PERMISSIONS.QUOTATIONS_VIEW,
-            },
-          ],
-        },
+        // {
+        //   title: "Quotations",
+        //   icon: FileSignatureIcon,
+        //   permission: PERMISSIONS.QUOTATIONS_VIEW,
+        //   children: [
+        //     {
+        //       title: "Summary",
+        //       url: "/quotations/summary/",
+        //       permission: PERMISSIONS.QUOTATIONS_VIEW,
+        //     },
+        //     {
+        //       title: "View All",
+        //       url: "/quotations/",
+        //       permission: PERMISSIONS.QUOTATIONS_VIEW,
+        //     },
+        //     {
+        //       title: "Create",
+        //       url: "/quotations/new",
+        //       permission: PERMISSIONS.QUOTATIONS_VIEW,
+        //     },
+        //   ],
+        // },
 
         {
           title: "RFQ",
